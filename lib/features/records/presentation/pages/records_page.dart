@@ -13,6 +13,7 @@ import 'package:healthwithme/features/dashboard/presentation/helpers/page_view_n
 import 'package:healthwithme/features/home/presentation/bloc/home_bloc.dart';
 import 'package:healthwithme/features/records/domain/entity/entity.dart';
 import 'package:healthwithme/features/scan/presentation/bloc/scan_bloc.dart';
+import 'package:healthwithme/features/scan/presentation/helpers/scanner_support.dart';
 import 'package:healthwithme/features/sync/presentation/bloc/sync_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -286,6 +287,11 @@ class _RecordsViewState extends State<RecordsView> {
   }
 
   void _handleScanDocument() {
+    if (!isDocumentScannerSupported) {
+      showScannerUnsupportedMessage(context);
+      return;
+    }
+
     final navController = getIt<PageViewNavigationController>();
     navController.navigateToPage(2);
     WidgetsBinding.instance.addPostFrameCallback((_) {

@@ -18,6 +18,7 @@ import 'package:healthwithme/core/widgets/custom_app_bar.dart';
 import 'package:healthwithme/features/scan/presentation/bloc/scan_bloc.dart';
 import 'package:healthwithme/features/scan/presentation/widgets/dialog_helper.dart';
 import 'package:healthwithme/features/scan/presentation/helpers/document_handler.dart';
+import 'package:healthwithme/features/scan/presentation/helpers/scanner_support.dart';
 import 'package:healthwithme/features/dashboard/presentation/helpers/page_view_navigation_controller.dart';
 import 'package:healthwithme/core/utils/responsive.dart';
 import 'package:healthwithme/features/dashboard/presentation/helpers/navigation_settled_callback_mixin.dart';
@@ -98,6 +99,8 @@ class _ScanViewState extends State<ScanView>
 
     _hasAutoScanned = true;
 
+    if (!isDocumentScannerSupported) return;
+
     final currentState = context.read<ScanBloc>().state;
     final hasAnySessions = currentState.sessions
         .any((session) => session.origin == ProcessingOrigin.scan);
@@ -117,6 +120,11 @@ class _ScanViewState extends State<ScanView>
   }
 
   Future<void> _handleScanButtonPressed(BuildContext context) async {
+    if (!isDocumentScannerSupported) {
+      showScannerUnsupportedMessage(context);
+      return;
+    }
+
     final cameraStatus = await Permission.camera.request();
 
     if (cameraStatus.isGranted) {
@@ -379,6 +387,11 @@ class _ScanViewState extends State<ScanView>
   }
 
   Future<void> _handleDirectScan(BuildContext context) async {
+    if (!isDocumentScannerSupported) {
+      showScannerUnsupportedMessage(context);
+      return;
+    }
+
     final cameraStatus = await Permission.camera.request();
 
     if (cameraStatus.isGranted) {

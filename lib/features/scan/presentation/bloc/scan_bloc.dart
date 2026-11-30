@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:healthwithme/core/config/constants/shared_prefs_constants.dart';
@@ -206,6 +207,15 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
     ScanButtonPressed event,
     Emitter<ScanState> emit,
   ) async {
+    if (kIsWeb || !_documentCaptureService.isSupported) {
+      emit(state.copyWith(
+        status: const ScanStatus.failure(
+          error: 'Document scanning is not supported on this platform.',
+        ),
+      ));
+      return;
+    }
+
     emit(state.copyWith(status: const ScanStatus.loading()));
 
     try {

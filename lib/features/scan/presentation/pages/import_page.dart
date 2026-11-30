@@ -20,6 +20,7 @@ import 'package:healthwithme/features/scan/presentation/widgets/dialog_helper.da
 import 'package:healthwithme/features/scan/presentation/widgets/fhir_file_import_dialog.dart';
 import 'package:healthwithme/features/scan/presentation/widgets/import_actions.dart';
 import 'package:healthwithme/features/scan/presentation/helpers/document_handler.dart';
+import 'package:healthwithme/features/scan/presentation/helpers/scanner_support.dart';
 import 'package:healthwithme/features/dashboard/presentation/helpers/page_view_navigation_controller.dart';
 import 'package:healthwithme/core/utils/responsive.dart';
 
@@ -203,6 +204,11 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
   }
 
   Future<void> _triggerScan(BuildContext context) async {
+    if (!isDocumentScannerSupported) {
+      showScannerUnsupportedMessage(context);
+      return;
+    }
+
     final cameraStatus = await Permission.camera.request();
 
     if (cameraStatus.isGranted) {
@@ -236,6 +242,7 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
         allowCompression: false,
         withData: kIsWeb,
         withReadStream: false,
+        readSequential: kIsWeb,
         type: FileType.custom,
         allowedExtensions: [
           'pdf',

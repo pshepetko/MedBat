@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:healthwithme/core/config/constants/shared_prefs_constants.dart';
 import 'package:healthwithme/features/scan/data/data_source/network/scan_network_data_source.dart';
 import 'package:healthwithme/features/scan/domain/services/ai_generation_service.dart';
@@ -33,6 +34,8 @@ class LocalAiGenerationService implements AiGenerationService {
 
   @override
   Future<bool> isAvailable() async {
+    if (kIsWeb) return false;
+
     try {
       final hasModel = await _networkDataSource.checkModelExistence();
       if (!hasModel) return false;
