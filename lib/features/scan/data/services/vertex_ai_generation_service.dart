@@ -25,7 +25,7 @@ class VertexAiGenerationService implements AiGenerationService {
 
   final SharedPreferences _prefs;
 
-  static const String defaultModelName = 'gemini-2.5-flash';
+  static const String defaultModelName = 'gemini-3.5-flash';
 
   static const String _systemInstruction =
       'You are a medical document data extractor. Output only valid JSON.';

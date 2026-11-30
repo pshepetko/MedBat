@@ -90,9 +90,10 @@ class _CloudAiSettingsSectionState extends State<CloudAiSettingsSection> {
   }
 
   String get _modelName {
-    final configured =
-        _prefs.getString(SharedPrefsConstants.cloudAiModelName)?.trim();
-    if (configured == null || configured.isEmpty) return 'gemini-2.5-flash';
+    final configured = _prefs
+        .getString(SharedPrefsConstants.cloudAiModelName)
+        ?.trim();
+    if (configured == null || configured.isEmpty) return 'gemini-3.5-flash';
     return configured;
   }
 
@@ -114,7 +115,11 @@ class _CloudAiSettingsSectionState extends State<CloudAiSettingsSection> {
         children: [
           Row(
             children: [
-              const Icon(Icons.cloud_outlined, size: 18, color: AppColors.primary),
+              const Icon(
+                Icons.cloud_outlined,
+                size: 18,
+                color: AppColors.primary,
+              ),
               const SizedBox(width: Insets.small),
               Expanded(
                 child: Text(
@@ -173,8 +178,11 @@ class _CloudAiSettingsSectionState extends State<CloudAiSettingsSection> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.auto_awesome,
-                      size: 14, color: AppColors.primary),
+                  const Icon(
+                    Icons.auto_awesome,
+                    size: 14,
+                    color: AppColors.primary,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -199,8 +207,11 @@ class _CloudAiSettingsSectionState extends State<CloudAiSettingsSection> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.info_outline,
-                      size: 14, color: AppColors.warning),
+                  const Icon(
+                    Icons.info_outline,
+                    size: 14,
+                    color: AppColors.warning,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -262,8 +273,7 @@ class _CloudAiSettingsSectionState extends State<CloudAiSettingsSection> {
                     title,
                     style: AppTextStyle.labelLarge.copyWith(
                       color: textColor,
-                      fontWeight:
-                          selected ? FontWeight.w600 : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     ),
                   ),
                   Text(
@@ -301,7 +311,7 @@ class _CloudAiSettingsSectionState extends State<CloudAiSettingsSection> {
               child: Checkbox(
                 value: _consent,
                 onChanged: (value) => _setConsent(value ?? false),
-          activeColor: AppColors.primary,
+                activeColor: AppColors.primary,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
             ),
