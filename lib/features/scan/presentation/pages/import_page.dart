@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +7,9 @@ import 'package:healthwithme/core/di/injection.dart';
 import 'package:healthwithme/core/services/external_files_service.dart';
 import 'package:healthwithme/core/theme/app_text_style.dart';
 import 'package:healthwithme/core/utils/logger.dart';
+import 'package:healthwithme/features/scan/domain/entity/document_bytes_input.dart';
 import 'package:healthwithme/features/scan/domain/entity/processing_session.dart';
+import 'package:healthwithme/features/scan/presentation/helpers/local_file_access.dart';
 import 'package:healthwithme/features/scan/presentation/widgets/session_list.dart';
 import 'package:healthwithme/gen/assets.gen.dart';
 import 'package:image_picker/image_picker.dart';
@@ -41,6 +42,7 @@ class ImportView extends StatefulWidget {
 
 class _ImportViewState extends State<ImportView> with DocumentHandler {
   late final PageViewNavigationController _navigationController;
+
   @override
   void initState() {
     super.initState();
@@ -250,29 +252,29 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
       if (result == null || result.files.isEmpty) return;
 
       if (kIsWeb) {
-        final pickedFiles = result.files
-            .map((file) => '${file.name} (${file.bytes?.length ?? 0} bytes)')
-            .join(', ');
-        logger.w('Web document import is not supported yet: $pickedFiles');
-        if (context.mounted) {
-          _showMessage(
-            context,
-            'Document import is not available in the web version yet. '
-            'Please use the mobile or desktop app.',
-          );
+        final payload = <DocumentBytesInput>[];
+
+        for (final file in result.files) {
+          final bytes = file.bytes;
+          if (bytes == null || bytes.isEmpty) continue;
+
+          payload.add(DocumentBytesInput(
+            name: file.name,
+            mimeType: _mimeTypeForFileName(file.name),
+            bytes: bytes,
+          ));
         }
+
+        _handlePreparedWebPayload(payload);
         return;
       }
 
-      final validPaths = <String>[];
-
-      for (final file in result.files) {
-        final path = file.path;
-        if (path == null || path.isEmpty) continue;
-        if (await File(path).exists()) {
-          validPaths.add(path);
-        }
-      }
+      final validPaths = await existingFilePaths(
+        result.files
+            .map((file) => file.path)
+            .whereType<String>()
+            .where((path) => path.isNotEmpty),
+      );
 
       if (validPaths.isNotEmpty && context.mounted) {
         context.read<ScanBloc>().add(DocumentImported(filePaths: validPaths));
@@ -295,28 +297,33 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
       if (images.isEmpty) return;
 
       if (kIsWeb) {
-        final pickedImages = <String>[];
+        final payload = <DocumentBytesInput>[];
+
         for (final image in images) {
-          final bytes = await image.readAsBytes();
-          pickedImages.add('${image.name} (${bytes.length} bytes)');
+          try {
+            final bytes = await image.readAsBytes();
+            if (bytes.isEmpty) continue;
+
+            payload.add(DocumentBytesInput(
+              name: image.name,
+              mimeType: _resolveMimeType(image.mimeType, image.name),
+              bytes: bytes,
+            ));
+          } catch (e, stackTrace) {
+            logger.w(
+              'Failed to read selected image ${image.name}',
+              e,
+              stackTrace,
+            );
+          }
         }
-        logger.w('Web image import is not supported yet: $pickedImages');
-        if (context.mounted) {
-          _showMessage(
-            context,
-            'Image import is not available in the web version yet. '
-            'Please use the mobile or desktop app.',
-          );
-        }
+
+        _handlePreparedWebPayload(payload);
         return;
       }
 
-      final validPaths = <String>[];
-      for (final image in images) {
-        if (await File(image.path).exists()) {
-          validPaths.add(image.path);
-        }
-      }
+      final validPaths =
+          await existingFilePaths(images.map((image) => image.path));
 
       if (validPaths.isNotEmpty && context.mounted) {
         context.read<ScanBloc>().add(DocumentImported(filePaths: validPaths));
@@ -327,6 +334,40 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
         _showMessage(context, 'Failed to import images. Please try again.');
       }
     }
+  }
+
+  void _handlePreparedWebPayload(List<DocumentBytesInput> payload) {
+    if (!mounted) return;
+
+    if (payload.isEmpty) {
+      _showMessage(context, 'No readable files were selected.');
+      return;
+    }
+
+    final summary = payload
+        .map((file) => '${file.name} (${file.mimeType}, ${file.bytes.length} B)')
+        .join(', ');
+    logger.i('Dispatching web import payload: $summary');
+    context.read<ScanBloc>().add(DocumentBytesImported(documents: payload));
+  }
+
+  String _mimeTypeForFileName(String fileName) {
+    final normalized = fileName.toLowerCase();
+    if (normalized.endsWith('.pdf')) return 'application/pdf';
+    if (normalized.endsWith('.png')) return 'image/png';
+    if (normalized.endsWith('.gif')) return 'image/gif';
+    if (normalized.endsWith('.bmp')) return 'image/bmp';
+    if (normalized.endsWith('.webp')) return 'image/webp';
+    if (normalized.endsWith('.tif') || normalized.endsWith('.tiff')) {
+      return 'image/tiff';
+    }
+    return 'image/jpeg';
+  }
+
+  String _resolveMimeType(String? reportedMimeType, String fileName) {
+    final trimmed = reportedMimeType?.trim();
+    if (trimmed != null && trimmed.isNotEmpty) return trimmed;
+    return _mimeTypeForFileName(fileName);
   }
 
   void _showMessage(BuildContext context, String message) {

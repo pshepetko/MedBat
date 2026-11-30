@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_doc_scanner/flutter_doc_scanner.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:healthwithme/core/di/injection.dart';
+import 'package:healthwithme/features/scan/domain/services/document_capture_service.dart';
 import 'package:healthwithme/features/scan/domain/services/text_recognition_service.dart';
 import 'package:healthwithme/features/scan/presentation/helpers/scan_path_helper.dart';
 import 'package:healthwithme/features/user/domain/services/id_card_extractor.dart';
@@ -36,17 +36,16 @@ mixin IdCardScanMixin<T extends StatefulWidget> on State<T> {
     setState(() => isScanning = true);
 
     try {
-      final scannedResult =
-          await FlutterDocScanner().getScannedDocumentAsImages(page: 1);
+      final imagePaths = await getIt<DocumentCaptureService>().captureImages(
+        maxPages: 1,
+      );
 
-      if (scannedResult == null || scannedResult.images.isEmpty) {
+      if (imagePaths.isEmpty) {
         if (mounted) setState(() => isScanning = false);
         return;
       }
 
-      final rawPaths = scannedResult.images
-          .where((p) => p.isNotEmpty)
-          .toList();
+      final rawPaths = imagePaths.where((p) => p.isNotEmpty).toList();
       final sanitizedPaths = ScanPathHelper.normalizePaths(rawPaths);
       if (sanitizedPaths.isEmpty) {
         if (mounted) setState(() => isScanning = false);

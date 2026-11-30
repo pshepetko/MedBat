@@ -3,13 +3,13 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_doc_scanner/flutter_doc_scanner.dart';
 import 'package:healthwithme/core/config/constants/shared_prefs_constants.dart';
-import 'package:healthwithme/core/navigation/app_router.dart';
+import 'package:healthwithme/core/di/injection.dart' hide PdfStorageService;
 import 'package:healthwithme/core/services/pdf_storage_service.dart';
 import 'package:healthwithme/features/notifications/domain/entities/notification.dart';
 import 'package:healthwithme/features/records/domain/entity/entity.dart';
 import 'package:healthwithme/features/records/domain/repository/records_repository.dart';
+import 'package:healthwithme/features/scan/domain/entity/document_bytes_input.dart';
 import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapped_property.dart';
 import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_diagnostic_report.dart';
 import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_encounter.dart';
@@ -18,6 +18,8 @@ import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mappi
 import 'package:healthwithme/features/scan/domain/entity/processing_session.dart';
 import 'package:healthwithme/features/scan/domain/entity/staged_resource.dart';
 import 'package:healthwithme/features/scan/domain/repository/scan_repository.dart';
+import 'package:healthwithme/features/scan/domain/services/byte_recognition_service.dart';
+import 'package:healthwithme/features/scan/domain/services/document_capture_service.dart';
 import 'package:healthwithme/features/scan/domain/services/document_reference_service.dart';
 import 'package:healthwithme/features/scan/domain/services/ocr_processing_service.dart';
 import 'package:healthwithme/features/scan/presentation/bloc/handlers/scan_processing_handler.dart';
@@ -73,6 +75,15 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
   @override
   SharedPreferences get prefs => _prefs;
 
+  DocumentCaptureService get _documentCaptureService =>
+      getIt.isRegistered<DocumentCaptureService>()
+          ? getIt<DocumentCaptureService>()
+          : createDocumentCaptureService();
+
+  @override
+  ByteRecognitionService get byteRecognitionService =>
+      getIt<ByteRecognitionService>();
+
   ScanBloc(
     this._pdfStorageService,
     this._repository,
@@ -87,6 +98,7 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
     on<ScanInitialised>(onScanInitialised);
     on<ScanButtonPressed>(onScanButtonPressed);
     on<DocumentImported>(onDocumentImported);
+    on<DocumentBytesImported>(onDocumentBytesImported);
     on<ScanSessionChangedProgress>(onScanSessionChangedProgress);
     on<ScanSessionCleared>(onScanSessionCleared);
     on<ScanSessionActivated>(onScanSessionActivated);
@@ -241,14 +253,24 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
   }
 
   Future<void> _handlePdfScan(Emitter<ScanState> emit) async {
-    final scannedResult = await FlutterDocScanner().getScannedDocumentAsPdf();
+    final documentCaptureService = _documentCaptureService;
 
-    if (scannedResult == null) {
+    if (!documentCaptureService.isSupported) {
+      emit(state.copyWith(
+        status: const ScanStatus.failure(
+          error: 'Document scanning is not supported on this platform.',
+        ),
+      ));
+      return;
+    }
+
+    final pdfPath = await documentCaptureService.capturePdf();
+
+    if (pdfPath == null) {
       emit(state.copyWith(status: const ScanStatus.initial()));
       return;
     }
 
-    final pdfPath = scannedResult.pdfUri;
     if (pdfPath.isEmpty || !_isValidScanResult(pdfPath)) {
       emit(state.copyWith(status: const ScanStatus.initial()));
       return;
@@ -271,17 +293,20 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
   }
 
   Future<void> _handleImageScan(int maxPages, Emitter<ScanState> emit) async {
-    final scannedResult =
-        await FlutterDocScanner().getScannedDocumentAsImages(
-      page: maxPages,
-    );
+    final documentCaptureService = _documentCaptureService;
 
-    if (scannedResult == null) {
-      emit(state.copyWith(status: const ScanStatus.initial()));
+    if (!documentCaptureService.isSupported) {
+      emit(state.copyWith(
+        status: const ScanStatus.failure(
+          error: 'Document scanning is not supported on this platform.',
+        ),
+      ));
       return;
     }
 
-    final imagePaths = scannedResult.images
+    final imagePaths = (await documentCaptureService.captureImages(
+      maxPages: maxPages,
+    ))
         .where((path) => path.isNotEmpty)
         .toList();
 

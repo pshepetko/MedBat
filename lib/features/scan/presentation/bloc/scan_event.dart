@@ -24,6 +24,12 @@ class DocumentImported extends ScanEvent with _$DocumentImported {
   }) = _DocumentImported;
 }
 
+class DocumentBytesImported extends ScanEvent {
+  const DocumentBytesImported({required this.documents});
+
+  final List<DocumentBytesInput> documents;
+}
+
 @freezed
 class ScanSessionChangedProgress extends ScanEvent
     with _$ScanSessionChangedProgress {

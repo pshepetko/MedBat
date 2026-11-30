@@ -7,12 +7,14 @@ import 'package:healthwithme/features/scan/data/model/prompt_template/basic_info
 import 'package:healthwithme/features/scan/data/model/prompt_template/remaining_resources_vision_prompt.dart';
 import 'package:healthwithme/features/scan/data/utils/observation_ocr_validator.dart';
 import 'package:healthwithme/features/scan/data/utils/patient_post_processor.dart';
+import 'package:healthwithme/features/scan/domain/entity/document_bytes_input.dart';
 import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_diagnostic_report.dart';
 import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_encounter.dart';
 import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_patient.dart';
 import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_resource.dart';
 import 'package:healthwithme/features/scan/domain/repository/scan_repository.dart';
 import 'package:healthwithme/features/scan/domain/services/ai_generation_service.dart';
+import 'package:healthwithme/features/scan/domain/services/byte_recognition_service.dart';
 import 'package:healthwithme/features/scan/domain/services/scan_log_buffer.dart';
 import 'package:healthwithme/features/scan/domain/services/text_recognition_service.dart';
 
@@ -36,6 +38,7 @@ mixin ScanProcessingRepository {
   ScanNetworkDataSource get networkDataSource;
   AiGenerationCoordinator get aiGenerationCoordinator;
   TextRecognitionService get textRecognitionService;
+  ByteRecognitionService get byteRecognitionService;
   bool get shouldCancelGeneration;
   Future<void> disposeModel();
 
@@ -230,6 +233,54 @@ mixin ScanProcessingRepository {
     }
 
     return _visionBasicInfo(imagePaths, ocrText, maxTokens, gpuLayers, threads, contextSize);
+  }
+
+  List<AiImageBytes> _toAiImageBytes(List<DocumentBytesInput> documents) {
+    return documents
+        .map((document) => AiImageBytes(
+              bytes: document.bytes,
+              mimeType: document.mimeType,
+            ))
+        .toList();
+  }
+
+  Future<(MappingPatient, MappingResource)> processMapBasicInfoFromBytes(
+    List<DocumentBytesInput> documents, {
+    int? maxTokens,
+    int? gpuLayers,
+    int? threads,
+    int? contextSize,
+  }) async {
+    ScanLogBuffer.instance
+        .log('[$_ts][ScanAI] === BASIC INFO EXTRACTION (bytes) ===');
+
+    final images = _toAiImageBytes(documents);
+    if (images.isEmpty) {
+      return (MappingPatient.empty(), MappingEncounter.empty());
+    }
+
+    final prompt = BasicInfoVisionPrompt().buildPrompt();
+    final response = await byteRecognitionService.generateFromBytes(
+      prompt: prompt,
+      images: images,
+      maxTokens: maxTokens,
+    );
+
+    if (response == null || response.trim().isEmpty) {
+      ScanLogBuffer.instance.log('[$_ts][ScanAI] bytes basic: empty response');
+      return (MappingPatient.empty(), MappingEncounter.empty());
+    }
+
+    final (patient, container, docCategory) =
+        _parseBasicInfoResponse(response, '');
+    final postProcessed = PatientPostProcessor.postProcess(patient, '');
+
+    final containerType =
+        container is MappingDiagnosticReport ? 'DiagnosticReport' : 'Encounter';
+    ScanLogBuffer.instance.log(
+        '[$_ts][ScanAI] bytes vision result: ${postProcessed.givenName.value} ${postProcessed.familyName.value}, container=$containerType, category=$docCategory');
+
+    return (postProcessed, container);
   }
 
   Future<MappingResource> mapContainerOnly(
@@ -491,6 +542,80 @@ Rules:
 
     if (ocrText.isNotEmpty) {
       allResources = ObservationOcrValidator.validate(allResources, ocrText);
+    }
+
+    yield (allResources.toSet().toList(), 1.0);
+  }
+
+  Stream<MappingResourcesWithProgress> processMapRemainingResourcesFromBytes(
+    List<DocumentBytesInput> documents, {
+    String? documentCategory,
+    int? maxTokens,
+    int? gpuLayers,
+    int? threads,
+    int? contextSize,
+  }) async* {
+    ScanLogBuffer.instance
+        .log('[$_ts][ScanAI] === REMAINING RESOURCES EXTRACTION (bytes) ===');
+
+    final images = _toAiImageBytes(documents);
+    ScanLogBuffer.instance.log(
+        '[$_ts][ScanAI] category=$documentCategory, pages=${images.length}, maxTokens=${maxTokens ?? 'default'}');
+
+    if (images.isEmpty) {
+      yield (const [], 1.0);
+      return;
+    }
+
+    final promptBuilder = await RemainingResourcesVisionPrompt.create(
+      documentCategory: documentCategory,
+      ocrText: null,
+      maxOcrLength: 0,
+      includeFewShot: false,
+    );
+    final prompt = promptBuilder.buildPrompt();
+
+    final batches = <List<AiImageBytes>>[];
+    for (var i = 0; i < images.length; i += _visionBatchSize) {
+      batches.add(
+        images.sublist(
+          i,
+          i + _visionBatchSize > images.length
+              ? images.length
+              : i + _visionBatchSize,
+        ),
+      );
+    }
+
+    var allResources = <MappingResource>[];
+
+    for (var batchIdx = 0; batchIdx < batches.length; batchIdx++) {
+      if (shouldCancelGeneration) return;
+
+      try {
+        ScanLogBuffer.instance.log(
+            '[$_ts][ScanAI] bytes vision batch ${batchIdx + 1}/${batches.length} (${batches[batchIdx].length} images)...');
+
+        final response = await byteRecognitionService.generateFromBytes(
+          prompt: prompt,
+          images: batches[batchIdx],
+          maxTokens: maxTokens,
+        );
+
+        final parsed = _parseResourcesFromResponse(response, null);
+        allResources = allResources.toSet().toList()..addAll(parsed);
+        ScanLogBuffer.instance.log(
+            '[$_ts][ScanAI] bytes batch ${batchIdx + 1}: ${parsed.length} resources');
+
+        yield (
+          allResources.toSet().toList(),
+          (batchIdx + 1) / (batches.length + 1)
+        );
+      } catch (e) {
+        ScanLogBuffer.instance.log(
+            '[$_ts][ScanAI] bytes vision batch ${batchIdx + 1} failed: $e');
+        if (_isCloudFailure(e)) rethrow;
+      }
     }
 
     yield (allResources.toSet().toList(), 1.0);

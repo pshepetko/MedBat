@@ -6,15 +6,18 @@ import 'package:healthwithme/features/scan/data/data_source/network/scan_network
 import 'package:healthwithme/features/scan/data/repository/scan_processing_repository.dart';
 import 'package:healthwithme/features/scan/data/services/ai_generation_coordinator.dart';
 import 'package:healthwithme/features/scan/data/services/ai_provider_resolver.dart';
+import 'package:healthwithme/features/scan/domain/entity/document_bytes_input.dart';
 import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_patient.dart';
 import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_resource.dart';
 import 'package:healthwithme/features/scan/domain/entity/processing_session.dart';
 import 'package:healthwithme/features/scan/domain/repository/scan_repository.dart';
+import 'package:healthwithme/features/scan/domain/services/byte_recognition_service.dart';
+import 'package:healthwithme/features/scan/domain/services/document_capture_service.dart';
 import 'package:healthwithme/features/scan/domain/services/text_recognition_service.dart';
+import 'package:healthwithme/core/di/injection.dart';
 import 'package:healthwithme/core/services/path_resolver.dart';
 import 'package:injectable/injectable.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_doc_scanner/flutter_doc_scanner.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
 import 'package:uuid/uuid.dart';
@@ -43,6 +46,15 @@ class ScanRepositoryImpl extends Object
   Completer<void>? _streamCompleter;
   bool _shouldCancelGeneration = false;
 
+  DocumentCaptureService get _documentCaptureService =>
+      getIt.isRegistered<DocumentCaptureService>()
+          ? getIt<DocumentCaptureService>()
+          : createDocumentCaptureService();
+
+  @override
+  ByteRecognitionService get byteRecognitionService =>
+      getIt<ByteRecognitionService>();
+
   @override
   ScanNetworkDataSource get networkDataSource => _networkDataSource;
 
@@ -59,20 +71,10 @@ class ScanRepositoryImpl extends Object
   @override
   Future<List<String>> scanDocuments() async {
     try {
-      final scannedResult =
-          await FlutterDocScanner().getScannedDocumentAsImages(
-        page: 10,
-      );
+      final imagePaths =
+          await _documentCaptureService.captureImages(maxPages: 10);
 
-      if (scannedResult == null) {
-        return [];
-      }
-
-      final validPaths = scannedResult.images
-          .where((path) => path.isNotEmpty)
-          .toList();
-
-      return validPaths;
+      return imagePaths.where((path) => path.isNotEmpty).toList();
     } on PlatformException catch (e) {
       throw Exception('Scanner platform error: ${e.message ?? e.code}');
     } catch (e) {
@@ -83,15 +85,10 @@ class ScanRepositoryImpl extends Object
   @override
   Future<List<String>> scanDocumentsAsPdf({int maxPages = 5}) async {
     try {
-      final scannedResult = await FlutterDocScanner().getScannedDocumentAsPdf(
-        page: maxPages,
-      );
+      final pdfPath =
+          await _documentCaptureService.capturePdf(maxPages: maxPages);
 
-      if (scannedResult == null) {
-        return [];
-      }
-
-      return [scannedResult.pdfUri];
+      return pdfPath == null ? [] : [pdfPath];
     } on PlatformException catch (e) {
       throw Exception('PDF Scanner platform error: ${e.message ?? e.code}');
     } catch (e) {
@@ -102,36 +99,9 @@ class ScanRepositoryImpl extends Object
   @override
   Future<List<String>> scanDocumentsDefault({int maxPages = 5}) async {
     try {
-      final scannedResult = await FlutterDocScanner().getScanDocuments(
-        page: maxPages,
+      return await _documentCaptureService.captureDefault(
+        maxPages: maxPages,
       );
-
-      if (scannedResult == null) {
-        return [];
-      }
-
-      List<String> documentPaths = [];
-
-      if (scannedResult is List) {
-        documentPaths = scannedResult.cast<String>();
-      } else if (scannedResult is String) {
-        if (scannedResult.contains('Failed') ||
-            scannedResult.contains('Unknown')) {
-          throw Exception('Default scanner error: $scannedResult');
-        }
-        documentPaths = [scannedResult];
-      } else {
-        documentPaths = [scannedResult.toString()];
-      }
-
-      final validPaths = documentPaths
-          .where((path) =>
-              path.isNotEmpty &&
-              !path.contains('Failed') &&
-              !path.contains('Unknown'))
-          .toList();
-
-      return validPaths;
     } on PlatformException catch (e) {
       throw Exception('Default Scanner platform error: ${e.message ?? e.code}');
     } catch (e) {
@@ -284,6 +254,23 @@ class ScanRepositoryImpl extends Object
   }
 
   @override
+  Future<ProcessingSession> createByteProcessingSession({
+    required List<DocumentBytesInput> documents,
+    required ProcessingOrigin origin,
+  }) async {
+    final session = ProcessingSession(
+      id: const Uuid().v4(),
+      filePaths: const [],
+      origin: origin,
+      createdAt: DateTime.now(),
+    );
+
+    await _localDataSource.cacheProcessingSession(session.toDbCompanion());
+
+    return session;
+  }
+
+  @override
   Future<List<ProcessingSession>> getProcessingSessions() async {
     final dtos = await _localDataSource.getProcessingSessions();
     final sessions = dtos.map(ProcessingSession.fromDto).toList();
@@ -410,6 +397,23 @@ class ScanRepositoryImpl extends Object
   }
 
   @override
+  Future<(MappingPatient, MappingResource)> mapBasicInfoFromBytes(
+    List<DocumentBytesInput> documents, {
+    int? maxTokens,
+    int? gpuLayers,
+    int? threads,
+    int? contextSize,
+  }) {
+    return processMapBasicInfoFromBytes(
+      documents,
+      maxTokens: maxTokens,
+      gpuLayers: gpuLayers,
+      threads: threads,
+      contextSize: contextSize,
+    );
+  }
+
+  @override
   Stream<MappingResourcesWithProgress> mapRemainingResources(
     List<String> imagePaths, {
     String? documentCategory,
@@ -436,6 +440,35 @@ class ScanRepositoryImpl extends Object
     } finally {
       await disposeModel();
 
+      _isStreamActive = false;
+      _shouldCancelGeneration = false;
+      _streamCompleter?.complete();
+    }
+  }
+
+  @override
+  Stream<MappingResourcesWithProgress> mapRemainingResourcesFromBytes(
+    List<DocumentBytesInput> documents, {
+    String? documentCategory,
+    int? maxTokens,
+    int? gpuLayers,
+    int? threads,
+    int? contextSize,
+  }) async* {
+    try {
+      _isStreamActive = true;
+      _streamCompleter = Completer<void>();
+      _shouldCancelGeneration = false;
+
+      yield* processMapRemainingResourcesFromBytes(
+        documents,
+        documentCategory: documentCategory,
+        maxTokens: maxTokens,
+        gpuLayers: gpuLayers,
+        threads: threads,
+        contextSize: contextSize,
+      );
+    } finally {
       _isStreamActive = false;
       _shouldCancelGeneration = false;
       _streamCompleter?.complete();

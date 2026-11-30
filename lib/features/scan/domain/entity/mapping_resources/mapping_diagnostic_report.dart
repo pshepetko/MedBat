@@ -103,6 +103,7 @@ class MappingDiagnosticReport
           label: 'Issued Date',
           value: issuedDate.value,
           confidenceLevel: issuedDate.confidenceLevel,
+          fieldType: FieldType.date,
           validators: [nonEmptyValidator, dateValidator],
         ),
       };

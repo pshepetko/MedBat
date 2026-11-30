@@ -1,4 +1,5 @@
 import 'package:healthwithme/core/config/constants/ai_model_config.dart';
+import 'package:healthwithme/features/scan/domain/entity/document_bytes_input.dart';
 import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_patient.dart';
 import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_resource.dart';
 import 'package:healthwithme/features/scan/domain/entity/processing_session.dart';
@@ -20,6 +21,11 @@ abstract class ScanRepository {
 
   Future<ProcessingSession> createProcessingSession({
     required List<String> filePaths,
+    required ProcessingOrigin origin,
+  });
+
+  Future<ProcessingSession> createByteProcessingSession({
+    required List<DocumentBytesInput> documents,
     required ProcessingOrigin origin,
   });
 
@@ -68,6 +74,23 @@ abstract class ScanRepository {
     List<String> imagePaths, {
     String? documentCategory,
     bool useVision = false,
+    int? maxTokens,
+    int? gpuLayers,
+    int? threads,
+    int? contextSize,
+  });
+
+  Future<(MappingPatient, MappingResource)> mapBasicInfoFromBytes(
+    List<DocumentBytesInput> documents, {
+    int? maxTokens,
+    int? gpuLayers,
+    int? threads,
+    int? contextSize,
+  });
+
+  Stream<MappingResourcesWithProgress> mapRemainingResourcesFromBytes(
+    List<DocumentBytesInput> documents, {
+    String? documentCategory,
     int? maxTokens,
     int? gpuLayers,
     int? threads,

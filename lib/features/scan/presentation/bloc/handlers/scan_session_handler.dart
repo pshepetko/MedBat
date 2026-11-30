@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:collection/collection.dart';
 import 'package:healthwithme/features/scan/domain/services/scan_log_buffer.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_diagnostic_report.dart';
@@ -10,14 +7,16 @@ import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mappi
 import 'package:healthwithme/features/scan/domain/entity/processing_session.dart';
 import 'package:healthwithme/features/scan/domain/entity/staged_resource.dart';
 import 'package:healthwithme/features/scan/domain/repository/scan_repository.dart';
+import 'package:healthwithme/features/scan/domain/services/byte_recognition_service.dart';
+import 'package:healthwithme/features/scan/domain/services/byte_session_store.dart';
 import 'package:healthwithme/features/scan/domain/services/ocr_processing_service.dart';
 import 'package:healthwithme/features/scan/presentation/bloc/scan_bloc.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
+import 'package:healthwithme/features/scan/presentation/helpers/local_file_access.dart';
 
 mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
   OcrProcessingHelper get ocrProcessingHelper;
   ScanRepository get scanRepository;
+  ByteRecognitionService get byteRecognitionService;
 
   void updateSession(
     Emitter<ScanState> emit, {
@@ -40,15 +39,7 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
   ) async {
     emit(state.copyWith(status: const ScanStatus.loading()));
     try {
-      final persistedPaths = <String>[];
-
-      for (final filePath in event.filePaths) {
-        final file = File(filePath);
-        if (await file.exists()) {
-          final persisted = await _persistImportedFile(file);
-          persistedPaths.add(persisted);
-        }
-      }
+      final persistedPaths = await persistImportedFiles(event.filePaths);
 
       if (persistedPaths.isEmpty) {
         emit(state.copyWith(
@@ -63,6 +54,36 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
 
       await createSession(emit,
           filePaths: orderedPaths, origin: ProcessingOrigin.import);
+    } catch (e) {
+      emit(state.copyWith(
+        status: ScanStatus.failure(error: 'Failed to import document: $e'),
+      ));
+    }
+  }
+
+  Future<void> onDocumentBytesImported(
+    DocumentBytesImported event,
+    Emitter<ScanState> emit,
+  ) async {
+    emit(state.copyWith(status: const ScanStatus.loading()));
+    try {
+      if (event.documents.isEmpty) {
+        emit(state.copyWith(
+          status: const ScanStatus.failure(error: 'No readable files found'),
+        ));
+        return;
+      }
+
+      final session = await scanRepository.createByteProcessingSession(
+        documents: event.documents,
+        origin: ProcessingOrigin.import,
+      );
+      ByteSessionStore.put(session.id, event.documents);
+
+      emit(state.copyWith(
+        status: ScanStatus.sessionCreated(session: session),
+        sessions: [session, ...state.sessions],
+      ));
     } catch (e) {
       emit(state.copyWith(
         status: ScanStatus.failure(error: 'Failed to import document: $e'),
@@ -131,6 +152,7 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
       ));
 
       await scanRepository.deleteProcessingSession(event.session);
+      ByteSessionStore.remove(event.session.id);
 
       final hasPendingSessions = newSessions.any(
         (s) => s.status == ProcessingStatus.pending,
@@ -159,6 +181,35 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
     try {
       final session =
           state.sessions.firstWhere((s) => s.id == event.sessionId);
+      final byteDocuments = ByteSessionStore.get(event.sessionId);
+
+      if (byteDocuments != null && byteDocuments.isNotEmpty) {
+        emit(state.copyWith(
+          allImagePathsForOCR: const [],
+          displayedSessionId: event.sessionId,
+        ));
+
+        if (anotherSessionProcessing &&
+            session.status != ProcessingStatus.draft) {
+          return;
+        }
+
+        if (session.status == ProcessingStatus.pending) {
+          final canProcess = await byteRecognitionService.isAvailable();
+          if (canProcess) {
+            add(ScanMappingInitiated(sessionId: event.sessionId));
+          } else {
+            emit(state.copyWith(
+              status: const ScanStatus.failure(
+                error: 'Cloud AI is not available. Please sign in and enable '
+                    'cloud processing in settings.',
+              ),
+            ));
+          }
+        }
+        return;
+      }
+
       final cachedImages = state.sessionImagePaths[event.sessionId];
 
       List<String> allImages;
@@ -291,8 +342,11 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
     }
 
     if (event.isDraftEncounter == true) {
-      MappingEncounter draftEncounter =
-          activeSession.encounter.draft ?? const MappingEncounter();
+      final existingEncounter = activeSession.encounter.existing;
+      MappingEncounter draftEncounter = activeSession.encounter.draft ??
+          (existingEncounter != null
+              ? MappingEncounter.fromFhirResource(existingEncounter)
+              : const MappingEncounter());
 
       updateSession(
         emit,
@@ -387,23 +441,6 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
       encounter: event.encounter,
       updateDb: true,
     );
-  }
-
-  Future<String> _persistImportedFile(File sourceFile) async {
-    final docsDir = await getApplicationDocumentsDirectory();
-    final importsDir = Directory('${docsDir.path}/imports');
-    if (!await importsDir.exists()) {
-      await importsDir.create(recursive: true);
-    }
-
-    final timestamp = DateTime.now().millisecondsSinceEpoch;
-    final extension = p.extension(sourceFile.path);
-    final baseName = p.basenameWithoutExtension(sourceFile.path);
-    final fileName = '${baseName}_$timestamp$extension';
-    final destPath = '${importsDir.path}/$fileName';
-
-    await sourceFile.copy(destPath);
-    return destPath;
   }
 
   Future<List<String>> _autoReorderByPageNumber(List<String> paths) async {

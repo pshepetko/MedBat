@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:healthwithme/core/config/constants/shared_prefs_constants.dart';
+import 'package:healthwithme/features/scan/data/services/ai_image_bytes_loader.dart';
 import 'package:healthwithme/features/scan/domain/services/ai_generation_service.dart';
 import 'package:healthwithme/features/scan/domain/services/scan_log_buffer.dart';
 import 'package:injectable/injectable.dart';
@@ -91,7 +90,7 @@ class VertexAiGenerationService implements AiGenerationService {
     try {
       final images = <AiImageBytes>[];
       for (final imagePath in imagePaths) {
-        final bytes = await File(imagePath).readAsBytes();
+        final bytes = await readAiImageBytes(imagePath);
         images.add(AiImageBytes(
           bytes: bytes,
           mimeType: _mimeTypeForPath(imagePath),

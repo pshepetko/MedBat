@@ -1,5 +1,4 @@
 import 'package:collection/collection.dart';
-import 'package:flutter/widgets.dart' hide Notification;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:healthwithme/core/config/constants/shared_prefs_constants.dart';
 import 'package:healthwithme/core/navigation/app_router.dart';
@@ -15,6 +14,7 @@ import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mappi
 import 'package:healthwithme/features/scan/domain/entity/processing_session.dart';
 import 'package:healthwithme/features/scan/domain/entity/staged_resource.dart';
 import 'package:healthwithme/features/scan/domain/repository/scan_repository.dart';
+import 'package:healthwithme/features/scan/domain/services/byte_session_store.dart';
 import 'package:healthwithme/features/scan/domain/services/document_reference_service.dart';
 import 'package:healthwithme/features/scan/domain/services/ocr_processing_service.dart';
 import 'package:healthwithme/features/scan/presentation/bloc/scan_bloc.dart';
@@ -69,6 +69,57 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
       updateSession(emit,
           sessionId: event.sessionId,
           status: ProcessingStatus.processingPatient);
+
+      final byteDocuments = ByteSessionStore.get(event.sessionId);
+      if (byteDocuments != null && byteDocuments.isNotEmpty) {
+        final savedMaxTokens = prefs.getInt(SharedPrefsConstants.aiMaxTokens);
+        final savedGpuLayers = prefs.getInt(SharedPrefsConstants.aiGpuLayers);
+        final savedThreads = prefs.getInt(SharedPrefsConstants.aiThreads);
+        final savedContextSize =
+            prefs.getInt(SharedPrefsConstants.aiContextSize);
+
+        final (patient, container) = await scanRepository.mapBasicInfoFromBytes(
+          byteDocuments,
+          maxTokens: savedMaxTokens,
+          gpuLayers: savedGpuLayers,
+          threads: savedThreads,
+          contextSize: savedContextSize,
+        );
+        final stagedPatient = await _matchOrCreatePatient(patient);
+        final finalSession = state.sessions
+            .firstWhereOrNull((s) => s.id == event.sessionId);
+
+        if (container is MappingDiagnosticReport) {
+          updateSession(emit,
+              sessionId: event.sessionId,
+              status: ProcessingStatus.patientExtracted,
+              patient: stagedPatient,
+              encounter: const StagedEncounter(),
+              diagnosticReport: StagedDiagnosticReport(draft: container),
+              updateDb: true);
+        } else {
+          updateSession(emit,
+              sessionId: event.sessionId,
+              status: ProcessingStatus.patientExtracted,
+              patient: stagedPatient,
+              encounter: StagedEncounter(draft: container as MappingEncounter),
+              diagnosticReport: const StagedDiagnosticReport(),
+              updateDb: true);
+        }
+
+        emit(state.copyWith(
+          notification: Notification(
+            text:
+                "${finalSession?.origin ?? 'Document'} patient info extracted",
+            route: ProcessingRoute(sessionId: event.sessionId),
+            time: DateTime.now(),
+          ),
+        ));
+
+        startNextPendingSession();
+        return;
+      }
+
       final sessionImages =
           state.sessionImagePaths[event.sessionId] ?? state.allImagePathsForOCR;
       if (sessionImages.isEmpty) {
@@ -114,6 +165,7 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
               sessionId: event.sessionId,
               status: ProcessingStatus.patientExtracted,
               patient: stagedPatient,
+              encounter: const StagedEncounter(),
               diagnosticReport: StagedDiagnosticReport(draft: container),
               updateDb: true);
         } else {
@@ -122,6 +174,7 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
               status: ProcessingStatus.patientExtracted,
               patient: stagedPatient,
               encounter: StagedEncounter(draft: container as MappingEncounter),
+              diagnosticReport: const StagedDiagnosticReport(),
               updateDb: true);
         }
         emit(state.copyWith(
@@ -154,6 +207,7 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
             sessionId: event.sessionId,
             status: ProcessingStatus.patientExtracted,
             patient: stagedPatient,
+            encounter: const StagedEncounter(),
             diagnosticReport: StagedDiagnosticReport(draft: container),
             updateDb: true);
       } else {
@@ -162,6 +216,7 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
             status: ProcessingStatus.patientExtracted,
             patient: stagedPatient,
             encounter: StagedEncounter(draft: container as MappingEncounter),
+            diagnosticReport: const StagedDiagnosticReport(),
             updateDb: true);
       }
       emit(state.copyWith(
@@ -266,8 +321,7 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
     try {
       updateSession(emit,
           sessionId: event.sessionId, status: ProcessingStatus.processing);
-      final sessionImages = state.sessionImagePaths[event.sessionId] ??
-          state.allImagePathsForOCR;
+      final byteDocuments = ByteSessionStore.get(event.sessionId);
       final activeSession =
           state.sessions.firstWhereOrNull((s) => s.id == event.sessionId);
       final docCategory =
@@ -277,16 +331,32 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
       final savedGpuLayers = prefs.getInt(SharedPrefsConstants.aiGpuLayers);
       final savedThreads = prefs.getInt(SharedPrefsConstants.aiThreads);
       final savedContextSize = prefs.getInt(SharedPrefsConstants.aiContextSize);
-      final useVision =
-          prefs.getBool(SharedPrefsConstants.aiUseVision) ?? false;
-      Stream<MappingResourcesWithProgress> stream =
-          scanRepository.mapRemainingResources(sessionImages,
-              documentCategory: docCategory,
-              useVision: useVision,
-              maxTokens: savedMaxTokens,
-              gpuLayers: savedGpuLayers,
-              threads: savedThreads,
-              contextSize: savedContextSize);
+
+      final Stream<MappingResourcesWithProgress> stream;
+      if (byteDocuments != null && byteDocuments.isNotEmpty) {
+        stream = scanRepository.mapRemainingResourcesFromBytes(
+          byteDocuments,
+          documentCategory: docCategory,
+          maxTokens: savedMaxTokens,
+          gpuLayers: savedGpuLayers,
+          threads: savedThreads,
+          contextSize: savedContextSize,
+        );
+      } else {
+        final sessionImages = state.sessionImagePaths[event.sessionId] ??
+            state.allImagePathsForOCR;
+        final useVision =
+            prefs.getBool(SharedPrefsConstants.aiUseVision) ?? false;
+        stream = scanRepository.mapRemainingResources(
+          sessionImages,
+          documentCategory: docCategory,
+          useVision: useVision,
+          maxTokens: savedMaxTokens,
+          gpuLayers: savedGpuLayers,
+          threads: savedThreads,
+          contextSize: savedContextSize,
+        );
+      }
 
       await for (final (resources, progress) in stream) {
         final currentSession = state.sessions
@@ -349,7 +419,9 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
     updateSession(emit,
         sessionId: event.sessionId,
         status: newStatus, resources: [], progress: 0.0);
-    await scanRepository.disposeModel();
+    if (!ByteSessionStore.hasBytes(event.sessionId)) {
+      await scanRepository.disposeModel();
+    }
   }
 
   void onScanResourceCreationInitiated(

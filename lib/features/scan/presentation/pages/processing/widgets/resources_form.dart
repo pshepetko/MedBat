@@ -17,7 +17,6 @@ import 'package:healthwithme/features/scan/domain/entity/staged_resource.dart';
 import 'package:healthwithme/features/scan/domain/entity/text_field_descriptor.dart';
 import 'package:healthwithme/features/scan/presentation/bloc/scan_bloc.dart';
 import 'package:healthwithme/features/scan/presentation/widgets/attach_to_encounter/attach_to_encounter_widget.dart';
-import 'package:healthwithme/core/config/constants/region_preset.dart';
 import 'package:healthwithme/core/utils/date_format_utils.dart';
 import 'package:healthwithme/features/user/presentation/bloc/user_bloc.dart';
 import 'package:healthwithme/gen/assets.gen.dart';
@@ -123,9 +122,11 @@ class _ResourcesFormState extends State<ResourcesForm> {
                 child: _buildResourceForm(
                   context,
                   canRemove: false,
-                  resource: encounter!.mode == ImportMode.createNew
-                      ? encounter!.draft!
-                      : MappingEncounter.fromFhirResource(encounter!.existing!),
+                  resource: encounter!.draft ??
+                      (encounter.existing != null
+                          ? MappingEncounter.fromFhirResource(
+                              encounter.existing!)
+                          : const MappingEncounter()),
                   isStagedResource: true,
                   isLocked: widget.isAttachmentLocked,
                   onPropertyChanged: (propertyKey, newValue) =>

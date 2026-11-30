@@ -6,7 +6,6 @@ import 'package:healthwithme/core/config/constants/app_constants.dart';
 import 'package:healthwithme/core/config/constants/shared_prefs_constants.dart';
 import 'package:healthwithme/core/di/injection.dart';
 import 'package:healthwithme/core/services/device_capability_service.dart';
-import 'package:healthwithme/core/navigation/app_router.dart';
 import 'package:healthwithme/features/dashboard/presentation/helpers/page_view_navigation_controller.dart';
 import 'package:healthwithme/core/theme/app_insets.dart';
 import 'package:healthwithme/core/theme/app_text_style.dart';
@@ -15,6 +14,7 @@ import 'package:healthwithme/features/scan/data/services/ai_provider_resolver.da
 import 'package:healthwithme/features/scan/domain/entity/processing_session.dart';
 import 'package:healthwithme/features/scan/domain/repository/scan_repository.dart';
 import 'package:healthwithme/features/scan/domain/services/ai_generation_service.dart';
+import 'package:healthwithme/features/scan/domain/services/byte_session_store.dart';
 import 'package:healthwithme/features/scan/presentation/bloc/scan_bloc.dart';
 import 'package:healthwithme/features/scan/presentation/pages/processing/widgets/processing_mapping_section.dart';
 import 'package:healthwithme/features/scan/presentation/pages/processing/widgets/processing_resources_section.dart';
@@ -202,7 +202,6 @@ class _ProcessingPageState extends State<ProcessingPage> {
           final sessionToClear = displayedSession;
           final scanBloc = context.read<ScanBloc>();
           final navController = getIt<PageViewNavigationController>();
-          final router = context.router;
           final dialogResult = await AppSimpleDialog.showConfirmation(
             context: context,
             title: context.l10n.recordsSavedTitle,
@@ -240,6 +239,10 @@ class _ProcessingPageState extends State<ProcessingPage> {
 
             final sessionImages = state.sessionImagePaths[widget.sessionId] ??
                 state.allImagePathsForOCR;
+            final sessionBytes =
+                ByteSessionStore.get(widget.sessionId) ?? const [];
+            final hasSessionInput =
+                sessionImages.isNotEmpty || sessionBytes.isNotEmpty;
 
             final isConverting =
                 state.status == const ScanStatus.convertingPdfs() &&
@@ -247,7 +250,7 @@ class _ProcessingPageState extends State<ProcessingPage> {
 
             final isQueuedAndPreparing =
                 displayedSession.status == ProcessingStatus.pending &&
-                    sessionImages.isEmpty;
+                    !hasSessionInput;
 
             if (isConverting || isQueuedAndPreparing) {
               return _buildLoadingIndicator(context.l10n.preparingPreview);
@@ -258,7 +261,8 @@ class _ProcessingPageState extends State<ProcessingPage> {
               child:
                   Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 SummaryCard(
-                  totalPagesForOcr: sessionImages.length,
+                  totalPagesForOcr:
+                      sessionBytes.isNotEmpty ? sessionBytes.length : sessionImages.length,
                 ),
                 const SizedBox(height: Insets.normal),
                 if (sessionImages.isNotEmpty) ...[
