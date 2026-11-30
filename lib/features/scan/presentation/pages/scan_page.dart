@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -120,6 +121,11 @@ class _ScanViewState extends State<ScanView>
   }
 
   Future<void> _handleScanButtonPressed(BuildContext context) async {
+    if (kIsWeb) {
+      await _captureWebCameraPhoto(context);
+      return;
+    }
+
     if (!isDocumentScannerSupported) {
       showScannerUnsupportedMessage(context);
       return;
@@ -139,6 +145,18 @@ class _ScanViewState extends State<ScanView>
         () => _handleScanButtonPressed(context),
       );
     }
+  }
+
+  Future<void> _captureWebCameraPhoto(BuildContext context) async {
+    final document = await captureWebCameraBytes();
+    if (document == null || !context.mounted) return;
+
+    context.read<ScanBloc>().add(
+          DocumentBytesImported(
+            documents: [document],
+            origin: ProcessingOrigin.scan,
+          ),
+        );
   }
 
   @override
@@ -387,6 +405,11 @@ class _ScanViewState extends State<ScanView>
   }
 
   Future<void> _handleDirectScan(BuildContext context) async {
+    if (kIsWeb) {
+      await _captureWebCameraPhoto(context);
+      return;
+    }
+
     if (!isDocumentScannerSupported) {
       showScannerUnsupportedMessage(context);
       return;

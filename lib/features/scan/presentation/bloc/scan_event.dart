@@ -25,9 +25,13 @@ class DocumentImported extends ScanEvent with _$DocumentImported {
 }
 
 class DocumentBytesImported extends ScanEvent {
-  const DocumentBytesImported({required this.documents});
+  const DocumentBytesImported({
+    required this.documents,
+    this.origin = ProcessingOrigin.import,
+  });
 
   final List<DocumentBytesInput> documents;
+  final ProcessingOrigin origin;
 }
 
 @freezed

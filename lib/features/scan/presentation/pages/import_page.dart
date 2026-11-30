@@ -204,6 +204,19 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
   }
 
   Future<void> _triggerScan(BuildContext context) async {
+    if (kIsWeb) {
+      final document = await captureWebCameraBytes();
+      if (document == null || !context.mounted) return;
+
+      context.read<ScanBloc>().add(
+            DocumentBytesImported(
+              documents: [document],
+              origin: ProcessingOrigin.scan,
+            ),
+          );
+      return;
+    }
+
     if (!isDocumentScannerSupported) {
       showScannerUnsupportedMessage(context);
       return;
@@ -299,7 +312,11 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
       await Future.delayed(const Duration(milliseconds: 100));
 
       final ImagePicker picker = ImagePicker();
-      final List<XFile> images = await picker.pickMultiImage();
+      final List<XFile> images = await picker.pickMultiImage(
+        maxWidth: kIsWeb ? 2400 : null,
+        maxHeight: kIsWeb ? 2400 : null,
+        imageQuality: kIsWeb ? 85 : null,
+      );
 
       if (images.isEmpty) return;
 

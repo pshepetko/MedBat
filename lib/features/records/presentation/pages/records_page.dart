@@ -12,6 +12,7 @@ import 'package:healthwithme/core/utils/logger.dart';
 import 'package:healthwithme/features/dashboard/presentation/helpers/page_view_navigation_controller.dart';
 import 'package:healthwithme/features/home/presentation/bloc/home_bloc.dart';
 import 'package:healthwithme/features/records/domain/entity/entity.dart';
+import 'package:healthwithme/features/scan/domain/entity/processing_session.dart';
 import 'package:healthwithme/features/scan/presentation/bloc/scan_bloc.dart';
 import 'package:healthwithme/features/scan/presentation/helpers/scanner_support.dart';
 import 'package:healthwithme/features/sync/presentation/bloc/sync_bloc.dart';
@@ -287,6 +288,11 @@ class _RecordsViewState extends State<RecordsView> {
   }
 
   void _handleScanDocument() {
+    if (kIsWeb) {
+      _captureWebCameraFromRecords();
+      return;
+    }
+
     if (!isDocumentScannerSupported) {
       showScannerUnsupportedMessage(context);
       return;
@@ -302,6 +308,23 @@ class _RecordsViewState extends State<RecordsView> {
         }
       });
     });
+  }
+
+  Future<void> _captureWebCameraFromRecords() async {
+    final navController = getIt<PageViewNavigationController>();
+    navController.navigateToPage(2);
+    await Future.delayed(const Duration(milliseconds: 100));
+    if (!mounted) return;
+
+    final document = await captureWebCameraBytes();
+    if (document == null || !mounted) return;
+
+    context.read<ScanBloc>().add(
+          DocumentBytesImported(
+            documents: [document],
+            origin: ProcessingOrigin.scan,
+          ),
+        );
   }
 
   @override

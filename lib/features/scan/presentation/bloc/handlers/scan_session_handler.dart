@@ -76,7 +76,7 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
 
       final session = await scanRepository.createByteProcessingSession(
         documents: event.documents,
-        origin: ProcessingOrigin.import,
+        origin: event.origin,
       );
       ByteSessionStore.put(session.id, event.documents);
 
