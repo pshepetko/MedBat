@@ -148,15 +148,15 @@ class _ScanViewState extends State<ScanView>
   }
 
   Future<void> _captureWebCameraPhoto(BuildContext context) async {
-    final document = await captureWebCameraBytes();
+    final document = await captureWebCameraBytes(context);
     if (document == null || !context.mounted) return;
 
     context.read<ScanBloc>().add(
-          DocumentBytesImported(
-            documents: [document],
-            origin: ProcessingOrigin.scan,
-          ),
-        );
+      DocumentBytesImported(
+        documents: [document],
+        origin: ProcessingOrigin.scan,
+      ),
+    );
   }
 
   @override

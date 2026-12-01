@@ -192,6 +192,11 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
   }
 
   void _navigateToScanTab(BuildContext context) {
+    if (kIsWeb) {
+      _captureWebCameraAndOpenScanTab(context);
+      return;
+    }
+
     _navigationController.navigateToPage(2);
     // Trigger auto-scan after navigation settles
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -203,20 +208,21 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
     });
   }
 
+  Future<void> _captureWebCameraAndOpenScanTab(BuildContext context) async {
+    final scanBloc = context.read<ScanBloc>();
+    final document = await captureWebCameraBytes(context);
+    if (document == null) return;
+
+    await _navigationController.navigateToPage(2);
+    scanBloc.add(
+      DocumentBytesImported(
+        documents: [document],
+        origin: ProcessingOrigin.scan,
+      ),
+    );
+  }
+
   Future<void> _triggerScan(BuildContext context) async {
-    if (kIsWeb) {
-      final document = await captureWebCameraBytes();
-      if (document == null || !context.mounted) return;
-
-      context.read<ScanBloc>().add(
-            DocumentBytesImported(
-              documents: [document],
-              origin: ProcessingOrigin.scan,
-            ),
-          );
-      return;
-    }
-
     if (!isDocumentScannerSupported) {
       showScannerUnsupportedMessage(context);
       return;

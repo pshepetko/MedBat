@@ -312,19 +312,18 @@ class _RecordsViewState extends State<RecordsView> {
 
   Future<void> _captureWebCameraFromRecords() async {
     final navController = getIt<PageViewNavigationController>();
-    navController.navigateToPage(2);
-    await Future.delayed(const Duration(milliseconds: 100));
-    if (!mounted) return;
+    final scanBloc = context.read<ScanBloc>();
 
-    final document = await captureWebCameraBytes();
-    if (document == null || !mounted) return;
+    final document = await captureWebCameraBytes(context);
+    if (document == null) return;
 
-    context.read<ScanBloc>().add(
-          DocumentBytesImported(
-            documents: [document],
-            origin: ProcessingOrigin.scan,
-          ),
-        );
+    await navController.navigateToPage(2);
+    scanBloc.add(
+      DocumentBytesImported(
+        documents: [document],
+        origin: ProcessingOrigin.scan,
+      ),
+    );
   }
 
   @override
