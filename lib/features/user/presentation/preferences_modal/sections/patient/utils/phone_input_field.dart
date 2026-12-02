@@ -157,6 +157,23 @@ class _PhoneInputFieldState extends State<PhoneInputField> {
   }
 
   @override
+  void didUpdateWidget(covariant PhoneInputField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value == oldWidget.value) return;
+    if (widget.value == _currentPhoneValue()) return;
+
+    _numberCtrl.removeListener(_onControllerChanged);
+    _numberCtrl.dispose();
+    _initFromValue();
+    _numberCtrl.addListener(_onControllerChanged);
+  }
+
+  String _currentPhoneValue() {
+    if (_lastDigits.isEmpty) return '';
+    return '+${_selectedCountry.dialCode}$_lastDigits';
+  }
+
+  @override
   void dispose() {
     _numberCtrl.removeListener(_onControllerChanged);
     _numberCtrl.dispose();

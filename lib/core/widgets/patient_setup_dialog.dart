@@ -116,6 +116,12 @@ class _PatientSetupDialogState extends State<PatientSetupDialog>
       _selectedGender = GenderMapper.mapFhirGenderToDisplay(
           result.gender!, context.l10n);
     }
+    if (result.bloodType != null && result.bloodType!.isNotEmpty) {
+      _selectedBloodType = result.bloodType!;
+    }
+    if (result.emergencyPhone != null && result.emergencyPhone!.isNotEmpty) {
+      _selectedContactPhone = result.emergencyPhone!;
+    }
   }
 
   List<String> _getGenderOptions(AppLocalizations l10n) =>

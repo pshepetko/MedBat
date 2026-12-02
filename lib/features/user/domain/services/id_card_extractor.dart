@@ -7,6 +7,8 @@ class IdCardExtractionResult {
   final String? gender;
   final String? identifierValue;
   final String? identifierLabel;
+  final String? bloodType;
+  final String? emergencyPhone;
 
   const IdCardExtractionResult({
     this.givenName,
@@ -15,12 +17,16 @@ class IdCardExtractionResult {
     this.gender,
     this.identifierValue,
     this.identifierLabel,
+    this.bloodType,
+    this.emergencyPhone,
   });
 
   bool get hasData =>
       (givenName?.isNotEmpty ?? false) ||
       (familyName?.isNotEmpty ?? false) ||
-      (identifierValue?.isNotEmpty ?? false);
+      (identifierValue?.isNotEmpty ?? false) ||
+      (bloodType?.isNotEmpty ?? false) ||
+      (emergencyPhone?.isNotEmpty ?? false);
 
   IdCardExtractionResult merge(IdCardExtractionResult other) {
     return IdCardExtractionResult(
@@ -30,6 +36,8 @@ class IdCardExtractionResult {
       gender: gender ?? other.gender,
       identifierValue: identifierValue ?? other.identifierValue,
       identifierLabel: identifierLabel ?? other.identifierLabel,
+      bloodType: bloodType ?? other.bloodType,
+      emergencyPhone: emergencyPhone ?? other.emergencyPhone,
     );
   }
 }
