@@ -1,6 +1,6 @@
-import 'package:healthwithme/features/records/domain/entity/entity.dart';
-import 'package:healthwithme/features/sync/domain/entities/source.dart';
-import 'package:healthwithme/features/sync/domain/entities/sync_qr_data.dart';
+import 'package:medbat/features/records/domain/entity/entity.dart';
+import 'package:medbat/features/sync/domain/entities/source.dart';
+import 'package:medbat/features/sync/domain/entities/sync_qr_data.dart';
 
 abstract class SyncRepository {
   Future<List<Source>> getSources();

@@ -1,24 +1,24 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:healthwithme/core/navigation/app_router.dart';
-import 'package:healthwithme/core/widgets/app_button.dart';
-import 'package:healthwithme/core/theme/app_insets.dart';
-import 'package:healthwithme/core/theme/app_text_style.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/core/theme/app_color.dart';
-import 'package:healthwithme/core/widgets/custom_app_bar.dart';
-import 'package:healthwithme/core/widgets/dialogs/app_simple_dialog.dart';
-import 'package:healthwithme/features/records/domain/entity/entity.dart';
-import 'package:healthwithme/features/records/domain/services/fhir_resource_relationship_service.dart';
-import 'package:healthwithme/features/records/domain/entity/observation/observation.dart';
-import 'package:healthwithme/features/records/presentation/bloc/records_bloc.dart';
-import 'package:healthwithme/features/records/presentation/models/record_info_line.dart';
-import 'package:healthwithme/features/user/presentation/bloc/user_bloc.dart';
-import 'package:healthwithme/core/services/pdf_preview_service.dart';
-import 'package:healthwithme/core/di/injection.dart';
-import 'package:healthwithme/features/share_records/core/ephemeral_session_manager.dart';
-import 'package:healthwithme/gen/assets.gen.dart';
+import 'package:medbat/core/navigation/app_router.dart';
+import 'package:medbat/core/widgets/app_button.dart';
+import 'package:medbat/core/theme/app_insets.dart';
+import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/core/theme/app_color.dart';
+import 'package:medbat/core/widgets/custom_app_bar.dart';
+import 'package:medbat/core/widgets/dialogs/app_simple_dialog.dart';
+import 'package:medbat/features/records/domain/entity/entity.dart';
+import 'package:medbat/features/records/domain/services/fhir_resource_relationship_service.dart';
+import 'package:medbat/features/records/domain/entity/observation/observation.dart';
+import 'package:medbat/features/records/presentation/bloc/records_bloc.dart';
+import 'package:medbat/features/records/presentation/models/record_info_line.dart';
+import 'package:medbat/features/user/presentation/bloc/user_bloc.dart';
+import 'package:medbat/core/services/pdf_preview_service.dart';
+import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/features/share_records/core/ephemeral_session_manager.dart';
+import 'package:medbat/gen/assets.gen.dart';
 
 @RoutePage()
 class RecordDetailsPage extends StatefulWidget {

@@ -5,11 +5,11 @@ import 'package:injectable/injectable.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
-import 'package:healthwithme/core/navigation/app_router.dart';
-import 'package:healthwithme/core/services/external_files_service.dart';
-import 'package:healthwithme/core/services/path_resolver.dart';
-import 'package:healthwithme/core/utils/logger.dart';
-import 'package:healthwithme/features/dashboard/presentation/helpers/page_view_navigation_controller.dart';
+import 'package:medbat/core/navigation/app_router.dart';
+import 'package:medbat/core/services/external_files_service.dart';
+import 'package:medbat/core/services/path_resolver.dart';
+import 'package:medbat/core/utils/logger.dart';
+import 'package:medbat/features/dashboard/presentation/helpers/page_view_navigation_controller.dart';
 
 @lazySingleton
 class ShareIntentService {

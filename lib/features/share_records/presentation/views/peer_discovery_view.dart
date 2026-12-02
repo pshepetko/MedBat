@@ -2,18 +2,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:healthwithme/core/theme/app_color.dart';
-import 'package:healthwithme/core/theme/app_insets.dart';
-import 'package:healthwithme/core/theme/app_text_style.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/core/widgets/app_button.dart';
-import 'package:healthwithme/features/share_records/domain/entity/peer_device.dart';
-import 'package:healthwithme/features/share_records/presentation/bloc/share_records_bloc.dart';
-import 'package:healthwithme/features/share_records/presentation/bloc/share_records_event.dart';
-import 'package:healthwithme/features/share_records/presentation/bloc/share_records_state.dart';
-import 'package:healthwithme/features/share_records/presentation/widgets/peer_invitation_view.dart';
-import 'package:healthwithme/features/share_records/presentation/widgets/peer_search_status_view.dart';
-import 'package:healthwithme/gen/assets.gen.dart';
+import 'package:medbat/core/theme/app_color.dart';
+import 'package:medbat/core/theme/app_insets.dart';
+import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/core/widgets/app_button.dart';
+import 'package:medbat/features/share_records/domain/entity/peer_device.dart';
+import 'package:medbat/features/share_records/presentation/bloc/share_records_bloc.dart';
+import 'package:medbat/features/share_records/presentation/bloc/share_records_event.dart';
+import 'package:medbat/features/share_records/presentation/bloc/share_records_state.dart';
+import 'package:medbat/features/share_records/presentation/widgets/peer_invitation_view.dart';
+import 'package:medbat/features/share_records/presentation/widgets/peer_search_status_view.dart';
+import 'package:medbat/gen/assets.gen.dart';
 
 class PeerDiscoveryView extends StatefulWidget {
   final ShareRecordsState state;

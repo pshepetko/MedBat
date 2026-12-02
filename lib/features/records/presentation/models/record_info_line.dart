@@ -1,4 +1,4 @@
-import 'package:healthwithme/gen/assets.gen.dart';
+import 'package:medbat/gen/assets.gen.dart';
 
 class RecordInfoLine {
   const RecordInfoLine({

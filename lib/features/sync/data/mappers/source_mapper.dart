@@ -1,5 +1,5 @@
-import 'package:healthwithme/features/sync/data/dto/source_dto.dart';
-import 'package:healthwithme/features/sync/domain/entities/source.dart';
+import 'package:medbat/features/sync/data/dto/source_dto.dart';
+import 'package:medbat/features/sync/domain/entities/source.dart';
 import 'package:injectable/injectable.dart';
 
 abstract class SourceMapper {

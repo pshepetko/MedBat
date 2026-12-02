@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import 'package:healthwithme/core/theme/app_color.dart';
-import 'package:healthwithme/core/theme/app_insets.dart';
-import 'package:healthwithme/core/theme/app_text_style.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/features/share_records/presentation/bloc/share_records_event.dart';
-import 'package:healthwithme/features/share_records/presentation/bloc/share_records_state.dart';
-import 'package:healthwithme/features/share_records/presentation/widgets/session/session_bottom_bar.dart';
+import 'package:medbat/core/theme/app_color.dart';
+import 'package:medbat/core/theme/app_insets.dart';
+import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/features/share_records/presentation/bloc/share_records_event.dart';
+import 'package:medbat/features/share_records/presentation/bloc/share_records_state.dart';
+import 'package:medbat/features/share_records/presentation/widgets/session/session_bottom_bar.dart';
 
 class SessionMonitoringView extends StatefulWidget {
   final ShareRecordsState state;

@@ -1,6 +1,6 @@
 import 'package:get_it/get_it.dart';
-import 'package:healthwithme/features/scan/domain/services/byte_recognition_service.dart';
-import 'package:healthwithme/features/scan/domain/services/document_capture_service.dart';
+import 'package:medbat/features/scan/domain/services/byte_recognition_service.dart';
+import 'package:medbat/features/scan/domain/services/document_capture_service.dart';
 import 'package:injectable/injectable.dart';
 
 import 'injection.config.dart';

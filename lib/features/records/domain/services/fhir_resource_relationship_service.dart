@@ -1,5 +1,5 @@
-import 'package:healthwithme/core/utils/fhir_reference_utils.dart';
-import 'package:healthwithme/features/records/domain/entity/entity.dart';
+import 'package:medbat/core/utils/fhir_reference_utils.dart';
+import 'package:medbat/features/records/domain/entity/entity.dart';
 
 class FhirResourceRelationshipService {
   static List<IFhirResource> findRelatedInMemory({

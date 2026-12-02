@@ -1,4 +1,4 @@
-import 'package:healthwithme/features/scan/domain/services/ai_generation_service.dart';
+import 'package:medbat/features/scan/domain/services/ai_generation_service.dart';
 
 abstract interface class ByteRecognitionService {
   bool get isSupported;

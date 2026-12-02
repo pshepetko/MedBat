@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:healthwithme/features/scan/domain/services/ai_generation_service.dart';
-import 'package:healthwithme/features/scan/domain/services/byte_recognition_service_contract.dart';
+import 'package:medbat/features/scan/domain/services/ai_generation_service.dart';
+import 'package:medbat/features/scan/domain/services/byte_recognition_service_contract.dart';
 
 const String _defaultRecognitionPrompt =
     'Extract all visible text from the provided document image(s). '

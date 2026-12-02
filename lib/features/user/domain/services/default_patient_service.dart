@@ -1,13 +1,13 @@
 import 'package:fhir_r4/fhir_r4.dart' as fhir_r4;
-import 'package:healthwithme/core/config/constants/country_identifier.dart';
-import 'package:healthwithme/core/config/constants/shared_prefs_constants.dart';
-import 'package:healthwithme/features/records/domain/entity/patient/patient.dart';
+import 'package:medbat/core/config/constants/country_identifier.dart';
+import 'package:medbat/core/config/constants/shared_prefs_constants.dart';
+import 'package:medbat/features/records/domain/entity/patient/patient.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:healthwithme/features/records/domain/entity/entity.dart';
-import 'package:healthwithme/features/records/domain/repository/records_repository.dart';
-import 'package:healthwithme/features/sync/data/dto/fhir_resource_dto.dart';
-import 'package:healthwithme/features/sync/data/data_source/local/sync_local_data_source.dart';
-import 'package:healthwithme/features/sync/domain/services/wallet_patient_service.dart';
+import 'package:medbat/features/records/domain/entity/entity.dart';
+import 'package:medbat/features/records/domain/repository/records_repository.dart';
+import 'package:medbat/features/sync/data/dto/fhir_resource_dto.dart';
+import 'package:medbat/features/sync/data/data_source/local/sync_local_data_source.dart';
+import 'package:medbat/features/sync/domain/services/wallet_patient_service.dart';
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 

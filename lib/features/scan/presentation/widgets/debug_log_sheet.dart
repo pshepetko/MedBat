@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:healthwithme/features/scan/domain/services/scan_log_buffer.dart';
+import 'package:medbat/features/scan/domain/services/scan_log_buffer.dart';
 
 class DebugLogSheet extends StatefulWidget {
   const DebugLogSheet({super.key});

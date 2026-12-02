@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:healthwithme/core/config/constants/shared_prefs_constants.dart';
-import 'package:healthwithme/core/di/injection.dart';
+import 'package:medbat/core/config/constants/shared_prefs_constants.dart';
+import 'package:medbat/core/di/injection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AccessTokenInterceptor extends InterceptorsWrapper {

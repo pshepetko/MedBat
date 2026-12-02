@@ -1,8 +1,8 @@
 import 'package:injectable/injectable.dart';
-import 'package:healthwithme/features/records/domain/entity/entity.dart';
-import 'package:healthwithme/features/records/domain/repository/records_repository.dart';
-import 'package:healthwithme/features/records/domain/utils/fhir_field_extractor.dart';
-import 'package:healthwithme/features/wallet_pass/domain/entity/emergency_card_data.dart';
+import 'package:medbat/features/records/domain/entity/entity.dart';
+import 'package:medbat/features/records/domain/repository/records_repository.dart';
+import 'package:medbat/features/records/domain/utils/fhir_field_extractor.dart';
+import 'package:medbat/features/wallet_pass/domain/entity/emergency_card_data.dart';
 
 @injectable
 class EmergencyCardBuilder {

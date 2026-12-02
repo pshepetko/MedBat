@@ -1,4 +1,4 @@
-import 'package:healthwithme/features/share_records/domain/entity/entity.dart';
+import 'package:medbat/features/share_records/domain/entity/entity.dart';
 
 abstract class ReceiveModeService {
   bool get isListening;

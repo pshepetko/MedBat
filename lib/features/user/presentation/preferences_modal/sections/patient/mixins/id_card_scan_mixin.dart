@@ -2,17 +2,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:healthwithme/core/di/injection.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/features/scan/domain/services/ai_generation_service.dart';
-import 'package:healthwithme/features/scan/domain/services/byte_recognition_service.dart';
-import 'package:healthwithme/features/scan/domain/services/document_capture_service.dart';
-import 'package:healthwithme/features/scan/domain/services/text_recognition_service.dart';
-import 'package:healthwithme/features/scan/presentation/helpers/scan_path_helper.dart';
-import 'package:healthwithme/features/scan/presentation/helpers/web_camera_capture.dart';
-import 'package:healthwithme/features/user/domain/services/id_card_extractor.dart';
-import 'package:healthwithme/features/user/domain/utils/web_id_card_parser.dart';
-import 'package:healthwithme/features/user/presentation/bloc/user_bloc.dart';
+import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/features/scan/domain/services/ai_generation_service.dart';
+import 'package:medbat/features/scan/domain/services/byte_recognition_service.dart';
+import 'package:medbat/features/scan/domain/services/document_capture_service.dart';
+import 'package:medbat/features/scan/domain/services/text_recognition_service.dart';
+import 'package:medbat/features/scan/presentation/helpers/scan_path_helper.dart';
+import 'package:medbat/features/scan/presentation/helpers/web_camera_capture.dart';
+import 'package:medbat/features/user/domain/services/id_card_extractor.dart';
+import 'package:medbat/features/user/domain/utils/web_id_card_parser.dart';
+import 'package:medbat/features/user/presentation/bloc/user_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 mixin IdCardScanMixin<T extends StatefulWidget> on State<T> {

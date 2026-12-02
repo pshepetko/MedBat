@@ -1,10 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:healthwithme/core/utils/date_format_utils.dart';
-import 'package:healthwithme/core/utils/validator.dart';
-import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapped_property.dart';
-import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_resource.dart';
-import 'package:healthwithme/features/scan/domain/entity/text_field_descriptor.dart';
-import 'package:healthwithme/features/records/domain/entity/entity.dart';
+import 'package:medbat/core/utils/date_format_utils.dart';
+import 'package:medbat/core/utils/validator.dart';
+import 'package:medbat/features/scan/domain/entity/mapping_resources/mapped_property.dart';
+import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_resource.dart';
+import 'package:medbat/features/scan/domain/entity/text_field_descriptor.dart';
+import 'package:medbat/features/records/domain/entity/entity.dart';
 import 'package:fhir_r4/fhir_r4.dart' as fhir_r4;
 import 'package:uuid/uuid.dart';
 

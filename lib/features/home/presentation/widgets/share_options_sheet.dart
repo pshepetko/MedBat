@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:healthwithme/features/records/presentation/bloc/records_bloc.dart';
-import 'package:healthwithme/features/wallet_pass/domain/repository/wallet_pass_repository.dart';
-import 'package:healthwithme/features/wallet_pass/presentation/bloc/wallet_pass_bloc.dart';
-import 'package:healthwithme/core/theme/app_text_style.dart';
-import 'package:healthwithme/gen/assets.gen.dart';
+import 'package:medbat/features/records/presentation/bloc/records_bloc.dart';
+import 'package:medbat/features/wallet_pass/domain/repository/wallet_pass_repository.dart';
+import 'package:medbat/features/wallet_pass/presentation/bloc/wallet_pass_bloc.dart';
+import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/gen/assets.gen.dart';
 
 Future<void> showShareOptionsMenu(
   BuildContext context, {

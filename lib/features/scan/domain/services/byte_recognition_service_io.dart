@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:healthwithme/features/scan/domain/services/ai_generation_service.dart';
-import 'package:healthwithme/features/scan/domain/services/byte_recognition_service_contract.dart';
-import 'package:healthwithme/features/scan/domain/services/ocr_processing_service.dart';
+import 'package:medbat/features/scan/domain/services/ai_generation_service.dart';
+import 'package:medbat/features/scan/domain/services/byte_recognition_service_contract.dart';
+import 'package:medbat/features/scan/domain/services/ocr_processing_service.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 

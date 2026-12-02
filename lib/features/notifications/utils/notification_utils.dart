@@ -1,8 +1,8 @@
 import 'package:another_flushbar/flushbar.dart';
 import 'package:flutter/material.dart' hide Notification;
-import 'package:healthwithme/core/theme/app_color.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/features/notifications/domain/entities/notification.dart'
+import 'package:medbat/core/theme/app_color.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/features/notifications/domain/entities/notification.dart'
     as notification_entity;
 
 Flushbar showProcessingDoneNotification(

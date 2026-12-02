@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:healthwithme/core/di/injection.dart';
-import 'package:healthwithme/core/navigation/app_router.dart';
-import 'package:healthwithme/features/home/presentation/bloc/home_bloc.dart';
-import 'package:healthwithme/features/records/domain/entity/encounter/encounter.dart';
-import 'package:healthwithme/features/scan/domain/entity/processing_session.dart';
-import 'package:healthwithme/features/scan/domain/repository/scan_repository.dart';
-import 'package:healthwithme/features/scan/domain/services/document_reference_service.dart';
-import 'package:healthwithme/features/scan/presentation/bloc/scan_bloc.dart';
-import 'package:healthwithme/features/scan/presentation/widgets/dialog_helper.dart';
-import 'package:healthwithme/features/scan/presentation/widgets/attach_to_encounter/attach_to_encounter_widget.dart';
-import 'package:healthwithme/features/sync/domain/repository/sync_repository.dart';
-import 'package:healthwithme/features/sync/domain/services/source_type_service.dart';
-import 'package:healthwithme/features/user/presentation/preferences_modal/sections/patient/bloc/patient_bloc.dart';
+import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/core/navigation/app_router.dart';
+import 'package:medbat/features/home/presentation/bloc/home_bloc.dart';
+import 'package:medbat/features/records/domain/entity/encounter/encounter.dart';
+import 'package:medbat/features/scan/domain/entity/processing_session.dart';
+import 'package:medbat/features/scan/domain/repository/scan_repository.dart';
+import 'package:medbat/features/scan/domain/services/document_reference_service.dart';
+import 'package:medbat/features/scan/presentation/bloc/scan_bloc.dart';
+import 'package:medbat/features/scan/presentation/widgets/dialog_helper.dart';
+import 'package:medbat/features/scan/presentation/widgets/attach_to_encounter/attach_to_encounter_widget.dart';
+import 'package:medbat/features/sync/domain/repository/sync_repository.dart';
+import 'package:medbat/features/sync/domain/services/source_type_service.dart';
+import 'package:medbat/features/user/presentation/preferences_modal/sections/patient/bloc/patient_bloc.dart';
 import 'package:auto_route/auto_route.dart';
 
 mixin DocumentHandler<T extends StatefulWidget> on State<T> {

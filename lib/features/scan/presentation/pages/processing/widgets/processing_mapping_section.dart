@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:healthwithme/core/theme/app_insets.dart';
-import 'package:healthwithme/core/theme/app_text_style.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/core/widgets/app_button.dart';
-import 'package:healthwithme/features/scan/domain/entity/processing_session.dart';
-import 'package:healthwithme/features/scan/presentation/bloc/scan_bloc.dart';
-import 'package:healthwithme/features/scan/presentation/widgets/custom_progress_indicator.dart';
-import 'package:healthwithme/gen/assets.gen.dart';
+import 'package:medbat/core/theme/app_insets.dart';
+import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/core/widgets/app_button.dart';
+import 'package:medbat/features/scan/domain/entity/processing_session.dart';
+import 'package:medbat/features/scan/presentation/bloc/scan_bloc.dart';
+import 'package:medbat/features/scan/presentation/widgets/custom_progress_indicator.dart';
+import 'package:medbat/gen/assets.gen.dart';
 import 'package:auto_route/auto_route.dart';
-import 'package:healthwithme/core/navigation/app_router.dart';
+import 'package:medbat/core/navigation/app_router.dart';
 
 class ProcessingMappingSection extends StatelessWidget {
   final ScanState state;

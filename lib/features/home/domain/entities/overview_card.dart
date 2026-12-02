@@ -1,5 +1,5 @@
-import 'package:healthwithme/features/records/domain/entity/entity.dart';
-import 'package:healthwithme/gen/assets.gen.dart';
+import 'package:medbat/features/records/domain/entity/entity.dart';
+import 'package:medbat/gen/assets.gen.dart';
 
 class OverviewCard {
   final HomeRecordsCategory category;

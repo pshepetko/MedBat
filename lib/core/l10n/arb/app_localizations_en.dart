@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'healthwithme';
+  String get appTitle => 'MedBat';
 
   @override
   String get homeTitle => 'Home';
@@ -21,7 +21,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
-  String get welcomeMessage => 'Welcome to healthwithme!';
+  String get welcomeMessage => 'Welcome to MedBat!';
 
   @override
   String get onboardingBack => 'Back';
@@ -37,7 +37,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingWelcomeSubtitle =>
-      '<link>healthwithme</link> already connects to 100,000+ US healthcare providers, and we\'re expanding to new countries.';
+      '<link>MedBat</link> already connects to 100,000+ US healthcare providers, and we\'re expanding to new countries.';
 
   @override
   String get onboardingWelcomeDescription =>
@@ -48,15 +48,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingRecordsSubtitle =>
-      '<link>healthwithme</link> gives you flexible ways to bring all your medical history together:';
+      '<link>MedBat</link> gives you flexible ways to bring all your medical history together:';
 
   @override
   String get onboardingRecordsDescription =>
-      '• Scan documents with your phone\'s camera\n• Upload PDFs, images, or lab files directly\n• Import records by sharing directly with <link>healthwithme</link> from any app in your smartphone.\n• Scan the QR Code of Fasten Health OnPrem and get all your US healthcare systems records to your wallet.';
+      '• Scan documents with your phone\'s camera\n• Upload PDFs, images, or lab files directly\n• Import records by sharing directly with <link>MedBat</link> from any app in your smartphone.\n• Scan the QR Code of Fasten Health OnPrem and get all your US healthcare systems records to your wallet.';
 
   @override
   String get onboardingRecordsContent =>
-      '• Scan documents with your phone\'s camera\n• Upload PDFs, images, or lab files directly\n• Import records by sharing directly with <link>healthwithme</link> from any app in your smartphone.\n• Scan the QR Code of <link>Fasten Health OnPrem</link> and get all your US healthcare systems records to your wallet.';
+      '• Scan documents with your phone\'s camera\n• Upload PDFs, images, or lab files directly\n• Import records by sharing directly with <link>MedBat</link> from any app in your smartphone.\n• Scan the QR Code of <link>Fasten Health OnPrem</link> and get all your US healthcare systems records to your wallet.';
 
   @override
   String get onboardingRecordsBottom =>
@@ -73,7 +73,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSyncSubtitle =>
-      '<link>healthwithme</link> is built with privacy at its core. Your medical data is encrypted and stored only on your phone, never on cloud servers.';
+      '<link>MedBat</link> is built with privacy at its core. Your medical data is encrypted and stored only on your phone, never on cloud servers.';
 
   @override
   String get onboardingSyncDescription =>
@@ -81,7 +81,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBiometricText =>
-      'You can lock your healthwithme with biometric security like Face ID or a fingerprint scan.';
+      'You can lock your MedBat with biometric security like Face ID or a fingerprint scan.';
 
   @override
   String get homeHi => 'Hi, ';
@@ -738,7 +738,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSetupBody =>
-      'Create your personal health profile to get started with healthwithme';
+      'Create your personal health profile to get started with MedBat';
 
   @override
   String get onboardingDemoTitle => 'Try Demo Data';
@@ -1181,7 +1181,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharePermissionsRequired => 'Permissions Required';
 
   @override
-  String get shareHealthWalletDevice => 'healthwithme Device';
+  String get shareHealthWalletDevice => 'MedBat Device';
 
   @override
   String get shareInvitationDeclined => 'Invitation Declined';
@@ -1289,7 +1289,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareDiscoveryHint =>
-      'Make sure the other device has the healthwithme app opened';
+      'Make sure the other device has the MedBat app opened';
 
   @override
   String get shareProximityHint =>

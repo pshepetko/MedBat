@@ -1,21 +1,21 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:healthwithme/core/navigation/app_router.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/core/utils/patient_source_utils.dart';
-import 'package:healthwithme/core/widgets/custom_app_bar.dart';
-import 'package:healthwithme/core/widgets/overlay_annotations/overlay_annotations.dart';
-import 'package:healthwithme/features/home/core/constants/home_constants.dart';
-import 'package:healthwithme/features/home/presentation/bloc/home_bloc.dart';
-import 'package:healthwithme/features/home/presentation/widgets/home_dashboard_sections.dart';
-import 'package:healthwithme/features/home/presentation/widgets/home_greeting_title.dart';
-import 'package:healthwithme/features/home/presentation/widgets/home_patient_bar.dart';
-import 'package:healthwithme/features/sync/presentation/bloc/sync_bloc.dart';
-import 'package:healthwithme/features/sync/presentation/widgets/sync_placeholder_widget.dart';
-import 'package:healthwithme/core/utils/responsive.dart';
-import 'package:healthwithme/features/user/presentation/bloc/user_bloc.dart';
-import 'package:healthwithme/features/user/presentation/preferences_modal/sections/patient/bloc/patient_bloc.dart';
+import 'package:medbat/core/navigation/app_router.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/core/utils/patient_source_utils.dart';
+import 'package:medbat/core/widgets/custom_app_bar.dart';
+import 'package:medbat/core/widgets/overlay_annotations/overlay_annotations.dart';
+import 'package:medbat/features/home/core/constants/home_constants.dart';
+import 'package:medbat/features/home/presentation/bloc/home_bloc.dart';
+import 'package:medbat/features/home/presentation/widgets/home_dashboard_sections.dart';
+import 'package:medbat/features/home/presentation/widgets/home_greeting_title.dart';
+import 'package:medbat/features/home/presentation/widgets/home_patient_bar.dart';
+import 'package:medbat/features/sync/presentation/bloc/sync_bloc.dart';
+import 'package:medbat/features/sync/presentation/widgets/sync_placeholder_widget.dart';
+import 'package:medbat/core/utils/responsive.dart';
+import 'package:medbat/features/user/presentation/bloc/user_bloc.dart';
+import 'package:medbat/features/user/presentation/preferences_modal/sections/patient/bloc/patient_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 @RoutePage()

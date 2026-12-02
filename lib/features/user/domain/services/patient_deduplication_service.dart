@@ -1,11 +1,11 @@
-import 'package:healthwithme/features/records/domain/entity/patient/patient.dart'
+import 'package:medbat/features/records/domain/entity/patient/patient.dart'
     as entity;
-import 'package:healthwithme/features/records/domain/repository/records_repository.dart';
-import 'package:healthwithme/features/records/domain/entity/entity.dart';
-import 'package:healthwithme/core/utils/logger.dart';
-import 'package:healthwithme/features/sync/domain/repository/sync_repository.dart';
-import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_patient.dart';
-import 'package:healthwithme/features/records/domain/utils/fhir_field_extractor.dart';
+import 'package:medbat/features/records/domain/repository/records_repository.dart';
+import 'package:medbat/features/records/domain/entity/entity.dart';
+import 'package:medbat/core/utils/logger.dart';
+import 'package:medbat/features/sync/domain/repository/sync_repository.dart';
+import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_patient.dart';
+import 'package:medbat/features/records/domain/utils/fhir_field_extractor.dart';
 import 'package:injectable/injectable.dart';
 
 @injectable

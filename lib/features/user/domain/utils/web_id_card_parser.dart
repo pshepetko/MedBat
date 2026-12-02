@@ -1,4 +1,4 @@
-import 'package:healthwithme/features/user/domain/services/id_card_extractor.dart';
+import 'package:medbat/features/user/domain/services/id_card_extractor.dart';
 
 /// Parses label/value text returned by the Web OCR service.
 ///

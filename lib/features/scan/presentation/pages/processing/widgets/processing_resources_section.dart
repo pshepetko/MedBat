@@ -1,19 +1,19 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:healthwithme/core/services/device_capability_service.dart';
-import 'package:healthwithme/core/theme/app_insets.dart';
-import 'package:healthwithme/core/theme/app_text_style.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/core/widgets/app_button.dart';
-import 'package:healthwithme/features/scan/domain/entity/staged_resource.dart';
-import 'package:healthwithme/core/widgets/dialogs/app_dialog.dart';
-import 'package:healthwithme/core/widgets/dialogs/app_simple_dialog.dart';
-import 'package:healthwithme/features/scan/domain/entity/processing_session.dart';
-import 'package:healthwithme/features/scan/presentation/bloc/scan_bloc.dart';
-import 'package:healthwithme/features/scan/presentation/pages/processing/widgets/resources_form.dart';
-import 'package:healthwithme/features/scan/presentation/widgets/attach_to_encounter/attach_to_encounter_widget.dart';
-import 'package:healthwithme/gen/assets.gen.dart';
+import 'package:medbat/core/services/device_capability_service.dart';
+import 'package:medbat/core/theme/app_insets.dart';
+import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/core/widgets/app_button.dart';
+import 'package:medbat/features/scan/domain/entity/staged_resource.dart';
+import 'package:medbat/core/widgets/dialogs/app_dialog.dart';
+import 'package:medbat/core/widgets/dialogs/app_simple_dialog.dart';
+import 'package:medbat/features/scan/domain/entity/processing_session.dart';
+import 'package:medbat/features/scan/presentation/bloc/scan_bloc.dart';
+import 'package:medbat/features/scan/presentation/pages/processing/widgets/resources_form.dart';
+import 'package:medbat/features/scan/presentation/widgets/attach_to_encounter/attach_to_encounter_widget.dart';
+import 'package:medbat/gen/assets.gen.dart';
 
 class ProcessingResourcesSection extends StatelessWidget {
   final ScanState state;

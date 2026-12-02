@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:healthwithme/core/di/injection.dart';
-import 'package:healthwithme/features/scan/domain/entity/document_bytes_input.dart';
-import 'package:healthwithme/features/scan/domain/services/document_capture_service.dart';
-import 'package:healthwithme/features/scan/presentation/helpers/web_camera_capture.dart';
+import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/features/scan/domain/entity/document_bytes_input.dart';
+import 'package:medbat/features/scan/domain/services/document_capture_service.dart';
+import 'package:medbat/features/scan/presentation/helpers/web_camera_capture.dart';
 
 const String _scannerUnsupportedMessage =
     'Document scanning is not supported on this platform. '

@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:healthwithme/core/data/local/app_database.dart';
+import 'package:medbat/core/data/local/app_database.dart';
 
 part 'record_note.freezed.dart';
 

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'package:healthwithme/app/view/app.dart';
-import 'package:healthwithme/bootstrap.dart';
-import 'package:healthwithme/core/config/firebase/firebase_bootstrap.dart';
-import 'package:healthwithme/core/di/injection.dart';
-import 'package:healthwithme/core/services/deep_link_service.dart';
-import 'package:healthwithme/core/services/share_intent_service.dart';
-import 'package:healthwithme/features/scan/presentation/bloc/scan_bloc.dart';
-import 'package:healthwithme/firebase_options.dart';
+import 'package:medbat/app/view/app.dart';
+import 'package:medbat/bootstrap.dart';
+import 'package:medbat/core/config/firebase/firebase_bootstrap.dart';
+import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/core/services/deep_link_service.dart';
+import 'package:medbat/core/services/share_intent_service.dart';
+import 'package:medbat/features/scan/presentation/bloc/scan_bloc.dart';
+import 'package:medbat/firebase_options.dart';
 
 void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();

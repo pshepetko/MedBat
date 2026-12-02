@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:healthwithme/core/theme/app_text_style.dart';
-import 'package:healthwithme/core/theme/app_insets.dart';
-import 'package:healthwithme/gen/assets.gen.dart';
+import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/core/theme/app_insets.dart';
+import 'package:medbat/gen/assets.gen.dart';
 import 'form_fields.dart';
 
 class DialogHeader extends StatelessWidget {

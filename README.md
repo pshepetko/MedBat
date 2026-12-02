@@ -1,8 +1,8 @@
-# HealthWallet.me
+# MedBat
 
 <div align="center">
 
-<img src="assets/readme/icon_and_healthwallet.svg" alt="HealthWallet.me Logo" width="500">
+<img src="assets/readme/icon_and_healthwallet.svg" alt="MedBat Logo" width="500">
 
 ### Your medical records. On your phone. Under your control.
 
@@ -28,7 +28,7 @@ Scans paper documents with a local LLM — **your data never leaves your device.
 
 <br>
 
-<img src="assets/readme/app.gif" alt="HealthWallet.me App Preview" width="300" style="border-radius: 24px;">
+<img src="assets/readme/app.gif" alt="MedBat App Preview" width="300" style="border-radius: 24px;">
 
 </div>
 
@@ -36,7 +36,7 @@ Scans paper documents with a local LLM — **your data never leaves your device.
 
 ## About
 
-**HealthWallet.me** is a **patient-controlled**, **community-driven** health record platform that consolidates your medical data from multiple providers into one accessible app.
+**MedBat** is a **patient-controlled**, **community-driven** health record platform that consolidates your medical data from multiple providers into one accessible app.
 
 **Patient-Centered** | **Privacy-First** | **FHIR Compliant** | **Offline Capable**
 
@@ -94,7 +94,7 @@ Then open `http://localhost:9090`, create an account, and you're ready.
 ### Connect the App to Your Backend
 
 1. Generate an access token in your FastenHealth dashboard
-2. Scan the QR code with HealthWallet
+2. Scan the QR code with MedBat
 3. Your records sync automatically
 
 <div align="center">
@@ -105,7 +105,7 @@ Then open `http://localhost:9090`, create an account, and you're ready.
 
 ## On-Device AI — How It Works
 
-HealthWallet runs a quantized LLM directly on your phone using [llama.cpp](https://github.com/ggerganov/llama.cpp). No API calls, no cloud processing — the model runs locally with Metal acceleration on iOS and CPU inference on Android.
+MedBat runs a quantized LLM directly on your phone using [llama.cpp](https://github.com/ggerganov/llama.cpp). No API calls, no cloud processing — the model runs locally with Metal acceleration on iOS and CPU inference on Android.
 
 ### Available Models
 
@@ -248,7 +248,7 @@ git push origin feature/your-feature
 
 ## Sponsors
 
-**HealthWallet.me** is an open-source project dedicated to improving healthcare accessibility and patient data management.
+**MedBat** is an open-source project dedicated to improving healthcare accessibility and patient data management.
 
 <div align="center">
 
@@ -282,7 +282,7 @@ Interested in **corporate sponsorship** or **partnership opportunities**? We off
 
 <div align="center">
 
-**If HealthWallet helps you, give it a star** — it helps others find it too.
+**If MedBat helps you, give it a star** — it helps others find it too.
 
 [![Rate on iOS](https://img.shields.io/badge/Rate_on_App_Store-000000?style=for-the-badge&logo=apple&logoColor=white)](https://apps.apple.com/app/healthwallet-me/id6748325588)
 [![Rate on Google Play](https://img.shields.io/badge/Rate_on_Google_Play-3DDC84?style=for-the-badge&logo=google-play&logoColor=white)](https://play.google.com/store/apps/details?id=com.techstackapps.healthwallet)

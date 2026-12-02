@@ -6,15 +6,15 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:healthwithme/core/di/injection.dart';
-import 'package:healthwithme/core/theme/app_text_style.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/core/widgets/app_button.dart';
-import 'package:healthwithme/features/notifications/utils/notification_utils.dart';
-import 'package:healthwithme/features/scan/domain/entity/processing_session.dart';
-import 'package:healthwithme/features/scan/presentation/bloc/scan_bloc.dart';
-import 'package:healthwithme/features/scan/presentation/pages/focus_mode/bloc/focus_mode_bloc.dart';
-import 'package:healthwithme/gen/assets.gen.dart';
+import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/core/widgets/app_button.dart';
+import 'package:medbat/features/notifications/utils/notification_utils.dart';
+import 'package:medbat/features/scan/domain/entity/processing_session.dart';
+import 'package:medbat/features/scan/presentation/bloc/scan_bloc.dart';
+import 'package:medbat/features/scan/presentation/pages/focus_mode/bloc/focus_mode_bloc.dart';
+import 'package:medbat/gen/assets.gen.dart';
 
 @RoutePage()
 class FocusModePage extends StatelessWidget {

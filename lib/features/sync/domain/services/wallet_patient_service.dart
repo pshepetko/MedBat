@@ -1,5 +1,5 @@
-import 'package:healthwithme/features/sync/domain/entities/source.dart';
-import 'package:healthwithme/features/sync/domain/repository/sync_repository.dart';
+import 'package:medbat/features/sync/domain/entities/source.dart';
+import 'package:medbat/features/sync/domain/repository/sync_repository.dart';
 import 'package:injectable/injectable.dart';
 
 @injectable

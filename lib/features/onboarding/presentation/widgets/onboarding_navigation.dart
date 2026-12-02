@@ -2,16 +2,16 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:healthwithme/core/navigation/app_router.dart';
-import 'package:healthwithme/core/theme/app_color.dart';
-import 'package:healthwithme/core/theme/app_insets.dart';
-import 'package:healthwithme/core/theme/app_text_style.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/core/utils/responsive.dart';
-import 'package:healthwithme/core/di/injection.dart';
-import 'package:healthwithme/features/onboarding/presentation/bloc/onboarding_bloc.dart';
-import 'package:healthwithme/features/scan/presentation/pages/load_model/bloc/load_model_bloc.dart';
-import 'package:healthwithme/features/scan/presentation/widgets/model_management_dialog.dart';
+import 'package:medbat/core/navigation/app_router.dart';
+import 'package:medbat/core/theme/app_color.dart';
+import 'package:medbat/core/theme/app_insets.dart';
+import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/core/utils/responsive.dart';
+import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/features/onboarding/presentation/bloc/onboarding_bloc.dart';
+import 'package:medbat/features/scan/presentation/pages/load_model/bloc/load_model_bloc.dart';
+import 'package:medbat/features/scan/presentation/widgets/model_management_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class OnboardingNavigation extends StatelessWidget {

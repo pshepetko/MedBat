@@ -1,4 +1,4 @@
-import 'package:healthwithme/features/scan/domain/entity/document_bytes_input.dart';
+import 'package:medbat/features/scan/domain/entity/document_bytes_input.dart';
 
 class ByteSessionStore {
   ByteSessionStore._();

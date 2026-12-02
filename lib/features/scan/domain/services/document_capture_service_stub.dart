@@ -1,4 +1,4 @@
-import 'package:healthwithme/features/scan/domain/services/document_capture_service_contract.dart';
+import 'package:medbat/features/scan/domain/services/document_capture_service_contract.dart';
 
 class DocumentCaptureServiceStub implements DocumentCaptureService {
   const DocumentCaptureServiceStub();

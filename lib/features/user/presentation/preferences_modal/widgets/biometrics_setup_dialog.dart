@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:healthwithme/core/services/biometric_auth_service.dart';
-import 'package:healthwithme/core/di/injection.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/core/utils/responsive.dart';
-import 'package:healthwithme/core/theme/app_insets.dart';
-import 'package:healthwithme/core/theme/app_color.dart';
-import 'package:healthwithme/core/theme/app_text_style.dart';
-import 'package:healthwithme/core/utils/logger.dart';
+import 'package:medbat/core/services/biometric_auth_service.dart';
+import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/core/utils/responsive.dart';
+import 'package:medbat/core/theme/app_insets.dart';
+import 'package:medbat/core/theme/app_color.dart';
+import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/core/utils/logger.dart';
 
 class BiometricsSetupDialog extends StatelessWidget {
   const BiometricsSetupDialog({super.key});

@@ -1,5 +1,5 @@
 import 'package:flutter_doc_scanner/flutter_doc_scanner.dart';
-import 'package:healthwithme/features/scan/domain/services/document_capture_service_contract.dart';
+import 'package:medbat/features/scan/domain/services/document_capture_service_contract.dart';
 
 class DocumentCaptureServiceIo implements DocumentCaptureService {
   const DocumentCaptureServiceIo();

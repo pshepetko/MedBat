@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:healthwithme/core/theme/app_color.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/gen/assets.gen.dart';
+import 'package:medbat/core/theme/app_color.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/gen/assets.gen.dart';
 import 'package:string_similarity/string_similarity.dart';
 
 part 'mapped_property.freezed.dart';

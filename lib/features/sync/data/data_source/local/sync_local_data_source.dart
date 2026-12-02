@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
-import 'package:healthwithme/core/data/local/app_database.dart' as db;
-import 'package:healthwithme/features/sync/data/dto/fhir_resource_dto.dart';
-import 'package:healthwithme/features/sync/domain/entities/source.dart'
+import 'package:medbat/core/data/local/app_database.dart' as db;
+import 'package:medbat/features/sync/data/dto/fhir_resource_dto.dart';
+import 'package:medbat/features/sync/domain/entities/source.dart'
     as domain;
-import 'package:healthwithme/core/utils/logger.dart';
+import 'package:medbat/core/utils/logger.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

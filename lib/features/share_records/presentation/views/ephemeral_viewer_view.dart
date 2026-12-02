@@ -1,21 +1,21 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
-import 'package:healthwithme/core/navigation/app_router.dart';
-import 'package:healthwithme/core/services/screen_security_service.dart';
-import 'package:healthwithme/core/theme/app_insets.dart';
-import 'package:healthwithme/core/theme/app_text_style.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/core/widgets/animated_sticky_header.dart';
-import 'package:healthwithme/core/widgets/record_filter_header.dart';
-import 'package:healthwithme/features/records/domain/entity/entity.dart';
-import 'package:healthwithme/features/records/domain/entity/i_fhir_resource.dart';
-import 'package:healthwithme/features/records/presentation/widgets/record_type_header.dart';
-import 'package:healthwithme/features/records/presentation/widgets/fhir_cards/resource_card.dart';
-import 'package:healthwithme/features/records/presentation/widgets/timeline_entry.dart';
-import 'package:healthwithme/features/share_records/presentation/bloc/share_records_event.dart';
-import 'package:healthwithme/features/share_records/presentation/bloc/share_records_state.dart';
-import 'package:healthwithme/features/share_records/presentation/widgets/session/session_bottom_bar.dart';
+import 'package:medbat/core/navigation/app_router.dart';
+import 'package:medbat/core/services/screen_security_service.dart';
+import 'package:medbat/core/theme/app_insets.dart';
+import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/core/widgets/animated_sticky_header.dart';
+import 'package:medbat/core/widgets/record_filter_header.dart';
+import 'package:medbat/features/records/domain/entity/entity.dart';
+import 'package:medbat/features/records/domain/entity/i_fhir_resource.dart';
+import 'package:medbat/features/records/presentation/widgets/record_type_header.dart';
+import 'package:medbat/features/records/presentation/widgets/fhir_cards/resource_card.dart';
+import 'package:medbat/features/records/presentation/widgets/timeline_entry.dart';
+import 'package:medbat/features/share_records/presentation/bloc/share_records_event.dart';
+import 'package:medbat/features/share_records/presentation/bloc/share_records_state.dart';
+import 'package:medbat/features/share_records/presentation/widgets/session/session_bottom_bar.dart';
 
 class EphemeralViewerView extends StatefulWidget {
   final ShareRecordsState state;

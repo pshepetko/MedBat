@@ -1,4 +1,4 @@
-import 'package:healthwithme/features/user/domain/entity/user.dart';
+import 'package:medbat/features/user/domain/entity/user.dart';
 
 abstract class UserRemoteDataSource {
   Future<User> fetchUser();

@@ -1,12 +1,12 @@
 import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:healthwithme/core/utils/logger.dart';
-import 'package:healthwithme/features/records/domain/entity/entity.dart';
-import 'package:healthwithme/features/records/domain/repository/records_repository.dart';
-import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_encounter.dart';
-import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_patient.dart';
-import 'package:healthwithme/features/scan/domain/entity/staged_resource.dart';
-import 'package:healthwithme/features/user/domain/services/patient_deduplication_service.dart';
+import 'package:medbat/core/utils/logger.dart';
+import 'package:medbat/features/records/domain/entity/entity.dart';
+import 'package:medbat/features/records/domain/repository/records_repository.dart';
+import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_encounter.dart';
+import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_patient.dart';
+import 'package:medbat/features/scan/domain/entity/staged_resource.dart';
+import 'package:medbat/features/user/domain/services/patient_deduplication_service.dart';
 import 'package:injectable/injectable.dart';
 
 part 'attach_to_encounter_event.dart';

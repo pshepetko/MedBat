@@ -2,12 +2,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:reorderable_grid_view/reorderable_grid_view.dart';
-import 'package:healthwithme/core/di/injection.dart';
-import 'package:healthwithme/core/services/path_resolver.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/core/widgets/dialogs/app_simple_dialog.dart';
-import 'package:healthwithme/features/scan/presentation/pages/preview/bloc/preview_bloc.dart';
-import 'package:healthwithme/gen/assets.gen.dart';
+import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/core/services/path_resolver.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/core/widgets/dialogs/app_simple_dialog.dart';
+import 'package:medbat/features/scan/presentation/pages/preview/bloc/preview_bloc.dart';
+import 'package:medbat/gen/assets.gen.dart';
 
 class ImagePreviewPage extends StatefulWidget {
   final String imagePath;

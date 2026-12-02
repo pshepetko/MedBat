@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:healthwithme/features/home/presentation/bloc/home_bloc.dart';
-import 'package:healthwithme/features/user/presentation/preferences_modal/sections/patient/bloc/patient_bloc.dart';
+import 'package:medbat/features/home/presentation/bloc/home_bloc.dart';
+import 'package:medbat/features/user/presentation/preferences_modal/sections/patient/bloc/patient_bloc.dart';
 
 /// Utility class for handling patient source filtering logic
 class PatientSourceUtils {

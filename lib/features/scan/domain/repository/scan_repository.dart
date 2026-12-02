@@ -1,8 +1,8 @@
-import 'package:healthwithme/core/config/constants/ai_model_config.dart';
-import 'package:healthwithme/features/scan/domain/entity/document_bytes_input.dart';
-import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_patient.dart';
-import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_resource.dart';
-import 'package:healthwithme/features/scan/domain/entity/processing_session.dart';
+import 'package:medbat/core/config/constants/ai_model_config.dart';
+import 'package:medbat/features/scan/domain/entity/document_bytes_input.dart';
+import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_patient.dart';
+import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_resource.dart';
+import 'package:medbat/features/scan/domain/entity/processing_session.dart';
 
 abstract class ScanRepository {
   Future<List<String>> scanDocuments();

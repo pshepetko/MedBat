@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:healthwithme/features/user/domain/entity/user.dart';
+import 'package:medbat/features/user/domain/entity/user.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

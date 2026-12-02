@@ -1,14 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:drift/drift.dart';
-import 'package:healthwithme/features/records/domain/entity/encounter/encounter.dart';
-import 'package:healthwithme/features/scan/data/services/pdf_generation_service.dart';
+import 'package:medbat/features/records/domain/entity/encounter/encounter.dart';
+import 'package:medbat/features/scan/data/services/pdf_generation_service.dart';
 import 'package:injectable/injectable.dart';
 import 'package:fhir_r4/fhir_r4.dart' as fhir_r4;
-import 'package:healthwithme/core/data/local/app_database.dart';
-import 'package:healthwithme/core/services/path_resolver.dart';
-import 'package:healthwithme/core/utils/fhir_reference_utils.dart';
-import 'package:healthwithme/core/utils/logger.dart';
+import 'package:medbat/core/data/local/app_database.dart';
+import 'package:medbat/core/services/path_resolver.dart';
+import 'package:medbat/core/utils/fhir_reference_utils.dart';
+import 'package:medbat/core/utils/logger.dart';
 
 @injectable
 class DocumentReferenceService {

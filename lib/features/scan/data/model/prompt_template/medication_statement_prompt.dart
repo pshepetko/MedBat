@@ -1,4 +1,4 @@
-import 'package:healthwithme/features/scan/data/model/prompt_template/prompt_template.dart';
+import 'package:medbat/features/scan/data/model/prompt_template/prompt_template.dart';
 
 class MedicationStatementPrompt extends PromptTemplate {
   @override

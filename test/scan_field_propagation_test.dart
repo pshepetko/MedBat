@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:healthwithme/features/records/domain/entity/encounter/encounter.dart';
-import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_diagnostic_report.dart';
-import 'package:healthwithme/features/scan/domain/entity/mapping_resources/mapping_encounter.dart';
-import 'package:healthwithme/features/scan/domain/entity/text_field_descriptor.dart';
+import 'package:medbat/features/records/domain/entity/encounter/encounter.dart';
+import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_diagnostic_report.dart';
+import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_encounter.dart';
+import 'package:medbat/features/scan/domain/entity/text_field_descriptor.dart';
 
 void main() {
   test('DiagnosticReport issuedDate is rendered as a date field', () {

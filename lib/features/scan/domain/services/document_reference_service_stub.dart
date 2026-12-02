@@ -1,5 +1,5 @@
-import 'package:healthwithme/core/data/local/app_database.dart';
-import 'package:healthwithme/features/records/domain/entity/encounter/encounter.dart';
+import 'package:medbat/core/data/local/app_database.dart';
+import 'package:medbat/features/records/domain/entity/encounter/encounter.dart';
 
 class DocumentReferenceService {
   DocumentReferenceService(

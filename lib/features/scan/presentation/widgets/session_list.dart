@@ -1,13 +1,13 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:healthwithme/core/navigation/app_router.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/core/widgets/dialogs/app_simple_dialog.dart';
-import 'package:healthwithme/features/scan/domain/entity/processing_session.dart';
-import 'package:healthwithme/features/scan/presentation/bloc/scan_bloc.dart';
-import 'package:healthwithme/features/scan/presentation/widgets/custom_progress_indicator.dart';
-import 'package:healthwithme/gen/assets.gen.dart';
+import 'package:medbat/core/navigation/app_router.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/core/widgets/dialogs/app_simple_dialog.dart';
+import 'package:medbat/features/scan/domain/entity/processing_session.dart';
+import 'package:medbat/features/scan/presentation/bloc/scan_bloc.dart';
+import 'package:medbat/features/scan/presentation/widgets/custom_progress_indicator.dart';
+import 'package:medbat/gen/assets.gen.dart';
 import 'package:intl/intl.dart';
 
 class SessionList extends StatelessWidget {

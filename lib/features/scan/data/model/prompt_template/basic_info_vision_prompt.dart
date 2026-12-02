@@ -1,4 +1,4 @@
-import 'package:healthwithme/core/config/constants/country_identifier.dart';
+import 'package:medbat/core/config/constants/country_identifier.dart';
 
 class BasicInfoVisionPrompt {
   final String? ocrText;

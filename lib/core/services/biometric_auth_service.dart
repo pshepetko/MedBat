@@ -36,7 +36,7 @@ class BiometricAuthService {
   Future<bool> authenticate() async {
     try {
       final didAuthenticate = await _auth.authenticate(
-        localizedReason: 'Please authenticate to access your healthwithme',
+        localizedReason: 'Please authenticate to access your MedBat',
         options: const AuthenticationOptions(
           biometricOnly: false,
         ),

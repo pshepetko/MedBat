@@ -2,21 +2,21 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:healthwithme/core/config/constants/shared_prefs_constants.dart';
-import 'package:healthwithme/core/di/injection.dart';
-import 'package:healthwithme/core/services/device_capability_service.dart';
-import 'package:healthwithme/core/theme/app_color.dart';
-import 'package:healthwithme/core/theme/app_insets.dart';
-import 'package:healthwithme/core/theme/app_text_style.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/core/utils/responsive.dart';
-import 'package:healthwithme/core/widgets/app_button.dart';
-import 'package:healthwithme/features/user/presentation/preferences_modal/sections/ai-model/cloud_ai_settings_section.dart';
-import 'package:healthwithme/features/scan/presentation/pages/load_model/bloc/load_model_bloc.dart';
-import 'package:healthwithme/features/scan/presentation/widgets/ai_settings/ai_settings_dialog.dart';
-import 'package:healthwithme/features/scan/presentation/widgets/custom_progress_indicator.dart';
-import 'package:healthwithme/features/scan/presentation/widgets/model_management_dialog.dart';
-import 'package:healthwithme/gen/assets.gen.dart';
+import 'package:medbat/core/config/constants/shared_prefs_constants.dart';
+import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/core/services/device_capability_service.dart';
+import 'package:medbat/core/theme/app_color.dart';
+import 'package:medbat/core/theme/app_insets.dart';
+import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/core/utils/responsive.dart';
+import 'package:medbat/core/widgets/app_button.dart';
+import 'package:medbat/features/user/presentation/preferences_modal/sections/ai-model/cloud_ai_settings_section.dart';
+import 'package:medbat/features/scan/presentation/pages/load_model/bloc/load_model_bloc.dart';
+import 'package:medbat/features/scan/presentation/widgets/ai_settings/ai_settings_dialog.dart';
+import 'package:medbat/features/scan/presentation/widgets/custom_progress_indicator.dart';
+import 'package:medbat/features/scan/presentation/widgets/model_management_dialog.dart';
+import 'package:medbat/gen/assets.gen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AiModelSection extends StatefulWidget {

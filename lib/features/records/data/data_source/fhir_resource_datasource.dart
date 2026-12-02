@@ -1,6 +1,6 @@
-import 'package:healthwithme/core/data/local/app_database.dart';
+import 'package:medbat/core/data/local/app_database.dart';
 import 'package:drift/drift.dart';
-import 'package:healthwithme/features/sync/data/data_source/local/tables/fhir_resource_table.dart';
+import 'package:medbat/features/sync/data/data_source/local/tables/fhir_resource_table.dart';
 
 class FhirResourceDatasource {
   final AppDatabase db;

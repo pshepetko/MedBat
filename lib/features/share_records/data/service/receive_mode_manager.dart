@@ -1,19 +1,19 @@
 import 'dart:async';
 import 'dart:ui';
 
-import 'package:healthwithme/features/share_records/data/service/airdrop_stub.dart';
+import 'package:medbat/features/share_records/data/service/airdrop_stub.dart';
 import 'package:flutter/material.dart';
-import 'package:healthwithme/core/di/injection.dart';
-import 'package:healthwithme/core/navigation/app_router.dart';
-import 'package:healthwithme/core/theme/app_color.dart';
-import 'package:healthwithme/core/theme/app_insets.dart';
-import 'package:healthwithme/core/theme/app_text_style.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/features/notifications/bloc/notification_bloc.dart';
-import 'package:healthwithme/features/share_records/data/service/share_records_service.dart';
-import 'package:healthwithme/features/share_records/domain/entity/entity.dart';
-import 'package:healthwithme/features/share_records/domain/services/receive_mode_service.dart';
-import 'package:healthwithme/gen/assets.gen.dart';
+import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/core/navigation/app_router.dart';
+import 'package:medbat/core/theme/app_color.dart';
+import 'package:medbat/core/theme/app_insets.dart';
+import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/features/notifications/bloc/notification_bloc.dart';
+import 'package:medbat/features/share_records/data/service/share_records_service.dart';
+import 'package:medbat/features/share_records/domain/entity/entity.dart';
+import 'package:medbat/features/share_records/domain/services/receive_mode_service.dart';
+import 'package:medbat/gen/assets.gen.dart';
 import 'package:injectable/injectable.dart';
 
 @Singleton(as: ReceiveModeService)

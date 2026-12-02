@@ -2,21 +2,21 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'dart:ui';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:healthwithme/core/di/injection.dart';
-import 'package:healthwithme/core/theme/app_text_style.dart';
-import 'package:healthwithme/features/notifications/bloc/notification_bloc.dart';
-import 'package:healthwithme/features/notifications/utils/notification_utils.dart';
-import 'package:healthwithme/features/scan/presentation/bloc/scan_bloc.dart';
-import 'package:healthwithme/features/scan/presentation/pages/scan_page.dart';
-import 'package:healthwithme/features/scan/presentation/pages/import_page.dart';
-import 'package:healthwithme/features/home/presentation/home_page.dart';
-import 'package:healthwithme/features/records/presentation/pages/records_page.dart';
-import 'package:healthwithme/features/sync/presentation/bloc/sync_bloc.dart';
-import 'package:healthwithme/gen/assets.gen.dart';
-import 'package:healthwithme/core/theme/app_insets.dart';
-import 'package:healthwithme/core/utils/build_context_extension.dart';
-import 'package:healthwithme/core/utils/responsive.dart';
-import 'package:healthwithme/features/dashboard/presentation/helpers/page_view_navigation_controller.dart';
+import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/features/notifications/bloc/notification_bloc.dart';
+import 'package:medbat/features/notifications/utils/notification_utils.dart';
+import 'package:medbat/features/scan/presentation/bloc/scan_bloc.dart';
+import 'package:medbat/features/scan/presentation/pages/scan_page.dart';
+import 'package:medbat/features/scan/presentation/pages/import_page.dart';
+import 'package:medbat/features/home/presentation/home_page.dart';
+import 'package:medbat/features/records/presentation/pages/records_page.dart';
+import 'package:medbat/features/sync/presentation/bloc/sync_bloc.dart';
+import 'package:medbat/gen/assets.gen.dart';
+import 'package:medbat/core/theme/app_insets.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/core/utils/responsive.dart';
+import 'package:medbat/features/dashboard/presentation/helpers/page_view_navigation_controller.dart';
 
 @RoutePage()
 class DashboardPage extends StatefulWidget {

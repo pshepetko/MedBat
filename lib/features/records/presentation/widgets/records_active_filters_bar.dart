@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:healthwithme/core/theme/app_color.dart';
-import 'package:healthwithme/core/theme/app_text_style.dart';
-import 'package:healthwithme/features/home/presentation/bloc/home_bloc.dart';
-import 'package:healthwithme/features/records/domain/entity/entity.dart';
-import 'package:healthwithme/features/records/presentation/bloc/records_bloc.dart';
-import 'package:healthwithme/features/records/domain/entity/date_filter/date_filter.dart';
-import 'package:healthwithme/gen/assets.gen.dart';
+import 'package:medbat/core/theme/app_color.dart';
+import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/features/home/presentation/bloc/home_bloc.dart';
+import 'package:medbat/features/records/domain/entity/entity.dart';
+import 'package:medbat/features/records/presentation/bloc/records_bloc.dart';
+import 'package:medbat/features/records/domain/entity/date_filter/date_filter.dart';
+import 'package:medbat/gen/assets.gen.dart';
 
 class RecordsActiveFiltersBar extends StatelessWidget {
   final List<FhirType> activeFilters;

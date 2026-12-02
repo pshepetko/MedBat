@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:healthwithme/core/data/local/app_database.dart';
-import 'package:healthwithme/features/home/domain/entities/overview_card.dart';
-import 'package:healthwithme/features/records/domain/entity/entity.dart';
-import 'package:healthwithme/features/records/presentation/models/record_info_line.dart';
-import 'package:healthwithme/features/sync/data/dto/fhir_resource_dto.dart';
-import 'package:healthwithme/gen/assets.gen.dart';
+import 'package:medbat/core/data/local/app_database.dart';
+import 'package:medbat/features/home/domain/entities/overview_card.dart';
+import 'package:medbat/features/records/domain/entity/entity.dart';
+import 'package:medbat/features/records/presentation/models/record_info_line.dart';
+import 'package:medbat/features/sync/data/dto/fhir_resource_dto.dart';
+import 'package:medbat/gen/assets.gen.dart';
 
 abstract class IFhirResource {
   String get id;
