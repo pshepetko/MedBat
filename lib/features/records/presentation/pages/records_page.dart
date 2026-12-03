@@ -160,19 +160,19 @@ class _RecordsViewState extends State<RecordsView> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Permissions Required'),
+        title: Text(context.l10n.sharePermissionsRequired),
         content: Text(message),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(context);
               SharePermissionsHelper.openSettings();
             },
-            child: const Text('Open Settings'),
+            child: Text(context.l10n.openSettings),
           ),
         ],
       ),
@@ -214,10 +214,7 @@ class _RecordsViewState extends State<RecordsView> {
             .join(', ');
         logger.w('Web document import is not supported yet: $pickedFiles');
         if (!mounted) return;
-        _showMessage(
-          'Document import is not available in the web version yet. '
-          'Please use the mobile or desktop app.',
-        );
+        _showMessage(context.l10n.documentImportUnavailableWeb);
         return;
       }
 
@@ -236,7 +233,7 @@ class _RecordsViewState extends State<RecordsView> {
     } catch (e, stackTrace) {
       logger.e('Failed to import documents', e, stackTrace);
       if (mounted) {
-        _showMessage('Failed to import documents. Please try again.');
+        _showMessage(context.l10n.failedToImportDocuments);
       }
     }
   }
@@ -256,10 +253,7 @@ class _RecordsViewState extends State<RecordsView> {
         }
         logger.w('Web image import is not supported yet: $pickedImages');
         if (!mounted) return;
-        _showMessage(
-          'Image import is not available in the web version yet. '
-          'Please use the mobile or desktop app.',
-        );
+        _showMessage(context.l10n.imageImportUnavailableWeb);
         return;
       }
 
@@ -276,7 +270,7 @@ class _RecordsViewState extends State<RecordsView> {
     } catch (e, stackTrace) {
       logger.e('Failed to import images', e, stackTrace);
       if (mounted) {
-        _showMessage('Failed to import images. Please try again.');
+        _showMessage(context.l10n.failedToImportImages);
       }
     }
   }
@@ -411,8 +405,9 @@ class _RecordsViewState extends State<RecordsView> {
     return CustomAppBar(
       titleWidget: Text(
         appBarState.isSelectionMode
-            ? '${appBarState.selectedResourceIds.length} ${appBarState.selectedResourceIds.length == 1 ? 'record' : 'records'} selected'
-            : 'No records selected',
+            ? context.l10n.selectedRecordsCount(
+                appBarState.selectedResourceIds.length)
+            : context.l10n.recordsTitle,
         style: AppTextStyle.bodyMedium.copyWith(
           color: context.colorScheme.onSurface,
         ),
@@ -439,7 +434,9 @@ class _RecordsViewState extends State<RecordsView> {
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             child: Text(
-              appBarState.isSelectionMode ? 'Cancel' : 'Select',
+              appBarState.isSelectionMode
+                  ? context.l10n.cancel
+                  : context.l10n.select,
               style: AppTextStyle.labelLarge.copyWith(
                 color: context.colorScheme.primary,
               ),
@@ -502,7 +499,7 @@ class _RecordsViewState extends State<RecordsView> {
       CustomArrowTooltip.show(
         context: context,
         buttonKey: _shareTooltipKey,
-        message: 'Select records\nbefore sharing',
+        message: context.l10n.selectRecordsBeforeSharing,
         alignment: TooltipAlignment.auto,
         width: 160,
       );
@@ -645,8 +642,10 @@ class _RecordsViewState extends State<RecordsView> {
           pageController: widget.pageController,
           recordTypeName: state.activeFilters.isNotEmpty
               ? state.activeFilters.length == 1
-                    ? state.activeFilters.first.display
-                    : state.activeFilters.map((f) => f.display).join(', ')
+                    ? state.activeFilters.first.localizedDisplay(context.l10n)
+                    : state.activeFilters
+                        .map((f) => f.localizedDisplay(context.l10n))
+                        .join(', ')
               : null,
           onImportDocument: _handleImportDocument,
           onPickImage: _handlePickImage,

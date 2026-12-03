@@ -49,7 +49,8 @@ class MedicalRecordsSection extends StatelessWidget {
     final double categoryFontSize = isSmall ? 10 : 14;
     const double countFontSize = 18;
 
-    final double categoryHeight = textScaler.scale(categoryFontSize) * 1.29;
+    final double categoryLineHeight = textScaler.scale(categoryFontSize) * 1.29;
+    final double categoryHeight = categoryLineHeight * 2;
     final double countHeight = textScaler.scale(countFontSize) * 1.22;
     final double contentHeight = categoryHeight + Insets.small + countHeight;
 
@@ -117,10 +118,10 @@ class MedicalRecordsSection extends StatelessWidget {
     final TextStyle categoryStyle = isSmall
         ? AppTextStyle.bodySmall.copyWith(
             fontSize: 10,
-            color: context.colorScheme.onSurface.withOpacity(0.6),
+            color: context.colorScheme.onSurface.withValues(alpha: 0.6),
           )
         : AppTextStyle.bodySmall.copyWith(
-            color: context.colorScheme.onSurface.withOpacity(0.6),
+            color: context.colorScheme.onSurface.withValues(alpha: 0.6),
           );
 
     final TextStyle countStyle = isSmall
@@ -160,8 +161,8 @@ class MedicalRecordsSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        card.category.display,
-                        maxLines: 1,
+                        card.category.localizedDisplay(context.l10n),
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: categoryStyle,
                       ),

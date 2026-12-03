@@ -74,7 +74,7 @@ class SectionInfoModal extends StatelessWidget {
                       elevation: 0,
                     ),
                     child: Text(
-                      'Got it',
+                      context.l10n.gotIt,
                       style: AppTextStyle.buttonSmall.copyWith(color: Colors.white),
                     ),
                   ),

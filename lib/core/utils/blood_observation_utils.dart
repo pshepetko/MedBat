@@ -1,5 +1,6 @@
 import 'package:medbat/features/records/domain/entity/observation/observation.dart';
 import 'package:medbat/core/constants/blood_types.dart';
+import 'package:medbat/core/l10n/arb/app_localizations.dart';
 import 'package:fhir_r4/fhir_r4.dart' as fhir;
 
 class BloodObservationUtils {
@@ -30,7 +31,8 @@ class BloodObservationUtils {
           coding: [
             fhir.Coding(
               system: fhir.FhirUri(
-                  'http://terminology.hl7.org/CodeSystem/observation-category'),
+                'http://terminology.hl7.org/CodeSystem/observation-category',
+              ),
               code: fhir.FhirCode('laboratory'),
               display: fhir.FhirString('Laboratory'),
             ),
@@ -77,9 +79,7 @@ class BloodObservationUtils {
     );
 
     // Return observation with populated rawResource
-    return observation.copyWith(
-      rawResource: fhirObservation.toJson(),
-    );
+    return observation.copyWith(rawResource: fhirObservation.toJson());
   }
 
   static bool isValidBloodType(String bloodType) {
@@ -87,9 +87,14 @@ class BloodObservationUtils {
         BloodTypes.getAllBloodTypes().contains(bloodType);
   }
 
-  static String getBloodTypeDisplayName(String bloodType) {
-    if (bloodType == 'N/A') return 'Not Available';
-    return BloodTypes.getDisplayName(bloodType);
+  static String getBloodTypeDisplayName(
+    String bloodType, {
+    AppLocalizations? l10n,
+  }) {
+    if (bloodType == 'N/A') return l10n?.notAvailable ?? 'Not Available';
+    return l10n == null
+        ? BloodTypes.getDisplayName(bloodType)
+        : BloodTypes.getLocalizedDisplayName(bloodType, l10n);
   }
 
   static fhir.CodeableConcept createBloodTypeValue(String bloodType) {

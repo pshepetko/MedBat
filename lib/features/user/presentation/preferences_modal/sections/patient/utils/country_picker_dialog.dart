@@ -6,6 +6,7 @@ import 'package:medbat/core/theme/app_insets.dart';
 import 'package:medbat/core/theme/app_text_style.dart';
 import 'package:medbat/core/utils/build_context_extension.dart';
 import 'phone_input_field.dart';
+import 'country_names.dart';
 
 class CountryPickerDialog extends StatefulWidget {
   final List<CountryEntry> countries;
@@ -45,7 +46,12 @@ class _CountryPickerDialogState extends State<CountryPickerDialog> {
         return;
       }
       _filtered = widget.countries.where((c) {
+        final localizedName = localizedCountryName(
+          c.isoCode,
+          context.l10n,
+        ).toLowerCase();
         return c.name.toLowerCase().contains(q) ||
+            localizedName.contains(q) ||
             c.isoCode.name.toLowerCase().contains(q) ||
             c.dialCode.contains(q) ||
             '+${c.dialCode}'.contains(q);
@@ -111,8 +117,11 @@ class _CountryPickerDialogState extends State<CountryPickerDialog> {
                   ? AppColors.textSecondaryDark
                   : AppColors.textSecondary,
             ),
-            prefixIcon: Icon(Icons.search,
-                size: 20, color: tColor.withValues(alpha: 0.5)),
+            prefixIcon: Icon(
+              Icons.search,
+              size: 20,
+              color: tColor.withValues(alpha: 0.5),
+            ),
             prefixIconConstraints: const BoxConstraints(minWidth: 36),
           ),
         ),
@@ -143,7 +152,7 @@ class _CountryPickerDialogState extends State<CountryPickerDialog> {
                 const SizedBox(width: Insets.small),
                 Expanded(
                   child: Text(
-                    entry.name,
+                    localizedCountryName(entry.isoCode, context.l10n),
                     style: AppTextStyle.labelLarge.copyWith(
                       color: tColor,
                       fontWeight: isSel ? FontWeight.w600 : FontWeight.normal,

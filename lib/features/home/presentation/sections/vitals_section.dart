@@ -156,7 +156,9 @@ class VitalsSection extends StatelessWidget {
                     color: context.colorScheme.primary,
                   ),
                   label: Text(
-                    vitalsExpanded ? 'Show Less' : 'Show All',
+                    vitalsExpanded
+                        ? context.l10n.showLess
+                        : context.l10n.showAll,
                     style: AppTextStyle.bodySmall.copyWith(
                       color: context.colorScheme.primary,
                     ),
@@ -184,6 +186,7 @@ class VitalsSection extends StatelessWidget {
     Key? key,
   }) {
     final String title = vital.title;
+    final String displayTitle = vital.localizedTitle(context.l10n);
     final String value = vital.value;
     final String unit = vital.unit;
     final String? status = vital.status;
@@ -411,7 +414,7 @@ class VitalsSection extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      title,
+                      displayTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: titleStyle,

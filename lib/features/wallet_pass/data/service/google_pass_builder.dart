@@ -7,7 +7,9 @@ import 'package:intl/intl.dart';
 import 'package:pointycastle/export.dart';
 import 'package:pointycastle/asn1.dart';
 import 'package:medbat/core/config/env/env.dart';
+import 'package:medbat/core/l10n/arb/app_localizations.dart';
 import 'package:medbat/features/wallet_pass/data/service/emergency_qr_encoder.dart';
+import 'package:medbat/features/wallet_pass/data/service/wallet_pass_localizations.dart';
 import 'package:medbat/core/utils/phone_formatter.dart';
 import 'package:medbat/features/wallet_pass/domain/entity/emergency_card_data.dart';
 
@@ -18,10 +20,11 @@ class GooglePassBuilder {
   String get _issuerId => Env.googleWalletIssuerId;
 
   Future<String> build(EmergencyCardData cardData, {required String patientId}) async {
+    final l10n = await loadWalletPassLocalizations();
     final serviceAccount = await _loadServiceAccount();
     final objectSuffix = 'emergency_${patientId}_v2';
 
-    final genericObject = _buildGenericObject(cardData, objectSuffix);
+    final genericObject = _buildGenericObject(cardData, objectSuffix, l10n);
 
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final claims = {
@@ -42,6 +45,7 @@ class GooglePassBuilder {
   Map<String, dynamic> _buildGenericObject(
     EmergencyCardData cardData,
     String objectSuffix,
+    AppLocalizations l10n,
   ) {
     final gender = cardData.gender != null
         ? cardData.gender![0].toUpperCase() + cardData.gender!.substring(1)
@@ -52,42 +56,43 @@ class GooglePassBuilder {
     if (cardData.dateOfBirth != null) {
       textModules.add({
         'id': 'dob',
-        'header': 'Date of Birth',
-        'body': DateFormat('MMM d, yyyy').format(cardData.dateOfBirth!),
+        'header': l10n.dateOfBirth,
+        'body': DateFormat.yMMMd(l10n.localeName)
+            .format(cardData.dateOfBirth!),
       });
     }
     if (gender != null) {
       textModules.add({
         'id': 'gender',
-        'header': 'Gender',
+        'header': l10n.gender,
         'body': gender,
       });
     }
     if (cardData.allergies.isNotEmpty) {
       textModules.add({
         'id': 'allergies',
-        'header': 'Allergies',
+        'header': l10n.allergies,
         'body': cardData.allergies.join(', '),
       });
     }
     if (cardData.emergencyContactPhone != null) {
       textModules.add({
         'id': 'emergency_contact',
-        'header': 'Emergency Phone',
+        'header': l10n.emergencyPhone,
         'body': PhoneDisplayFormatter.format(cardData.emergencyContactPhone!),
       });
     }
     if (cardData.conditions.isNotEmpty) {
       textModules.add({
         'id': 'conditions',
-        'header': 'Medical Conditions',
+        'header': l10n.medicalConditions,
         'body': cardData.conditions.join(', '),
       });
     }
     if (cardData.medications.isNotEmpty) {
       textModules.add({
         'id': 'medications',
-        'header': 'Medications',
+        'header': l10n.medications,
         'body': cardData.medications.join(', '),
       });
     }
@@ -97,10 +102,12 @@ class GooglePassBuilder {
     if (cardData.bloodType != null) subheaderParts.add(cardData.bloodType!);
     if (cardData.dateOfBirth != null) {
       final age = DateTime.now().difference(cardData.dateOfBirth!).inDays ~/ 365;
-      subheaderParts.add('Age $age');
+      subheaderParts.add('${l10n.age} $age');
     }
     if (cardData.allergies.isNotEmpty) {
-      subheaderParts.add('Allergies: ${cardData.allergies.join(', ')}');
+      subheaderParts.add(
+        '${l10n.allergies}: ${cardData.allergies.join(', ')}',
+      );
     }
 
     final qrDeepLink = EmergencyQrEncoder.encode(cardData);
@@ -111,19 +118,19 @@ class GooglePassBuilder {
       'state': 'ACTIVE',
       'cardTitle': {
         'defaultValue': {
-          'language': 'en-US',
-          'value': 'Emergency Medical ID',
+          'language': l10n.localeName,
+          'value': l10n.emergencyMedicalId,
         },
       },
       'header': {
         'defaultValue': {
-          'language': 'en-US',
+          'language': l10n.localeName,
           'value': cardData.patientName,
         },
       },
       'subheader': {
         'defaultValue': {
-          'language': 'en-US',
+          'language': l10n.localeName,
           'value': subheaderParts.isNotEmpty
               ? subheaderParts.join('  •  ')
               : 'MedBat',
@@ -136,7 +143,7 @@ class GooglePassBuilder {
         },
         'contentDescription': {
           'defaultValue': {
-            'language': 'en-US',
+            'language': l10n.localeName,
             'value': 'MedBat',
           },
         },

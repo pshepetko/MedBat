@@ -14,27 +14,33 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
           manager.pauseListening();
         }
 
-        emit(state.copyWith(
-          discoveredPeers: [],
-          statusMessage: 'Scanning for devices...',
-        ));
+        emit(
+          state.copyWith(
+            discoveredPeers: [],
+            statusMessage: currentAppLocalizations.shareStatusScanningDevices,
+          ),
+        );
         await _service.disconnect();
         await _service.startDiscovery(useBluetooth: event.useBluetooth);
 
       case PermissionDenied(:final message):
-        emit(state.copyWith(
-          phase: SharePhase.error,
-          errorMessage: message,
-          statusMessage: 'Permissions required',
-        ));
+        emit(
+          state.copyWith(
+            phase: SharePhase.error,
+            errorMessage: message,
+            statusMessage: currentAppLocalizations.sharePermissionsRequired,
+          ),
+        );
 
       case PermissionPermanentlyDenied(:final message):
-        emit(state.copyWith(
-          phase: SharePhase.error,
-          errorMessage: message,
-          showSettingsDialog: true,
-          statusMessage: 'Please enable permissions in Settings',
-        ));
+        emit(
+          state.copyWith(
+            phase: SharePhase.error,
+            errorMessage: message,
+            showSettingsDialog: true,
+            statusMessage: currentAppLocalizations.shareStatusEnablePermissions,
+          ),
+        );
     }
   }
 
@@ -51,28 +57,34 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
           manager.pauseListening();
         }
 
-        emit(state.copyWith(
-          phase: SharePhase.discoveringPeers,
-          discoveredPeers: [],
-          statusMessage: 'Looking for nearby devices...',
-        ));
+        emit(
+          state.copyWith(
+            phase: SharePhase.discoveringPeers,
+            discoveredPeers: [],
+            statusMessage: currentAppLocalizations.shareStatusLookingForDevices,
+          ),
+        );
         await _service.disconnect();
         await _service.startSymmetricDiscovery();
 
       case PermissionDenied(:final message):
-        emit(state.copyWith(
-          phase: SharePhase.error,
-          errorMessage: message,
-          statusMessage: 'Permissions required',
-        ));
+        emit(
+          state.copyWith(
+            phase: SharePhase.error,
+            errorMessage: message,
+            statusMessage: currentAppLocalizations.sharePermissionsRequired,
+          ),
+        );
 
       case PermissionPermanentlyDenied(:final message):
-        emit(state.copyWith(
-          phase: SharePhase.error,
-          errorMessage: message,
-          showSettingsDialog: true,
-          statusMessage: 'Please enable permissions in Settings',
-        ));
+        emit(
+          state.copyWith(
+            phase: SharePhase.error,
+            errorMessage: message,
+            showSettingsDialog: true,
+            statusMessage: currentAppLocalizations.shareStatusEnablePermissions,
+          ),
+        );
     }
   }
 
@@ -93,8 +105,9 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
   ) {
     final peers = List<PeerDevice>.from(state.discoveredPeers);
     final newName = event.peer.deviceName;
-    final existingIndex =
-        peers.indexWhere((p) => p.deviceId == event.peer.deviceId);
+    final existingIndex = peers.indexWhere(
+      (p) => p.deviceId == event.peer.deviceId,
+    );
 
     if (existingIndex >= 0) {
       final existing = peers[existingIndex];
@@ -114,18 +127,22 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
           final existing = peers[nameMatchIndex];
           final longerName =
               newName!.length >= (existing.deviceName?.length ?? 0)
-                  ? newName
-                  : existing.deviceName;
+              ? newName
+              : existing.deviceName;
           peers[nameMatchIndex] = existing.copyWith(
             deviceId: event.peer.deviceId,
             deviceName: longerName,
             osType: event.peer.osType ?? existing.osType,
             status: event.peer.status,
           );
-          emit(state.copyWith(
-            discoveredPeers: peers,
-            statusMessage: 'Found ${peers.length} device(s)',
-          ));
+          emit(
+            state.copyWith(
+              discoveredPeers: peers,
+              statusMessage: currentAppLocalizations.shareFoundDevices(
+                peers.length,
+              ),
+            ),
+          );
           return;
         }
       }
@@ -136,10 +153,12 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
       peers.add(event.peer);
     }
 
-    emit(state.copyWith(
-      discoveredPeers: peers,
-      statusMessage: 'Found ${peers.length} device(s)',
-    ));
+    emit(
+      state.copyWith(
+        discoveredPeers: peers,
+        statusMessage: currentAppLocalizations.shareFoundDevices(peers.length),
+      ),
+    );
   }
 
   Future<void> handlePeerSelected(
@@ -150,42 +169,46 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
       (p) => p.deviceId == event.deviceId,
       orElse: () => PeerDevice(
         deviceId: event.deviceId,
-        deviceName: 'Unknown Device',
+        deviceName: currentAppLocalizations.shareUnknownDevice,
       ),
     );
 
-    emit(state.copyWith(
-      selectedPeer: peer,
-      phase: SharePhase.connecting,
-      statusMessage: 'Connecting to ${peer.deviceName}...',
-    ));
+    emit(
+      state.copyWith(
+        selectedPeer: peer,
+        phase: SharePhase.connecting,
+        statusMessage: currentAppLocalizations.shareStatusConnectingTo(
+          peer.deviceName ?? currentAppLocalizations.shareUnknownDevice,
+        ),
+      ),
+    );
 
     if (state.isSending && state.selection.isNotEmpty) {
-      emit(state.copyWith(
-        statusMessage: 'Preparing records...',
-      ));
+      emit(
+        state.copyWith(
+          statusMessage: currentAppLocalizations.shareStatusPreparingRecords,
+        ),
+      );
 
-      final selectedRecords =
-          state.selection.selectedRecords.values.toList();
-      final enrichedRecords =
-          await _enrichSelectionWithRelatedResources(selectedRecords);
+      final selectedRecords = state.selection.selectedRecords.values.toList();
+      final enrichedRecords = await _enrichSelectionWithRelatedResources(
+        selectedRecords,
+      );
 
+      debugPrint('[SHARE] User selected ${selectedRecords.length} records');
       debugPrint(
-          '[SHARE] User selected ${selectedRecords.length} records');
-      debugPrint(
-          '[SHARE] Enriched to ${enrichedRecords.length} records (including related)');
+        '[SHARE] Enriched to ${enrichedRecords.length} records (including related)',
+      );
 
       final notesMap = <String, List<RecordNote>>{};
       for (final resource in enrichedRecords) {
         try {
-          final notes =
-              await _recordsRepository.getRecordNotes(resource.id);
+          final notes = await _recordsRepository.getRecordNotes(resource.id);
           if (notes.isNotEmpty) {
             notesMap[resource.id] = notes;
           }
         } catch (e) {
-          debugPrint(
-              '[SHARE] Error fetching notes for ${resource.id}: $e');
+          debugPrint('[SHARE] Error fetching notes for ${resource.id}: $e');
         }
       }
 
@@ -194,15 +217,16 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
         deviceName: _deviceName,
         expiresInSeconds: state.selectedViewingDuration.inSeconds,
         notesMap: notesMap,
-        activeFilters:
-            state.appliedFilters.map((f) => f.name).toList(),
+        activeFilters: state.appliedFilters.map((f) => f.name).toList(),
       );
       _tempFilePath = await _service.prepareFilesForSending(payload);
       if (_tempFilePath == null) {
-        emit(state.copyWith(
-          phase: SharePhase.error,
-          errorMessage: 'Failed to prepare files for sending',
-        ));
+        emit(
+          state.copyWith(
+            phase: SharePhase.error,
+            errorMessage: currentAppLocalizations.shareStatusFailedPrepareFiles,
+          ),
+        );
         return;
       }
     }
@@ -223,13 +247,10 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
         List<IFhirResource> relatedResources = [];
 
         if (record.fhirType == FhirType.Encounter) {
-          relatedResources =
-              await _recordsRepository.getRelatedResourcesForEncounter(
-            encounterId: record.resourceId,
-          );
+          relatedResources = await _recordsRepository
+              .getRelatedResourcesForEncounter(encounterId: record.resourceId);
         } else {
-          relatedResources =
-              await _recordsRepository.getRelatedResources(
+          relatedResources = await _recordsRepository.getRelatedResources(
             resource: record,
           );
         }
@@ -241,7 +262,8 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
         }
       } catch (e) {
         debugPrint(
-            '[SHARE] Error fetching related resources for ${record.id}: $e');
+          '[SHARE] Error fetching related resources for ${record.id}: $e',
+        );
       }
     }
 
@@ -252,22 +274,27 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
     TransferStarted event,
     Emitter<ShareRecordsState> emit,
   ) {
-    emit(state.copyWith(
-      phase: SharePhase.transferring,
-      statusMessage: 'Sending records...',
-      isSessionActive: true,
-    ));
+    emit(
+      state.copyWith(
+        phase: SharePhase.transferring,
+        statusMessage: currentAppLocalizations.shareSendingRecords,
+        isSessionActive: true,
+      ),
+    );
   }
 
   void handleTransferProgressUpdated(
     TransferProgressUpdated event,
     Emitter<ShareRecordsState> emit,
   ) {
-    emit(state.copyWith(
-      transferProgress: event.progress,
-      statusMessage:
-          'Transferring ${(state.progressPercentage * 100).toInt()}%',
-    ));
+    emit(
+      state.copyWith(
+        transferProgress: event.progress,
+        statusMessage: currentAppLocalizations.shareStatusTransferring(
+          (state.progressPercentage * 100).toInt(),
+        ),
+      ),
+    );
   }
 
   void handleTransferCompleted(
@@ -278,29 +305,33 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
       if (_pendingViewingStarted) {
         _pendingViewingStarted = false;
         debugPrint('[SHARE] Applying buffered viewingStarted signal');
-        emit(state.copyWith(
-          phase: SharePhase.monitoringSession,
-          isSessionActive: true,
-          sessionStartedAt: DateTime.now(),
-          viewingTimeRemaining: state.selectedViewingDuration,
-          statusMessage:
-              'Receiver is viewing records - monitoring session',
-        ));
+        emit(
+          state.copyWith(
+            phase: SharePhase.monitoringSession,
+            isSessionActive: true,
+            sessionStartedAt: DateTime.now(),
+            viewingTimeRemaining: state.selectedViewingDuration,
+            statusMessage: currentAppLocalizations.shareStatusMonitoringViewing,
+          ),
+        );
         _startViewingTimer();
       } else {
         debugPrint(
-            '[SHARE] Files sent - staying on connecting until receiver accepts');
-        emit(state.copyWith(
-          phase: SharePhase.connecting,
-          isSessionActive: true,
-          statusMessage:
-              'Records sent - waiting for receiver to accept',
-        ));
+          '[SHARE] Files sent - staying on connecting until receiver accepts',
+        );
+        emit(
+          state.copyWith(
+            phase: SharePhase.connecting,
+            isSessionActive: true,
+            statusMessage: currentAppLocalizations.shareStatusWaitingForAccept,
+          ),
+        );
         _startMonitoringFallbackTimer();
       }
     } else {
       debugPrint(
-          '[SHARE] Transfer completed for receiver - waiting for data to be parsed');
+        '[SHARE] Transfer completed for receiver - waiting for data to be parsed',
+      );
     }
   }
 
@@ -313,18 +344,21 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
       return;
     }
 
-    final isConnectionPhase = state.phase == SharePhase.connecting ||
+    final isConnectionPhase =
+        state.phase == SharePhase.connecting ||
         state.phase == SharePhase.transferring;
     if (isConnectionPhase &&
         state.connectionRetryCount < 3 &&
         !state.wifiToggleNeeded) {
       final retryCount = state.connectionRetryCount + 1;
-      emit(state.copyWith(
-        phase: SharePhase.connecting,
-        connectionRetryCount: retryCount,
-        statusMessage: 'Retrying ($retryCount/3)...',
-        errorMessage: null,
-      ));
+      emit(
+        state.copyWith(
+          phase: SharePhase.connecting,
+          connectionRetryCount: retryCount,
+          statusMessage: currentAppLocalizations.shareRetryingCount(retryCount),
+          errorMessage: null,
+        ),
+      );
       add(const ShareRecordsEvent.connectionRetried());
       return;
     }
@@ -334,13 +368,15 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
       _tempFilePath = null;
     }
 
-    emit(state.copyWith(
-      phase: SharePhase.error,
-      isSessionActive: false,
-      errorMessage: event.error,
-      statusMessage: 'Transfer failed',
-      connectionRetryCount: 0,
-    ));
+    emit(
+      state.copyWith(
+        phase: SharePhase.error,
+        isSessionActive: false,
+        errorMessage: event.error,
+        statusMessage: currentAppLocalizations.shareStatusTransferFailed,
+        connectionRetryCount: 0,
+      ),
+    );
   }
 
   Future<void> handleTransferCancelled(
@@ -348,11 +384,13 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
     Emitter<ShareRecordsState> emit,
   ) async {
     await _service.disconnect();
-    emit(state.copyWith(
-      mode: ShareMode.idle,
-      isSessionActive: false,
-      statusMessage: 'Transfer cancelled',
-    ));
+    emit(
+      state.copyWith(
+        mode: ShareMode.idle,
+        isSessionActive: false,
+        statusMessage: currentAppLocalizations.shareStatusTransferCancelled,
+      ),
+    );
   }
 
   Future<void> handleConnectionRetried(
@@ -360,16 +398,19 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
     Emitter<ShareRecordsState> emit,
   ) async {
     await _service.disconnect();
-    emit(state.copyWith(
-      phase: SharePhase.discoveringPeers,
-      errorMessage: null,
-      statusMessage: state.isSending
-          ? 'Looking for nearby devices...'
-          : 'Waiting for sender...',
-      discoveredPeers: [],
-      selectedPeer: null,
-      isSessionActive: false,
-    ));
+    emit(
+      state.copyWith(
+        phase: SharePhase.discoveringPeers,
+        errorMessage: null,
+        invitationRejected: false,
+        statusMessage: state.isSending
+            ? currentAppLocalizations.shareStatusLookingForDevices
+            : _waitingForSenderStatus,
+        discoveredPeers: [],
+        selectedPeer: null,
+        isSessionActive: false,
+      ),
+    );
 
     if (state.isSending) {
       add(const ShareRecordsEvent.discoveryStarted());
@@ -382,54 +423,68 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
     InvitationReceived event,
     Emitter<ShareRecordsState> emit,
   ) {
-    emit(state.copyWith(
-      pendingInvitationId: event.invitationId,
-      pendingInvitationDeviceName: event.deviceName,
-      statusMessage: '${event.deviceName} wants to share records',
-    ));
+    emit(
+      state.copyWith(
+        pendingInvitationId: event.invitationId,
+        pendingInvitationDeviceName: event.deviceName,
+        statusMessage: currentAppLocalizations.shareDeviceWantsToShare(
+          event.deviceName,
+        ),
+      ),
+    );
   }
 
   Future<void> handleInvitationAccepted(
     InvitationAccepted event,
     Emitter<ShareRecordsState> emit,
   ) async {
-    emit(state.copyWith(
-      pendingInvitationId: null,
-      phase: SharePhase.transferring,
-      statusMessage: 'Receiving records...',
-    ));
+    emit(
+      state.copyWith(
+        pendingInvitationId: null,
+        phase: SharePhase.transferring,
+        statusMessage: currentAppLocalizations.shareReceivingRecords,
+      ),
+    );
 
     await _service.acceptInvitation(event.invitationId);
   }
+
   Future<void> handleInvitationRejected(
     InvitationRejected event,
     Emitter<ShareRecordsState> emit,
   ) async {
-    emit(state.copyWith(
-      pendingInvitationId: null,
-      pendingInvitationDeviceName: null,
-      statusMessage: 'Invitation rejected',
-    ));
+    emit(
+      state.copyWith(
+        pendingInvitationId: null,
+        pendingInvitationDeviceName: null,
+        statusMessage: currentAppLocalizations.shareStatusInvitationRejected,
+      ),
+    );
 
     await _service.rejectInvitation(event.invitationId);
   }
+
   Future<void> handleDataReceived(
     DataReceived event,
     Emitter<ShareRecordsState> emit,
   ) async {
     debugPrint(
-        '[SHARE] onDataReceived: ${event.data.fileName} (${event.data.size} bytes), phase=${state.phase}');
+      '[SHARE] onDataReceived: ${event.data.fileName} (${event.data.size} bytes), phase=${state.phase}',
+    );
     final container = await _service.parseReceivedData(event.data);
     if (container != null) {
       debugPrint(
-          '[SHARE] parseReceivedData succeeded: ${container.recordCount} records');
+        '[SHARE] parseReceivedData succeeded: ${container.recordCount} records',
+      );
       add(ShareRecordsEvent.ephemeralDataParsed(container));
     } else {
       debugPrint('[SHARE] parseReceivedData returned null!');
-      emit(state.copyWith(
-        phase: SharePhase.error,
-        errorMessage: 'Failed to parse received data',
-      ));
+      emit(
+        state.copyWith(
+          phase: SharePhase.error,
+          errorMessage: currentAppLocalizations.shareStatusFailedParseData,
+        ),
+      );
     }
   }
 
@@ -437,17 +492,23 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
     FilesReceived event,
     Emitter<ShareRecordsState> emit,
   ) async {
-    emit(state.copyWith(statusMessage: 'Processing received records...'));
+    emit(
+      state.copyWith(
+        statusMessage: currentAppLocalizations.shareStatusProcessingReceived,
+      ),
+    );
 
     for (final filePath in event.filePaths) {
       final container = await _service.parseReceivedFile(filePath);
       if (container != null) {
         add(ShareRecordsEvent.ephemeralDataParsed(container));
       } else {
-        emit(state.copyWith(
-          phase: SharePhase.error,
-          errorMessage: 'Failed to parse received file',
-        ));
+        emit(
+          state.copyWith(
+            phase: SharePhase.error,
+            errorMessage: currentAppLocalizations.shareStatusFailedParseFile,
+          ),
+        );
       }
     }
   }
@@ -457,14 +518,18 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
     Emitter<ShareRecordsState> emit,
   ) async {
     EphemeralSessionManager.instance.startSession(event.container);
-    emit(state.copyWith(
-      phase: SharePhase.viewingRecords,
-      receivedData: event.container,
-      viewingTimeRemaining: event.container.viewDuration,
-      isSessionActive: true,
-      statusMessage:
-          'Viewing ${event.container.recordCount} records from ${event.container.senderDeviceName}',
-    ));
+    emit(
+      state.copyWith(
+        phase: SharePhase.viewingRecords,
+        receivedData: event.container,
+        viewingTimeRemaining: event.container.viewDuration,
+        isSessionActive: true,
+        statusMessage: currentAppLocalizations.shareStatusViewingRecordsFrom(
+          event.container.recordCount,
+          event.container.senderDeviceName,
+        ),
+      ),
+    );
 
     _startViewingTimer();
 
@@ -479,7 +544,8 @@ extension ShareRecordsTransferHandler on ShareRecordsBloc {
   }
 
   Future<void> _insertEphemeralNotes(
-      EphemeralRecordsContainer container) async {
+    EphemeralRecordsContainer container,
+  ) async {
     for (final resource in container.records) {
       final notes = container.notes[resource.id];
       if (notes == null) continue;

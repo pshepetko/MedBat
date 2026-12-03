@@ -6,7 +6,9 @@ import 'package:intl/intl.dart';
 import 'package:csslib/parser.dart' as css;
 import 'package:passkit/passkit.dart';
 import 'package:medbat/core/config/env/env.dart';
+import 'package:medbat/core/l10n/arb/app_localizations.dart';
 import 'package:medbat/features/wallet_pass/data/service/emergency_qr_encoder.dart';
+import 'package:medbat/features/wallet_pass/data/service/wallet_pass_localizations.dart';
 import 'package:medbat/core/utils/phone_formatter.dart';
 import 'package:medbat/features/wallet_pass/domain/entity/emergency_card_data.dart';
 
@@ -16,6 +18,7 @@ class ApplePassBuilder {
   static const _keyPath = 'assets/certs/private_key.pem';
 
   Future<Uint8List> build(EmergencyCardData cardData, {required String patientId}) async {
+    final l10n = await loadWalletPassLocalizations();
     final certificatePem = await _loadAssetString(_certPath);
     final privateKeyPem = await _loadAssetString(_keyPath);
 
@@ -30,12 +33,12 @@ class ApplePassBuilder {
       serialNumber: 'emergency_$patientId',
       teamIdentifier: Env.appleTeamId,
       organizationName: 'MedBat',
-      description: 'Emergency Medical ID',
+      description: l10n.emergencyMedicalId,
       foregroundColor: css.Color.createRgba(255, 255, 255),
       backgroundColor: css.Color.createRgba(87, 103, 255),
       labelColor: css.Color.createRgba(200, 210, 255),
       logoText: 'MedBat',
-      generic: _buildPassStructure(cardData),
+      generic: _buildPassStructure(cardData, l10n),
       barcodes: [
         Barcode(
           format: PkPassBarcodeType.qr,
@@ -63,27 +66,42 @@ class ApplePassBuilder {
     return bytes;
   }
 
-  PassStructure _buildPassStructure(EmergencyCardData cardData) {
+  PassStructure _buildPassStructure(
+    EmergencyCardData cardData,
+    AppLocalizations l10n,
+  ) {
     final primaryFields = <FieldDict>[
-      FieldDict(key: 'patient-name', label: 'Patient', value: cardData.patientName),
+      FieldDict(
+        key: 'patient-name',
+        label: l10n.patient,
+        value: cardData.patientName,
+      ),
     ];
 
     final headerFields = <FieldDict>[];
     if (cardData.bloodType != null) {
       headerFields.add(
-        FieldDict(key: 'blood-type', label: 'Blood Type', value: cardData.bloodType!),
+        FieldDict(
+          key: 'blood-type',
+          label: l10n.bloodType,
+          value: cardData.bloodType!,
+        ),
       );
     }
 
     final secondaryFields = <FieldDict>[];
     if (cardData.allergies.isNotEmpty) {
       secondaryFields.add(
-        FieldDict(key: 'allergies', label: 'Allergies', value: cardData.allergies.join(', ')),
+        FieldDict(
+          key: 'allergies',
+          label: l10n.allergies,
+          value: cardData.allergies.join(', '),
+        ),
       );
     }
     if (cardData.gender != null) {
       secondaryFields.add(
-        FieldDict(key: 'gender', label: 'Gender', value: cardData.gender!),
+        FieldDict(key: 'gender', label: l10n.gender, value: cardData.gender!),
       );
     }
 
@@ -93,8 +111,9 @@ class ApplePassBuilder {
       auxiliaryFields.add(
         FieldDict(
           key: 'dob',
-          label: 'Date of Birth',
-          value: '${DateFormat('MMM d, yyyy').format(cardData.dateOfBirth!)} (Age $age)',
+          label: l10n.dateOfBirth,
+          value: '${DateFormat.yMMMd(l10n.localeName).format(cardData.dateOfBirth!)} '
+              '(${l10n.age} $age)',
         ),
       );
     }
@@ -102,7 +121,7 @@ class ApplePassBuilder {
       auxiliaryFields.add(
         FieldDict(
           key: 'emergency-contact',
-          label: 'Emergency Phone',
+          label: l10n.emergencyPhone,
           value: PhoneDisplayFormatter.format(cardData.emergencyContactPhone!),
         ),
       );
@@ -111,12 +130,20 @@ class ApplePassBuilder {
     final backFields = <FieldDict>[];
     if (cardData.conditions.isNotEmpty) {
       backFields.add(
-        FieldDict(key: 'conditions', label: 'Conditions', value: cardData.conditions.join(', ')),
+        FieldDict(
+          key: 'conditions',
+          label: l10n.medicalConditions,
+          value: cardData.conditions.join(', '),
+        ),
       );
     }
     if (cardData.medications.isNotEmpty) {
       backFields.add(
-        FieldDict(key: 'medications', label: 'Medications', value: cardData.medications.join(', ')),
+        FieldDict(
+          key: 'medications',
+          label: l10n.medications,
+          value: cardData.medications.join(', '),
+        ),
       );
     }
 

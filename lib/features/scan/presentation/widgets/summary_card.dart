@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:medbat/core/theme/app_text_style.dart';
-import 'package:medbat/core/theme/app_insets.dart';
 import 'package:medbat/core/utils/build_context_extension.dart';
 
 class SummaryCard extends StatelessWidget {
   final int totalPagesForOcr;
 
-  const SummaryCard({
-    super.key,
-    required this.totalPagesForOcr,
-  });
+  const SummaryCard({super.key, required this.totalPagesForOcr});
 
   @override
   Widget build(BuildContext context) {
@@ -17,14 +13,12 @@ class SummaryCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Summary',
-          style: AppTextStyle.titleMedium.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          context.l10n.summaryTitle,
+          style: AppTextStyle.titleMedium.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         Text(
-          'Total: $totalPagesForOcr pages available for processing',
+          context.l10n.totalPagesAvailable(totalPagesForOcr),
           style: AppTextStyle.bodySmall.copyWith(
             color: context.colorScheme.primary,
             fontWeight: FontWeight.w500,

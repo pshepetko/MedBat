@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:medbat/core/config/constants/shared_prefs_constants.dart';
+import 'package:medbat/core/l10n/l10n.dart';
 import 'package:medbat/core/di/injection.dart' hide PdfStorageService;
 import 'package:medbat/core/services/pdf_storage_service.dart';
 import 'package:medbat/features/notifications/domain/entities/notification.dart';
@@ -67,8 +68,7 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
       _documentReferenceService;
 
   @override
-  PatientDeduplicationService get deduplicationService =>
-      _deduplicationService;
+  PatientDeduplicationService get deduplicationService => _deduplicationService;
 
   @override
   SourceTypeService get sourceTypeService => _sourceTypeService;
@@ -78,8 +78,8 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
 
   DocumentCaptureService get _documentCaptureService =>
       getIt.isRegistered<DocumentCaptureService>()
-          ? getIt<DocumentCaptureService>()
-          : createDocumentCaptureService();
+      ? getIt<DocumentCaptureService>()
+      : createDocumentCaptureService();
 
   @override
   ByteRecognitionService get byteRecognitionService =>
@@ -103,8 +103,10 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
     on<ScanSessionChangedProgress>(onScanSessionChangedProgress);
     on<ScanSessionCleared>(onScanSessionCleared);
     on<ScanSessionActivated>(onScanSessionActivated);
-    on<ScanMappingInitiated>(onScanMappingInitiated,
-        transformer: restartable());
+    on<ScanMappingInitiated>(
+      onScanMappingInitiated,
+      transformer: restartable(),
+    );
     on<ScanResourceChanged>(onScanResourceChanged);
     on<ScanPatientReverted>(onScanPatientReverted);
     on<ScanResourceRemoved>(onScanResourceRemoved);
@@ -177,9 +179,7 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
     final newSessions = List<ProcessingSession>.from(state.sessions);
     newSessions[sessionIndex] = updatedSession;
 
-    emit(state.copyWith(
-      sessions: newSessions,
-    ));
+    emit(state.copyWith(sessions: newSessions));
   }
 
   Future<void> onScanInitialised(
@@ -193,11 +193,13 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
 
       final useVision =
           _prefs.getBool(SharedPrefsConstants.aiUseVision) ?? false;
-      emit(state.copyWith(
-        sessions: sessions,
-        status: const ScanStatus.initial(),
-        useVision: useVision,
-      ));
+      emit(
+        state.copyWith(
+          sessions: sessions,
+          status: const ScanStatus.initial(),
+          useVision: useVision,
+        ),
+      );
     } on Exception catch (e) {
       emit(state.copyWith(status: ScanStatus.failure(error: e.toString())));
     }
@@ -208,11 +210,13 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
     Emitter<ScanState> emit,
   ) async {
     if (kIsWeb || !_documentCaptureService.isSupported) {
-      emit(state.copyWith(
-        status: const ScanStatus.failure(
-          error: 'Document scanning is not supported on this platform.',
+      emit(
+        state.copyWith(
+          status: ScanStatus.failure(
+            error: currentAppLocalizations.scanNotSupported,
+          ),
         ),
-      ));
+      );
       return;
     }
 
@@ -226,14 +230,10 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
       }
     } on PlatformException catch (e) {
       final errorMessage = _parsePlatformError(e);
-      emit(state.copyWith(
-        status: ScanStatus.failure(error: errorMessage),
-      ));
+      emit(state.copyWith(status: ScanStatus.failure(error: errorMessage)));
     } catch (e) {
       final errorMessage = _parseGeneralError(e);
-      emit(state.copyWith(
-        status: ScanStatus.failure(error: errorMessage),
-      ));
+      emit(state.copyWith(status: ScanStatus.failure(error: errorMessage)));
     }
   }
 
@@ -248,16 +248,12 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
     ScanTokenCapacityUpdated event,
     Emitter<ScanState> emit,
   ) async {
-    await _prefs.setInt(
-        SharedPrefsConstants.aiMaxTokens, event.newMaxTokens);
+    await _prefs.setInt(SharedPrefsConstants.aiMaxTokens, event.newMaxTokens);
     await _repository.disposeModel();
     add(ScanMappingInitiated(sessionId: event.sessionId));
   }
 
-  void onScanVisionToggled(
-    ScanVisionToggled event,
-    Emitter<ScanState> emit,
-  ) {
+  void onScanVisionToggled(ScanVisionToggled event, Emitter<ScanState> emit) {
     _prefs.setBool(SharedPrefsConstants.aiUseVision, event.useVision);
     emit(state.copyWith(useVision: event.useVision));
   }
@@ -266,11 +262,13 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
     final documentCaptureService = _documentCaptureService;
 
     if (!documentCaptureService.isSupported) {
-      emit(state.copyWith(
-        status: const ScanStatus.failure(
-          error: 'Document scanning is not supported on this platform.',
+      emit(
+        state.copyWith(
+          status: ScanStatus.failure(
+            error: currentAppLocalizations.scanNotSupported,
+          ),
         ),
-      ));
+      );
       return;
     }
 
@@ -293,12 +291,19 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
     );
 
     if (savedPath != null) {
-      await createSession(emit,
-          filePaths: [savedPath], origin: ProcessingOrigin.scan);
+      await createSession(
+        emit,
+        filePaths: [savedPath],
+        origin: ProcessingOrigin.scan,
+      );
     } else {
-      emit(state.copyWith(
-        status: const ScanStatus.failure(error: 'Failed to save PDF'),
-      ));
+      emit(
+        state.copyWith(
+          status: ScanStatus.failure(
+            error: currentAppLocalizations.failedToSavePdf,
+          ),
+        ),
+      );
     }
   }
 
@@ -306,19 +311,19 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
     final documentCaptureService = _documentCaptureService;
 
     if (!documentCaptureService.isSupported) {
-      emit(state.copyWith(
-        status: const ScanStatus.failure(
-          error: 'Document scanning is not supported on this platform.',
+      emit(
+        state.copyWith(
+          status: ScanStatus.failure(
+            error: currentAppLocalizations.scanNotSupported,
+          ),
         ),
-      ));
+      );
       return;
     }
 
     final imagePaths = (await documentCaptureService.captureImages(
       maxPages: maxPages,
-    ))
-        .where((path) => path.isNotEmpty)
-        .toList();
+    )).where((path) => path.isNotEmpty).toList();
 
     if (imagePaths.isEmpty || !_isValidScanResult(imagePaths.first)) {
       emit(state.copyWith(status: const ScanStatus.initial()));
@@ -329,11 +334,15 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
       sourcePaths: imagePaths,
       repository: _repository,
     );
-    final sessionPaths =
-        persistedPaths.isNotEmpty ? persistedPaths : imagePaths;
+    final sessionPaths = persistedPaths.isNotEmpty
+        ? persistedPaths
+        : imagePaths;
 
-    await createSession(emit,
-        filePaths: sessionPaths, origin: ProcessingOrigin.scan);
+    await createSession(
+      emit,
+      filePaths: sessionPaths,
+      origin: ProcessingOrigin.scan,
+    );
   }
 
   bool _isValidScanResult(String path) {
@@ -341,32 +350,34 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
   }
 
   String _parsePlatformError(PlatformException error) {
+    final l10n = currentAppLocalizations;
     final code = error.code.toLowerCase();
     final message = error.message?.toLowerCase() ?? '';
 
     if (code.contains('permission') || message.contains('permission')) {
-      return 'Camera permission is required. Please allow camera access when prompted.';
+      return l10n.cameraPermissionRequired;
     } else if (code.contains('cancel') || message.contains('cancel')) {
-      return 'Document scanning was cancelled';
+      return l10n.scanCancelled;
     } else if (code.contains('unavailable') ||
         message.contains('unavailable')) {
-      return 'Document scanner is not available on this device';
+      return l10n.scannerNotAvailable;
     } else {
-      return 'Scanner error: ${error.message ?? "Unknown error occurred"}';
+      return l10n.scannerError(error.message ?? l10n.unknownErrorOccurred);
     }
   }
 
   String _parseGeneralError(dynamic error) {
+    final l10n = currentAppLocalizations;
     final errorString = error.toString().toLowerCase();
 
     if (errorString.contains('user') && errorString.contains('cancel')) {
-      return 'Document scanning was cancelled';
+      return l10n.scanCancelled;
     } else if (errorString.contains('permission')) {
-      return 'Camera permission is required. Please allow camera access.';
+      return l10n.cameraPermissionRequiredShort;
     } else if (errorString.contains('camera')) {
-      return 'Unable to access camera. Please ensure your camera is working.';
+      return l10n.unableToAccessCamera;
     } else {
-      return 'Failed to scan. Please try again.';
+      return l10n.failedToScan;
     }
   }
 
@@ -392,16 +403,18 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
           confidenceLevel: dr.issuedDate.confidenceLevel,
         ),
       );
-      updateSession(emit,
+      updateSession(
+        emit,
         sessionId: event.sessionId,
         encounter: StagedEncounter(draft: encounter),
         diagnosticReport: const StagedDiagnosticReport(),
         updateDb: true,
       );
-    } else if (session.encounter?.draft != null ||
-        session.encounter?.existing != null) {
-      final enc = session.encounter!.draft ??
-          MappingEncounter.fromFhirResource(session.encounter!.existing!);
+    } else if (session.encounter.draft != null ||
+        session.encounter.existing != null) {
+      final enc =
+          session.encounter.draft ??
+          MappingEncounter.fromFhirResource(session.encounter.existing!);
       final report = MappingDiagnosticReport(
         id: enc.id,
         reportName: MappedProperty(
@@ -413,7 +426,8 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
           confidenceLevel: enc.periodStart.confidenceLevel,
         ),
       );
-      updateSession(emit,
+      updateSession(
+        emit,
         sessionId: event.sessionId,
         encounter: const StagedEncounter(),
         diagnosticReport: StagedDiagnosticReport(draft: report),

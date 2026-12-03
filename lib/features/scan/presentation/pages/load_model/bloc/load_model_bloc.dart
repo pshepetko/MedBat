@@ -8,6 +8,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:medbat/features/notifications/domain/entities/notification.dart';
 import 'package:medbat/features/notifications/bloc/notification_bloc.dart';
 import 'package:medbat/core/config/constants/ai_model_config.dart';
+import 'package:medbat/core/l10n/l10n.dart';
 import 'package:medbat/core/config/constants/shared_prefs_constants.dart';
 import 'package:medbat/core/services/device_capability_service.dart';
 import 'package:medbat/features/scan/domain/services/ai_model_download_service.dart';
@@ -63,38 +64,49 @@ class LoadModelBloc extends Bloc<LoadModelEvent, LoadModelState> {
     LoadModelInitialized event,
     Emitter<LoadModelState> emit,
   ) async {
-    final selectedName =
-        _prefs.getString(SharedPrefsConstants.aiSelectedModel);
+    final selectedName = _prefs.getString(SharedPrefsConstants.aiSelectedModel);
     final selectedVariant = selectedName != null
         ? AiModelConfig.getActive(_prefs).variant
         : null;
 
-    final medGemmaExists = await _downloadService
-        .checkModelExistsForVariant(AiModelVariant.medGemma);
-    final qwenExists = await _downloadService
-        .checkModelExistsForVariant(AiModelVariant.qwen);
+    final medGemmaExists = await _downloadService.checkModelExistsForVariant(
+      AiModelVariant.medGemma,
+    );
+    final qwenExists = await _downloadService.checkModelExistsForVariant(
+      AiModelVariant.qwen,
+    );
 
     final capability = await _deviceCapabilityService.getCapability();
 
-    final autoSelected = selectedVariant ?? _autoSelectSingleModel(
-      medGemmaExists: medGemmaExists,
-      qwenExists: qwenExists,
+    final autoSelected =
+        selectedVariant ??
+        _autoSelectSingleModel(
+          medGemmaExists: medGemmaExists,
+          qwenExists: qwenExists,
+        );
+
+    emit(
+      state.copyWith(
+        selectedVariant: autoSelected,
+        medGemmaDownloaded: medGemmaExists,
+        qwenDownloaded: qwenExists,
+        deviceCapability: capability,
+        medGemmaDownloading: _downloadService.isVariantDownloading(
+          AiModelVariant.medGemma,
+        ),
+        qwenDownloading: _downloadService.isVariantDownloading(
+          AiModelVariant.qwen,
+        ),
+      ),
     );
 
-    emit(state.copyWith(
-      selectedVariant: autoSelected,
-      medGemmaDownloaded: medGemmaExists,
-      qwenDownloaded: qwenExists,
-      deviceCapability: capability,
-      medGemmaDownloading: _downloadService.isVariantDownloading(AiModelVariant.medGemma),
-      qwenDownloading: _downloadService.isVariantDownloading(AiModelVariant.qwen),
-    ));
-
     if (_downloadService.isAnyDownloading) {
-      emit(state.copyWith(
-        status: LoadModelStatus.loading,
-        isBackgroundDownload: true,
-      ));
+      emit(
+        state.copyWith(
+          status: LoadModelStatus.loading,
+          isBackgroundDownload: true,
+        ),
+      );
       return;
     }
 
@@ -110,16 +122,19 @@ class LoadModelBloc extends Bloc<LoadModelEvent, LoadModelState> {
     }
 
     if (serviceState.status == AiModelDownloadStatus.completed) {
-      final activeLoaded = autoSelected != null &&
+      final activeLoaded =
+          autoSelected != null &&
           (autoSelected == AiModelVariant.medGemma
               ? medGemmaExists
               : qwenExists);
-      emit(state.copyWith(
-        status: activeLoaded
-            ? LoadModelStatus.modelLoaded
-            : LoadModelStatus.modelAbsent,
-        isBackgroundDownload: false,
-      ));
+      emit(
+        state.copyWith(
+          status: activeLoaded
+              ? LoadModelStatus.modelLoaded
+              : LoadModelStatus.modelAbsent,
+          isBackgroundDownload: false,
+        ),
+      );
       return;
     }
 
@@ -137,22 +152,27 @@ class LoadModelBloc extends Bloc<LoadModelEvent, LoadModelState> {
 
     bool isModelLoaded = false;
     try {
-      isModelLoaded = await _downloadService
-          .checkModelExistsForVariant(autoSelected);
+      isModelLoaded = await _downloadService.checkModelExistsForVariant(
+        autoSelected,
+      );
     } on Exception catch (e) {
       log(e.toString());
-      emit(state.copyWith(
-        status: LoadModelStatus.error,
-        errorMessage: 'An error appeared while checking model existence',
-      ));
+      emit(
+        state.copyWith(
+          status: LoadModelStatus.error,
+          errorMessage: currentAppLocalizations.modelCheckError,
+        ),
+      );
       return;
     }
 
-    emit(state.copyWith(
-      status: isModelLoaded
-          ? LoadModelStatus.modelLoaded
-          : LoadModelStatus.modelAbsent,
-    ));
+    emit(
+      state.copyWith(
+        status: isModelLoaded
+            ? LoadModelStatus.modelLoaded
+            : LoadModelStatus.modelAbsent,
+      ),
+    );
   }
 
   AiModelVariant? _autoSelectSingleModel({
@@ -161,12 +181,16 @@ class LoadModelBloc extends Bloc<LoadModelEvent, LoadModelState> {
   }) {
     if (medGemmaExists && !qwenExists) {
       _prefs.setString(
-          SharedPrefsConstants.aiSelectedModel, AiModelVariant.medGemma.name);
+        SharedPrefsConstants.aiSelectedModel,
+        AiModelVariant.medGemma.name,
+      );
       return AiModelVariant.medGemma;
     }
     if (qwenExists && !medGemmaExists) {
       _prefs.setString(
-          SharedPrefsConstants.aiSelectedModel, AiModelVariant.qwen.name);
+        SharedPrefsConstants.aiSelectedModel,
+        AiModelVariant.qwen.name,
+      );
       return AiModelVariant.qwen;
     }
     return null;
@@ -174,8 +198,9 @@ class LoadModelBloc extends Bloc<LoadModelEvent, LoadModelState> {
 
   Future<bool> _hasInternetConnection() async {
     try {
-      final result = await InternetAddress.lookup('example.com')
-          .timeout(const Duration(seconds: 5));
+      final result = await InternetAddress.lookup(
+        'example.com',
+      ).timeout(const Duration(seconds: 5));
       return result.isNotEmpty && result.first.rawAddress.isNotEmpty;
     } catch (_) {
       return false;
@@ -192,44 +217,54 @@ class LoadModelBloc extends Bloc<LoadModelEvent, LoadModelState> {
     if (_downloadService.isVariantDownloading(variant)) return;
 
     if (state.status == LoadModelStatus.error) {
-      emit(state.copyWith(status: LoadModelStatus.modelAbsent, errorMessage: null));
+      emit(
+        state.copyWith(status: LoadModelStatus.modelAbsent, errorMessage: null),
+      );
     }
 
     if (!await _hasInternetConnection()) {
-      emit(state.copyWith(
-        status: LoadModelStatus.error,
-        errorMessage: kNoInternetErrorKey,
-      ));
+      emit(
+        state.copyWith(
+          status: LoadModelStatus.error,
+          errorMessage: kNoInternetErrorKey,
+        ),
+      );
       return;
     }
 
     final isMedGemma = variant == AiModelVariant.medGemma;
 
-    emit(state.copyWith(
-      status: LoadModelStatus.loading,
-      isBackgroundDownload: true,
-      downloadProgress: 0.0,
-      downloadingVariant: variant,
-      medGemmaDownloading: isMedGemma ? true : state.medGemmaDownloading,
-      qwenDownloading: !isMedGemma ? true : state.qwenDownloading,
-      medGemmaProgress: isMedGemma ? 0.0 : state.medGemmaProgress,
-      qwenProgress: !isMedGemma ? 0.0 : state.qwenProgress,
-    ));
+    emit(
+      state.copyWith(
+        status: LoadModelStatus.loading,
+        isBackgroundDownload: true,
+        downloadProgress: 0.0,
+        downloadingVariant: variant,
+        medGemmaDownloading: isMedGemma ? true : state.medGemmaDownloading,
+        qwenDownloading: !isMedGemma ? true : state.qwenDownloading,
+        medGemmaProgress: isMedGemma ? 0.0 : state.medGemmaProgress,
+        qwenProgress: !isMedGemma ? 0.0 : state.qwenProgress,
+      ),
+    );
 
-    final modelName = AiModelConfig.fromVariant(variant).displayName;
+    final modelName = AiModelConfig.fromVariant(
+      variant,
+    ).localizedDisplayName(currentAppLocalizations);
 
     final notifId = '${kAiModelDownloadNotificationId}_${variant.name}';
-    _notificationBloc.add(NotificationAdded(
-      notification: Notification(
-        id: notifId,
-        text: 'Downloading $modelName',
-        description: 'Starting download...',
-        type: NotificationType.progress,
-        progress: 0.0,
-        time: DateTime.now(),
-        read: false,
+    _notificationBloc.add(
+      NotificationAdded(
+        notification: Notification(
+          id: notifId,
+          text: currentAppLocalizations.downloadingModel(modelName),
+          description: currentAppLocalizations.startingDownload,
+          type: NotificationType.progress,
+          progress: 0.0,
+          time: DateTime.now(),
+          read: false,
+        ),
       ),
-    ));
+    );
 
     _downloadService.startDownloadForVariant(variant);
   }
@@ -248,29 +283,38 @@ class LoadModelBloc extends Bloc<LoadModelEvent, LoadModelState> {
 
       case AiModelDownloadStatus.downloading:
         final isMedGemma = variant == AiModelVariant.medGemma;
-        emit(state.copyWith(
-          status: LoadModelStatus.loading,
-          downloadProgress: serviceState.progress,
-          isBackgroundDownload: true,
-          downloadingVariant: variant,
-          medGemmaDownloading: isMedGemma ? true : state.medGemmaDownloading,
-          qwenDownloading: !isMedGemma ? true : state.qwenDownloading,
-          medGemmaProgress: isMedGemma ? serviceState.progress : state.medGemmaProgress,
-          qwenProgress: !isMedGemma ? serviceState.progress : state.qwenProgress,
-        ));
+        emit(
+          state.copyWith(
+            status: LoadModelStatus.loading,
+            downloadProgress: serviceState.progress,
+            isBackgroundDownload: true,
+            downloadingVariant: variant,
+            medGemmaDownloading: isMedGemma ? true : state.medGemmaDownloading,
+            qwenDownloading: !isMedGemma ? true : state.qwenDownloading,
+            medGemmaProgress: isMedGemma
+                ? serviceState.progress
+                : state.medGemmaProgress,
+            qwenProgress: !isMedGemma
+                ? serviceState.progress
+                : state.qwenProgress,
+          ),
+        );
         if (variant != null) {
           final notifId = '${kAiModelDownloadNotificationId}_${variant.name}';
-          _notificationBloc.add(NotificationProgressUpdated(
-            id: notifId,
-            progress: serviceState.progress,
-          ));
+          _notificationBloc.add(
+            NotificationProgressUpdated(
+              id: notifId,
+              progress: serviceState.progress,
+            ),
+          );
         }
         break;
 
       case AiModelDownloadStatus.completed:
         final isMedGemma = variant == AiModelVariant.medGemma;
-        final otherStillDownloading =
-            isMedGemma ? state.qwenDownloading : state.medGemmaDownloading;
+        final otherStillDownloading = isMedGemma
+            ? state.qwenDownloading
+            : state.medGemmaDownloading;
 
         final updatedMedGemma = isMedGemma ? true : state.medGemmaDownloaded;
         final updatedQwen = !isMedGemma ? true : state.qwenDownloaded;
@@ -283,7 +327,8 @@ class LoadModelBloc extends Bloc<LoadModelEvent, LoadModelState> {
           );
         }
 
-        final selectedIsLoaded = effectiveSelected != null &&
+        final selectedIsLoaded =
+            effectiveSelected != null &&
             (effectiveSelected == AiModelVariant.medGemma
                 ? updatedMedGemma
                 : updatedQwen);
@@ -291,97 +336,117 @@ class LoadModelBloc extends Bloc<LoadModelEvent, LoadModelState> {
         final newStatus = otherStillDownloading
             ? LoadModelStatus.loading
             : (selectedIsLoaded
-                ? LoadModelStatus.modelLoaded
-                : LoadModelStatus.modelAbsent);
+                  ? LoadModelStatus.modelLoaded
+                  : LoadModelStatus.modelAbsent);
 
-        emit(state.copyWith(
-          status: newStatus,
-          selectedVariant: effectiveSelected,
-          downloadProgress: otherStillDownloading
-              ? (isMedGemma ? state.qwenProgress : state.medGemmaProgress)
-              : 100.0,
-          isBackgroundDownload: otherStillDownloading,
-          medGemmaDownloaded: updatedMedGemma,
-          qwenDownloaded: updatedQwen,
-          medGemmaDownloading: isMedGemma ? false : state.medGemmaDownloading,
-          qwenDownloading: !isMedGemma ? false : state.qwenDownloading,
-          medGemmaProgress: isMedGemma ? null : state.medGemmaProgress,
-          qwenProgress: !isMedGemma ? null : state.qwenProgress,
-        ));
+        emit(
+          state.copyWith(
+            status: newStatus,
+            selectedVariant: effectiveSelected,
+            downloadProgress: otherStillDownloading
+                ? (isMedGemma ? state.qwenProgress : state.medGemmaProgress)
+                : 100.0,
+            isBackgroundDownload: otherStillDownloading,
+            medGemmaDownloaded: updatedMedGemma,
+            qwenDownloaded: updatedQwen,
+            medGemmaDownloading: isMedGemma ? false : state.medGemmaDownloading,
+            qwenDownloading: !isMedGemma ? false : state.qwenDownloading,
+            medGemmaProgress: isMedGemma ? null : state.medGemmaProgress,
+            qwenProgress: !isMedGemma ? null : state.qwenProgress,
+          ),
+        );
         if (variant != null) {
           final notifId = '${kAiModelDownloadNotificationId}_${variant.name}';
-          final modelName = AiModelConfig.fromVariant(variant).displayName;
-          _notificationBloc.add(NotificationTypeUpdated(
-            id: notifId,
-            type: NotificationType.success,
-            text: '$modelName Ready',
-            description: '$modelName has been downloaded successfully.',
-          ));
+          final modelName = AiModelConfig.fromVariant(
+            variant,
+          ).localizedDisplayName(currentAppLocalizations);
+          _notificationBloc.add(
+            NotificationTypeUpdated(
+              id: notifId,
+              type: NotificationType.success,
+              text: currentAppLocalizations.modelReady(modelName),
+              description: currentAppLocalizations.modelDownloaded(modelName),
+            ),
+          );
         }
         break;
 
       case AiModelDownloadStatus.error:
         final isMedGemma = variant == AiModelVariant.medGemma;
-        final otherStillDownloading =
-            isMedGemma ? state.qwenDownloading : state.medGemmaDownloading;
+        final otherStillDownloading = isMedGemma
+            ? state.qwenDownloading
+            : state.medGemmaDownloading;
 
-        emit(state.copyWith(
-          status: otherStillDownloading
-              ? LoadModelStatus.loading
-              : LoadModelStatus.error,
-          errorMessage: serviceState.errorMessage ?? 'Download failed',
-          isBackgroundDownload: otherStillDownloading,
-          medGemmaDownloading: isMedGemma ? false : state.medGemmaDownloading,
-          qwenDownloading: !isMedGemma ? false : state.qwenDownloading,
-          medGemmaProgress: isMedGemma ? null : state.medGemmaProgress,
-          qwenProgress: !isMedGemma ? null : state.qwenProgress,
-        ));
+        emit(
+          state.copyWith(
+            status: otherStillDownloading
+                ? LoadModelStatus.loading
+                : LoadModelStatus.error,
+            errorMessage:
+                serviceState.errorMessage ??
+                currentAppLocalizations.downloadFailed,
+            isBackgroundDownload: otherStillDownloading,
+            medGemmaDownloading: isMedGemma ? false : state.medGemmaDownloading,
+            qwenDownloading: !isMedGemma ? false : state.qwenDownloading,
+            medGemmaProgress: isMedGemma ? null : state.medGemmaProgress,
+            qwenProgress: !isMedGemma ? null : state.qwenProgress,
+          ),
+        );
         if (variant != null) {
           final notifId = '${kAiModelDownloadNotificationId}_${variant.name}';
-          _notificationBloc.add(NotificationTypeUpdated(
-            id: notifId,
-            type: NotificationType.error,
-            text: 'Download Failed',
-            description: 'AI model download failed. Please check your connection and try again.',
-          ));
+          _notificationBloc.add(
+            NotificationTypeUpdated(
+              id: notifId,
+              type: NotificationType.error,
+              text: currentAppLocalizations.downloadFailedTitle,
+              description: currentAppLocalizations.downloadFailedDescription,
+            ),
+          );
         }
         break;
 
       case AiModelDownloadStatus.cancelled:
         final isMedGemma = variant == AiModelVariant.medGemma;
-        final otherStillDownloading =
-            isMedGemma ? state.qwenDownloading : state.medGemmaDownloading;
+        final otherStillDownloading = isMedGemma
+            ? state.qwenDownloading
+            : state.medGemmaDownloading;
 
-        emit(state.copyWith(
-          status: otherStillDownloading
-              ? LoadModelStatus.loading
-              : LoadModelStatus.modelAbsent,
-          isBackgroundDownload: otherStillDownloading,
-          medGemmaDownloading: isMedGemma ? false : state.medGemmaDownloading,
-          qwenDownloading: !isMedGemma ? false : state.qwenDownloading,
-          medGemmaProgress: isMedGemma ? null : state.medGemmaProgress,
-          qwenProgress: !isMedGemma ? null : state.qwenProgress,
-        ));
+        emit(
+          state.copyWith(
+            status: otherStillDownloading
+                ? LoadModelStatus.loading
+                : LoadModelStatus.modelAbsent,
+            isBackgroundDownload: otherStillDownloading,
+            medGemmaDownloading: isMedGemma ? false : state.medGemmaDownloading,
+            qwenDownloading: !isMedGemma ? false : state.qwenDownloading,
+            medGemmaProgress: isMedGemma ? null : state.medGemmaProgress,
+            qwenProgress: !isMedGemma ? null : state.qwenProgress,
+          ),
+        );
         if (variant != null) {
           final notifId = '${kAiModelDownloadNotificationId}_${variant.name}';
-          _notificationBloc.add(NotificationTypeUpdated(
-            id: notifId,
-            type: NotificationType.error,
-            text: 'Download Cancelled',
-            description: 'The download was interrupted. Please try again.',
-          ));
+          _notificationBloc.add(
+            NotificationTypeUpdated(
+              id: notifId,
+              type: NotificationType.error,
+              text: currentAppLocalizations.downloadCancelled,
+              description: currentAppLocalizations.downloadInterrupted,
+            ),
+          );
         }
         break;
     }
   }
 
   void _addCancelledNotification() {
-    _notificationBloc.add(NotificationTypeUpdated(
-      id: kAiModelDownloadNotificationId,
-      type: NotificationType.error,
-      text: 'AI Model Download Cancelled',
-      description: 'The download was interrupted. Please try again.',
-    ));
+    _notificationBloc.add(
+      NotificationTypeUpdated(
+        id: kAiModelDownloadNotificationId,
+        type: NotificationType.error,
+        text: currentAppLocalizations.aiModelDownloadCancelled,
+        description: currentAppLocalizations.downloadInterrupted,
+      ),
+    );
   }
 
   Future<void> _onLoadModelDownloadCancelled(
@@ -389,15 +454,17 @@ class LoadModelBloc extends Bloc<LoadModelEvent, LoadModelState> {
     Emitter<LoadModelState> emit,
   ) async {
     await _downloadService.cancelDownload();
-    emit(state.copyWith(
-      status: LoadModelStatus.modelAbsent,
-      isBackgroundDownload: false,
-      downloadProgress: null,
-      medGemmaDownloading: false,
-      qwenDownloading: false,
-      medGemmaProgress: null,
-      qwenProgress: null,
-    ));
+    emit(
+      state.copyWith(
+        status: LoadModelStatus.modelAbsent,
+        isBackgroundDownload: false,
+        downloadProgress: null,
+        medGemmaDownloading: false,
+        qwenDownloading: false,
+        medGemmaProgress: null,
+        qwenProgress: null,
+      ),
+    );
     _addCancelledNotification();
   }
 
@@ -406,7 +473,9 @@ class LoadModelBloc extends Bloc<LoadModelEvent, LoadModelState> {
     Emitter<LoadModelState> emit,
   ) async {
     await _prefs.setString(
-        SharedPrefsConstants.aiSelectedModel, event.variant.name);
+      SharedPrefsConstants.aiSelectedModel,
+      event.variant.name,
+    );
     emit(state.copyWith(selectedVariant: event.variant));
     add(const LoadModelInitialized());
   }
@@ -418,10 +487,12 @@ class LoadModelBloc extends Bloc<LoadModelEvent, LoadModelState> {
     await _downloadService.deleteModelForVariant(event.variant);
 
     final isMedGemma = event.variant == AiModelVariant.medGemma;
-    emit(state.copyWith(
-      medGemmaDownloaded: isMedGemma ? false : state.medGemmaDownloaded,
-      qwenDownloaded: isMedGemma ? state.qwenDownloaded : false,
-    ));
+    emit(
+      state.copyWith(
+        medGemmaDownloaded: isMedGemma ? false : state.medGemmaDownloaded,
+        qwenDownloaded: isMedGemma ? state.qwenDownloaded : false,
+      ),
+    );
 
     if (state.selectedVariant == event.variant) {
       emit(state.copyWith(status: LoadModelStatus.modelAbsent));

@@ -3,7 +3,7 @@ import 'package:medbat/core/config/constants/app_constants.dart';
 import 'package:medbat/core/config/exceptions/remote_exception.dart';
 import 'package:medbat/core/services/network/interceptors/access_token_interceptor.dart';
 import 'package:injectable/injectable.dart';
-import 'package:medbat/core/l10n/arb/app_localizations.dart';
+import 'package:medbat/core/l10n/l10n.dart';
 
 enum RestMethod { get, post, put, patch, delete }
 
@@ -26,21 +26,24 @@ abstract class RestApiService {
 
 @LazySingleton(as: RestApiService)
 class RestApiServiceImpl implements RestApiService {
-  final _dio = Dio(BaseOptions(
-    baseUrl: AppConstants.baseUrl,
-    connectTimeout: AppConstants.connectTimeout,
-    sendTimeout: AppConstants.sendTimeout,
-    receiveTimeout: AppConstants.receiveTimeout,
-  ))
-    ..interceptors.addAll([
-      LogInterceptor(
-        request: true,
-        responseBody: true,
-        requestBody: true,
-        requestHeader: true,
-      ),
-      AccessTokenInterceptor(),
-    ]);
+  final _dio =
+      Dio(
+          BaseOptions(
+            baseUrl: AppConstants.baseUrl,
+            connectTimeout: AppConstants.connectTimeout,
+            sendTimeout: AppConstants.sendTimeout,
+            receiveTimeout: AppConstants.receiveTimeout,
+          ),
+        )
+        ..interceptors.addAll([
+          LogInterceptor(
+            request: true,
+            responseBody: true,
+            requestBody: true,
+            requestHeader: true,
+          ),
+          AccessTokenInterceptor(),
+        ]);
 
   Future<T> request<T>({
     required RestMethod method,
@@ -72,8 +75,9 @@ class RestApiServiceImpl implements RestApiService {
         ),
       );
 
-      dynamic data =
-          (onExtract != null) ? onExtract(response.data) : response.data;
+      dynamic data = (onExtract != null)
+          ? onExtract(response.data)
+          : response.data;
       return (decoder != null) ? decoder(data) : data;
     } catch (exception) {
       throw mapDioException(exception);
@@ -128,11 +132,10 @@ class RestApiServiceImpl implements RestApiService {
   }
 
   RemoteException mapDioException(Object? exception, [AppLocalizations? l10n]) {
-    final String remoteGenericMessage =
-        l10n?.serverError ?? 'Something went wrong on the server';
-    final String remoteTimeoutMessage = l10n?.serverTimeout ?? 'Server timeout';
-    final String remoteConnectionMessage =
-        l10n?.connectionError ?? 'Connection error';
+    final resolvedL10n = l10n ?? currentAppLocalizations;
+    final String remoteGenericMessage = resolvedL10n.serverError;
+    final String remoteTimeoutMessage = resolvedL10n.serverTimeout;
+    final String remoteConnectionMessage = resolvedL10n.connectionError;
 
     if (exception is DioException) {
       switch (exception.type) {
@@ -142,9 +145,10 @@ class RestApiServiceImpl implements RestApiService {
         case DioExceptionType.receiveTimeout:
         case DioExceptionType.sendTimeout:
           return RemoteException(
-              kind: RemoteExceptionKind.timeout,
-              rootException: exception,
-              message: remoteTimeoutMessage);
+            kind: RemoteExceptionKind.timeout,
+            rootException: exception,
+            message: remoteTimeoutMessage,
+          );
         case DioExceptionType.badResponse:
           final httpErrorCode = exception.response?.statusCode ?? -1;
 
@@ -152,7 +156,8 @@ class RestApiServiceImpl implements RestApiService {
 
           /// server-defined error
           if (exception.response?.data != null) {
-            message = exception.response!.data['message'] ??
+            message =
+                exception.response!.data['message'] ??
                 exception.response!.data['error'] ??
                 remoteGenericMessage;
           }
@@ -166,18 +171,22 @@ class RestApiServiceImpl implements RestApiService {
         case DioExceptionType.connectionError:
         case DioExceptionType.badCertificate:
           return RemoteException(
-              kind: RemoteExceptionKind.network,
-              rootException: exception,
-              message: remoteConnectionMessage);
+            kind: RemoteExceptionKind.network,
+            rootException: exception,
+            message: remoteConnectionMessage,
+          );
         case DioExceptionType.unknown:
           return RemoteException(
-              kind: RemoteExceptionKind.unknown, rootException: exception);
+            kind: RemoteExceptionKind.unknown,
+            rootException: exception,
+          );
       }
     }
 
     return RemoteException(
-        kind: RemoteExceptionKind.unknown,
-        rootException: exception,
-        message: remoteGenericMessage);
+      kind: RemoteExceptionKind.unknown,
+      rootException: exception,
+      message: remoteGenericMessage,
+    );
   }
 }

@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:medbat/features/share_records/data/service/airdrop_stub.dart';
 import 'package:flutter/material.dart';
 import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/core/l10n/l10n.dart' show currentAppLocalizations;
 import 'package:medbat/core/navigation/app_router.dart';
 import 'package:medbat/core/theme/app_color.dart';
 import 'package:medbat/core/theme/app_insets.dart';
@@ -19,6 +20,7 @@ import 'package:injectable/injectable.dart';
 @Singleton(as: ReceiveModeService)
 class ReceiveModeManager implements ReceiveModeService {
   final ShareRecordsService _shareRecordsService;
+  // ignore: unused_field
   final NotificationBloc _notificationBloc;
 
   StreamSubscription<Map<String, dynamic>>? _invitationSubscription;
@@ -196,7 +198,7 @@ class ReceiveModeManager implements ReceiveModeService {
     final deviceName =
         invitation['senderDeviceName'] as String? ??
         invitation['deviceName'] as String? ??
-        'Unknown Device';
+        currentAppLocalizations.shareUnknownDevice;
     final invitationId = invitation['invitationId'] as String? ?? '';
 
     debugPrint('[ReceiveMode] Invitation from: $deviceName');
@@ -263,12 +265,14 @@ class ReceiveModeManager implements ReceiveModeService {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Incoming Health Records',
+                      dialogContext.l10n.shareIncomingHealthRecords,
                       style: AppTextStyle.titleSmall.copyWith(color: textColor),
                     ),
                     const SizedBox(height: Insets.small),
                     Text(
-                      '$deviceName wants to share health records with you',
+                      dialogContext.l10n.shareWantsToShareHealthRecords(
+                        deviceName,
+                      ),
                       style: AppTextStyle.bodyMedium.copyWith(color: textColor),
                     ),
                     const SizedBox(height: Insets.normal),
@@ -295,7 +299,7 @@ class ReceiveModeManager implements ReceiveModeService {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Records will be view-only and automatically deleted when you exit',
+                              dialogContext.l10n.shareViewOnlyWarning,
                               style: AppTextStyle.labelLarge.copyWith(
                                 color: textColor,
                               ),
@@ -339,7 +343,7 @@ class ReceiveModeManager implements ReceiveModeService {
                               ),
                             ),
                             child: Text(
-                              'Decline',
+                              dialogContext.l10n.shareDecline,
                               style: AppTextStyle.buttonSmall.copyWith(
                                 color: AppColors.primary,
                               ),

@@ -46,7 +46,9 @@ class MappingObservation with _$MappingObservation implements MappingResource {
 
     final rangeStr = referenceRange.value.trim();
 
-    final dashMatch = RegExp(r'([\d.]+)\s*[-–]\s*([\d.]+)').firstMatch(rangeStr);
+    final dashMatch = RegExp(
+      r'([\d.]+)\s*[-–]\s*([\d.]+)',
+    ).firstMatch(rangeStr);
     if (dashMatch != null) {
       final low = double.tryParse(dashMatch.group(1)!);
       final high = double.tryParse(dashMatch.group(2)!);
@@ -80,41 +82,95 @@ class MappingObservation with _$MappingObservation implements MappingResource {
 
   @override
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'resourceType': 'Observation',
-        'observationName': observationName.toJson(),
-        'value': value.toJson(),
-        'unit': unit.toJson(),
-        'referenceRange': referenceRange.toJson(),
-      };
+    'id': id,
+    'resourceType': 'Observation',
+    'observationName': observationName.toJson(),
+    'value': value.toJson(),
+    'unit': unit.toJson(),
+    'referenceRange': referenceRange.toJson(),
+  };
 
   static final _bpCombinedPattern = RegExp(r'^(\d+)\s*/\s*(\d+)$');
 
   static final _vitalLoincMap = <RegExp, (String, String)>{
-    RegExp(r'heart\s*rate|pulse|^AV$|frecventa\s*cardiaca', caseSensitive: false):
-        ('8867-4', 'Heart Rate'),
-    RegExp(r'systolic|sistolica', caseSensitive: false):
+    RegExp(
+      r'heart\s*rate|pulse|puls|^AV$|frecven[tț]?[aă]\s*cardiac[aă]|'
+      r'herzfrequenz|frecuencia\s*card[ií]aca|пульс|'
+      r'серцев(?:их|ого)\s*скорочень|'
+      r'серцевий\s*ритм|^чсс$',
+      caseSensitive: false,
+    ): (
+      '8867-4',
+      'Heart Rate',
+    ),
+    RegExp(r'systolic|sist[oó]lic[aă]|systolisch|систол', caseSensitive: false):
         ('8480-6', 'Systolic Blood Pressure'),
-    RegExp(r'diastolic|diastolica', caseSensitive: false):
-        ('8462-4', 'Diastolic Blood Pressure'),
-    RegExp(r'temperature|temperatura', caseSensitive: false):
-        ('8310-5', 'Temperature'),
-    RegExp(r'spo2|oxygen\s*saturation|^SO2$|saturatie', caseSensitive: false):
-        ('2708-6', 'Blood Oxygen'),
-    RegExp(r'weight|greutate', caseSensitive: false):
-        ('29463-7', 'Weight'),
-    RegExp(r'height|inaltime|talie', caseSensitive: false):
-        ('8302-2', 'Height'),
-    RegExp(r'\bbmi\b|body\s*mass\s*index', caseSensitive: false):
-        ('39156-5', 'BMI'),
-    RegExp(r'respiratory\s*rate|^FR$|frecventa\s*respiratorie', caseSensitive: false):
-        ('9279-1', 'Respiratory Rate'),
-    RegExp(r'blood\s*glucose|glicemie|^glucose$', caseSensitive: false):
-        ('2339-0', 'Blood Glucose'),
+    RegExp(
+      r'diastolic|diast[oó]lic[aă]|diastolisch|діастол',
+      caseSensitive: false,
+    ): (
+      '8462-4',
+      'Diastolic Blood Pressure',
+    ),
+    RegExp(r'temperature|temperatur[aă]?|температур', caseSensitive: false): (
+      '8310-5',
+      'Temperature',
+    ),
+    RegExp(
+      r'spo2|oxygen\s*saturation|^SO2$|saturat(?:ie|ion|uraci[oó]n|uraci[oó])|'
+      r'sauerstoff|blutsauerstoff|ox[ií]geno|oxigen|кисень|кисню|киснем|'
+      r'насичення\s*киснем|сатурац|оксигенац',
+      caseSensitive: false,
+    ): (
+      '2708-6',
+      'Blood Oxygen',
+    ),
+    RegExp(
+      r'\bbmi\b|body\s*mass\s*index|body-mass-index|\bimc\b|'
+      r'індекс\s*маси\s*тіла|^імт$',
+      caseSensitive: false,
+    ): (
+      '39156-5',
+      'BMI',
+    ),
+    RegExp(
+      r'weight|greutate|greut[aă][țt][iă]|gewicht|peso|'
+      r'ваг[аиу]|мас[аиу]\s*тіла',
+      caseSensitive: false,
+    ): (
+      '29463-7',
+      'Weight',
+    ),
+    RegExp(
+      r'height|inaltime|[îi]n[aă]l[țt]ime|gr[oö](?:ss|ß)e|altura|'
+      r'зріст|зросту|ріст|росту|talie',
+      caseSensitive: false,
+    ): (
+      '8302-2',
+      'Height',
+    ),
+    RegExp(
+      r'respiratory\s*rate|^FR$|frecven[tț]?[aă]\s*respiratorie|atemfrequenz|'
+      r'frecuencia\s*respiratoria|частота\s*дихання|частоту\s*дихання|^чд$',
+      caseSensitive: false,
+    ): (
+      '9279-1',
+      'Respiratory Rate',
+    ),
+    RegExp(
+      r'blood\s*glucose|glicemie|glucoz[aă]|blutzucker|glucosa|^glucose$|'
+      r'глюкоз|цукор\s*крові|цукру\s*крові',
+      caseSensitive: false,
+    ): (
+      '2339-0',
+      'Blood Glucose',
+    ),
   };
 
   static final _bpNamePattern = RegExp(
-    r'^TA$|tensiune\s*arteriala|blood\s*pressure|presiune\s*arteriala',
+    r"^TA$|tensiune\s*arterial[aă]|blood\s*pressure|presiune\s*arterial[aă]|"
+    r"blutdruck|presi[oó]n\s*arterial|артеріальн\S*\s*тиск|"
+    r"кров\W*яний\s*тиск|^тиск$|^at$",
     caseSensitive: false,
   );
 
@@ -125,17 +181,25 @@ class MappingObservation with _$MappingObservation implements MappingResource {
     return null;
   }
 
-  static final _kgPattern = RegExp(r'\((\d+(?:\.\d+)?)\s*kg\)', caseSensitive: false);
-  static final _cmPattern = RegExp(r'\((\d+(?:\.\d+)?)\s*cm\)', caseSensitive: false);
+  static final _kgPattern = RegExp(
+    r'\((\d+(?:\.\d+)?)\s*kg\)',
+    caseSensitive: false,
+  );
+  static final _cmPattern = RegExp(
+    r'\((\d+(?:\.\d+)?)\s*cm\)',
+    caseSensitive: false,
+  );
   static final _lbOzPattern = RegExp(
     r'(\d+(?:\.\d+)?)\s*(?:lb|lbs|Ib)\s*(?:(\d+(?:\.\d+)?)\s*oz)?',
     caseSensitive: false,
   );
-  static final _ftInPattern = RegExp(
-    r'''(\d+)['′]\s*(\d+(?:\.\d+)?)["″]?''',
-  );
+  static final _ftInPattern = RegExp(r'''(\d+)['′]\s*(\d+(?:\.\d+)?)["″]?''');
 
-  static (double, String)? _cleanVitalValue(String raw, String unitField, String? loincCode) {
+  static (double, String)? _cleanVitalValue(
+    String raw,
+    String unitField,
+    String? loincCode,
+  ) {
     if (raw.isEmpty) return null;
 
     final direct = double.tryParse(raw);
@@ -249,7 +313,8 @@ class MappingObservation with _$MappingObservation implements MappingResource {
           coding: [
             fhir_r4.Coding(
               system: fhir_r4.FhirUri(
-                  'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation'),
+                'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation',
+              ),
               code: fhir_r4.FhirCode(code),
               display: fhir_r4.FhirString(display),
             ),
@@ -260,7 +325,11 @@ class MappingObservation with _$MappingObservation implements MappingResource {
     }
 
     final loincMatch = _matchVitalLoinc(name);
-    final cleaned = _cleanVitalValue(value.value.trim(), unit.value.trim(), loincMatch?.$1);
+    final cleaned = _cleanVitalValue(
+      value.value.trim(),
+      unit.value.trim(),
+      loincMatch?.$1,
+    );
     final fhir_r4.ValueXObservation? valueX;
     if (cleaned != null) {
       valueX = fhir_r4.Quantity(
@@ -285,9 +354,7 @@ class MappingObservation with _$MappingObservation implements MappingResource {
         text: fhir_r4.FhirString(loincMatch.$2),
       );
     } else {
-      codeableConcept = fhir_r4.CodeableConcept(
-        text: fhir_r4.FhirString(name),
-      );
+      codeableConcept = fhir_r4.CodeableConcept(text: fhir_r4.FhirString(name));
     }
 
     fhir_r4.Observation observation = fhir_r4.Observation(
@@ -295,9 +362,11 @@ class MappingObservation with _$MappingObservation implements MappingResource {
       valueX: valueX,
       status: fhir_r4.ObservationStatus.unknown,
       subject: fhir_r4.Reference(
-          reference: fhir_r4.FhirString('Patient/$subjectId')),
+        reference: fhir_r4.FhirString('Patient/$subjectId'),
+      ),
       encounter: fhir_r4.Reference(
-          reference: fhir_r4.FhirString('Encounter/$encounterId')),
+        reference: fhir_r4.FhirString('Encounter/$encounterId'),
+      ),
       referenceRange: fhirReferenceRange,
       interpretation: fhirInterpretation,
     );
@@ -337,9 +406,11 @@ class MappingObservation with _$MappingObservation implements MappingResource {
       ),
       status: fhir_r4.ObservationStatus.unknown,
       subject: fhir_r4.Reference(
-          reference: fhir_r4.FhirString('Patient/$subjectId')),
+        reference: fhir_r4.FhirString('Patient/$subjectId'),
+      ),
       encounter: fhir_r4.Reference(
-          reference: fhir_r4.FhirString('Encounter/$encounterId')),
+        reference: fhir_r4.FhirString('Encounter/$encounterId'),
+      ),
       component: [
         fhir_r4.ObservationComponent(
           code: fhir_r4.CodeableConcept(
@@ -389,27 +460,27 @@ class MappingObservation with _$MappingObservation implements MappingResource {
 
   @override
   Map<String, TextFieldDescriptor> getFieldDescriptors() => {
-        'observationName': TextFieldDescriptor(
-          label: 'Observation name',
-          value: observationName.value,
-          confidenceLevel: observationName.confidenceLevel,
-        ),
-        'value': TextFieldDescriptor(
-          label: 'Value',
-          value: value.value,
-          confidenceLevel: value.confidenceLevel,
-        ),
-        'unit': TextFieldDescriptor(
-          label: 'Unit',
-          value: unit.value,
-          confidenceLevel: unit.confidenceLevel,
-        ),
-        'referenceRange': TextFieldDescriptor(
-          label: 'Reference Range',
-          value: referenceRange.value,
-          confidenceLevel: referenceRange.confidenceLevel,
-        ),
-      };
+    'observationName': TextFieldDescriptor(
+      label: 'Observation name',
+      value: observationName.value,
+      confidenceLevel: observationName.confidenceLevel,
+    ),
+    'value': TextFieldDescriptor(
+      label: 'Value',
+      value: value.value,
+      confidenceLevel: value.confidenceLevel,
+    ),
+    'unit': TextFieldDescriptor(
+      label: 'Unit',
+      value: unit.value,
+      confidenceLevel: unit.confidenceLevel,
+    ),
+    'referenceRange': TextFieldDescriptor(
+      label: 'Reference Range',
+      value: referenceRange.value,
+      confidenceLevel: referenceRange.confidenceLevel,
+    ),
+  };
 
   @override
   MappingResource copyWithMap(Map<String, dynamic> newValues) =>
@@ -423,8 +494,9 @@ class MappingObservation with _$MappingObservation implements MappingResource {
         ),
         value: MappedProperty(
           value: newValues['value'] ?? value.value,
-          confidenceLevel:
-              newValues['value'] != null ? 1 : value.confidenceLevel,
+          confidenceLevel: newValues['value'] != null
+              ? 1
+              : value.confidenceLevel,
         ),
         unit: MappedProperty(
           value: newValues['unit'] ?? unit.value,
@@ -443,11 +515,11 @@ class MappingObservation with _$MappingObservation implements MappingResource {
 
   @override
   MappingResource populateConfidence(String inputText) => copyWith(
-        observationName: observationName.calculateConfidence(inputText),
-        value: value.calculateConfidence(inputText),
-        unit: unit.calculateConfidence(inputText),
-        referenceRange: referenceRange.calculateConfidence(inputText),
-      );
+    observationName: observationName.calculateConfidence(inputText),
+    value: value.calculateConfidence(inputText),
+    unit: unit.calculateConfidence(inputText),
+    referenceRange: referenceRange.calculateConfidence(inputText),
+  );
 
   @override
   bool get isValid =>

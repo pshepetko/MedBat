@@ -1,3 +1,4 @@
+import 'package:medbat/core/l10n/arb/app_localizations.dart';
 import 'package:medbat/features/records/domain/entity/entity.dart';
 import 'package:medbat/gen/assets.gen.dart';
 
@@ -86,6 +87,37 @@ enum HomeRecordsCategory {
 
   final String display;
   final List<FhirType> resourceTypes;
+
+  String localizedDisplay(AppLocalizations l10n) {
+    switch (this) {
+      case HomeRecordsCategory.allergies:
+        return l10n.allergies;
+      case HomeRecordsCategory.careTeam:
+        return l10n.careTeam;
+      case HomeRecordsCategory.clinicalNotes:
+        return l10n.clinicalNotes;
+      case HomeRecordsCategory.files:
+        return l10n.files;
+      case HomeRecordsCategory.labResults:
+        return l10n.labResults;
+      case HomeRecordsCategory.healthIssues:
+        return l10n.healthIssues;
+      case HomeRecordsCategory.facilities:
+        return l10n.facilities;
+      case HomeRecordsCategory.healthGoals:
+        return l10n.healthGoals;
+      case HomeRecordsCategory.immunizations:
+        return l10n.immunizations;
+      case HomeRecordsCategory.medications:
+        return l10n.medications;
+      case HomeRecordsCategory.demographics:
+        return l10n.demographics;
+      case HomeRecordsCategory.procedures:
+        return l10n.procedures;
+      case HomeRecordsCategory.healthInsurance:
+        return l10n.healthInsurance;
+    }
+  }
 
   SvgGenImage get icon {
     switch (this) {

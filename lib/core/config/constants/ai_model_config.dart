@@ -1,4 +1,5 @@
 import 'package:medbat/core/config/constants/shared_prefs_constants.dart';
+import 'package:medbat/core/l10n/arb/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum AiModelVariant { medGemma, qwen }
@@ -71,6 +72,26 @@ class AiModelConfig {
         return medGemma;
       case AiModelVariant.qwen:
         return qwen;
+    }
+  }
+}
+
+extension AiModelConfigLocalization on AiModelConfig {
+  String localizedDisplayName(AppLocalizations l10n) {
+    switch (variant) {
+      case AiModelVariant.medGemma:
+        return l10n.aiModelAdvancedName;
+      case AiModelVariant.qwen:
+        return l10n.aiModelStandardName;
+    }
+  }
+
+  String localizedDescription(AppLocalizations l10n) {
+    switch (variant) {
+      case AiModelVariant.medGemma:
+        return l10n.aiModelAdvancedDescription;
+      case AiModelVariant.qwen:
+        return l10n.aiModelStandardDescription;
     }
   }
 }

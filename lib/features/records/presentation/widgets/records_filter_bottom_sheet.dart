@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:medbat/core/utils/build_context_extension.dart';
 import 'package:medbat/core/theme/app_text_style.dart';
 import 'package:medbat/features/records/domain/entity/entity.dart';
@@ -119,9 +120,9 @@ class _RecordsFilterBottomSheetState extends State<RecordsFilterBottomSheet>
                                 labelStyle: AppTextStyle.bodyMedium,
                                 unselectedLabelStyle: AppTextStyle.bodyMedium,
                                 dividerColor: Colors.transparent,
-                                tabs: const [
-                                  Tab(text: "Filters"),
-                                  Tab(text: "Time Range"),
+                                tabs: [
+                                  Tab(text: context.l10n.filters),
+                                  Tab(text: context.l10n.timeRange),
                                 ],
                               ),
                             ),
@@ -175,7 +176,7 @@ class _RecordsFilterBottomSheetState extends State<RecordsFilterBottomSheet>
                     child: GestureDetector(
                       onTap: () => Navigator.of(context).pop(),
                       child: Text(
-                        "Cancel",
+                        context.l10n.cancel,
                         style: AppTextStyle.buttonMedium.copyWith(
                           color: context.colorScheme.primary,
                         ),
@@ -206,7 +207,8 @@ class _RecordsFilterBottomSheetState extends State<RecordsFilterBottomSheet>
                               )
                             : null;
 
-                        final validationError = dateFilter?.validate();
+                        final validationError =
+                            dateFilter?.validate(context.l10n);
                         if (validationError != null) {
                           return;
                         }
@@ -225,7 +227,7 @@ class _RecordsFilterBottomSheetState extends State<RecordsFilterBottomSheet>
                             ),
                           ),
                           const SizedBox(width: 4),
-                          const Text("Apply filters",
+                          Text(context.l10n.applyFilters,
                               style: AppTextStyle.buttonMedium),
                         ],
                       ),
@@ -247,7 +249,7 @@ class _RecordsFilterBottomSheetState extends State<RecordsFilterBottomSheet>
         shrinkWrap: true,
         children: [
           Text(
-            "Record type",
+            context.l10n.recordType,
             style: AppTextStyle.buttonSmall.copyWith(
               color: context.colorScheme.onSurface.withValues(alpha: 0.7),
             ),
@@ -268,7 +270,7 @@ class _RecordsFilterBottomSheetState extends State<RecordsFilterBottomSheet>
                         : context.colorScheme.surface,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(filter.display,
+                  child: Text(filter.localizedDisplay(context.l10n),
                       style: AppTextStyle.labelLarge.copyWith(
                         color: isSelected
                             ? context.colorScheme.primary
@@ -294,7 +296,7 @@ class _RecordsFilterBottomSheetState extends State<RecordsFilterBottomSheet>
             toDay: _dateRangeModel.toDay,
           )
         : null;
-    final validationError = currentFilter?.validate();
+    final validationError = currentFilter?.validate(context.l10n);
     final rangePreview = _buildDateRangePreview();
 
     return SingleChildScrollView(
@@ -320,14 +322,14 @@ class _RecordsFilterBottomSheetState extends State<RecordsFilterBottomSheet>
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
-                  'Selected Range',
+                  context.l10n.selectedRange,
                   style: AppTextStyle.labelSmall.copyWith(
                     color: context.colorScheme.onSurface.withValues(alpha: 0.6),
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  rangePreview ?? 'No range selected',
+                  rangePreview ?? context.l10n.noRangeSelected,
                   style: AppTextStyle.titleSmall.copyWith(
                     color: rangePreview != null
                         ? context.colorScheme.primary
@@ -346,7 +348,7 @@ class _RecordsFilterBottomSheetState extends State<RecordsFilterBottomSheet>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 DateRangeSelector(
-                  label: 'Start',
+                  label: context.l10n.startDate,
                   icon: Assets.icons.calendar,
                   containerKey: _dateRangeContainerKey,
                   year: _dateRangeModel.fromYear,
@@ -372,7 +374,7 @@ class _RecordsFilterBottomSheetState extends State<RecordsFilterBottomSheet>
                 ),
                 const SizedBox(height: 24),
                 DateRangeSelector(
-                  label: 'End',
+                  label: context.l10n.endDate,
                   icon: Assets.icons.calendar,
                   containerKey: _dateRangeContainerKey,
                   openUpward: true,
@@ -433,7 +435,7 @@ class _RecordsFilterBottomSheetState extends State<RecordsFilterBottomSheet>
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Clear data range',
+                    context.l10n.clearDateRange,
                     style: AppTextStyle.labelLarge.copyWith(
                       color: _dateRangeModel.hasValue
                           ? context.colorScheme.error
@@ -490,25 +492,14 @@ class _RecordsFilterBottomSheetState extends State<RecordsFilterBottomSheet>
     final toMonth = _dateRangeModel.toMonth;
     final toDay = _dateRangeModel.toDay;
 
-    final months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec'
-    ];
+    final monthFormatter = DateFormat.MMM(Intl.defaultLocale);
 
     String formatDate(int? year, int? month, int? day) {
       final parts = <String>[];
       if (day != null) parts.add('$day');
-      if (month != null) parts.add(months[month - 1]);
+      if (month != null) {
+        parts.add(monthFormatter.format(DateTime(2000, month)));
+      }
       if (year != null) parts.add('$year');
       return parts.join(' ');
     }
@@ -519,9 +510,9 @@ class _RecordsFilterBottomSheetState extends State<RecordsFilterBottomSheet>
     if (start.isNotEmpty && end.isNotEmpty) {
       return '$start - $end';
     } else if (start.isNotEmpty) {
-      return 'From $start';
+      return '${context.l10n.dateFromPrefix} $start';
     } else if (end.isNotEmpty) {
-      return 'Until $end';
+      return '${context.l10n.dateUntilPrefix} $end';
     }
 
     return null;

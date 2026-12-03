@@ -27,38 +27,42 @@ class ResourceInfoContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            resource.displayTitle,
+            resource.localizedDisplayTitle(context.l10n),
             style: AppTextStyle.bodyMedium.copyWith(
               fontWeight: FontWeight.bold,
               color: context.colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 8),
-          ...resource.additionalInfo
+          ...resource
+              .localizedAdditionalInfo(context.l10n)
               .where((infoLine) => !infoLine.isSection)
               .take(maxInfoLines)
-              .map((infoLine) => Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      infoLine.icon.svg(
-                        width: 16,
-                        colorFilter: ColorFilter.mode(
-                          context.colorScheme.onSurface.withValues(alpha: 0.6),
-                          BlendMode.srcIn,
-                        ),
+              .map(
+                (infoLine) => Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    infoLine.icon.svg(
+                      width: 16,
+                      colorFilter: ColorFilter.mode(
+                        context.colorScheme.onSurface.withValues(alpha: 0.6),
+                        BlendMode.srcIn,
                       ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          infoLine.info,
-                          style: AppTextStyle.labelLarge.copyWith(
-                            color:
-                                context.colorScheme.onSurface.withValues(alpha: 0.6),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        infoLine.info,
+                        style: AppTextStyle.labelLarge.copyWith(
+                          color: context.colorScheme.onSurface.withValues(
+                            alpha: 0.6,
                           ),
                         ),
-                      )
-                    ],
-                  )),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
         ],
       ),
     );
@@ -68,9 +72,7 @@ class ResourceInfoContent extends StatelessWidget {
     if (resource.fhirType == FhirType.Media) {
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (context) => MediaFullscreenViewer(
-            media: resource as Media,
-          ),
+          builder: (context) => MediaFullscreenViewer(media: resource as Media),
         ),
       );
     } else {

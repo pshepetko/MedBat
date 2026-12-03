@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/material.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
 import 'package:web/web.dart' as web;
 
 /// Opens an in-page camera preview and returns the captured JPEG bytes.
@@ -68,9 +69,7 @@ class _WebCameraCaptureDialogState extends State<_WebCameraCaptureDialog> {
     web.HTMLVideoElement? video;
     try {
       if (!web.window.isSecureContext) {
-        throw const _CameraUnavailableException(
-          'Camera access requires HTTPS or localhost.',
-        );
+        throw _CameraUnavailableException(context.l10n.cameraAccessHttps);
       }
 
       stream = await _requestStream(preferEnvironment: preferEnvironment);
@@ -105,9 +104,7 @@ class _WebCameraCaptureDialogState extends State<_WebCameraCaptureDialog> {
         (int viewId) => video!,
       );
       if (!registered) {
-        throw const _CameraUnavailableException(
-          'Unable to initialise the camera preview.',
-        );
+        throw _CameraUnavailableException(context.l10n.cameraPreviewInitFailed);
       }
 
       // Attach the video element to the DOM before asking it to play so the
@@ -132,9 +129,7 @@ class _WebCameraCaptureDialogState extends State<_WebCameraCaptureDialog> {
           await _startCamera(preferEnvironment: false);
           return;
         }
-        throw const _CameraUnavailableException(
-          'The camera did not start producing frames. Please try again.',
-        );
+        throw _CameraUnavailableException(context.l10n.cameraNoFrames);
       }
 
       if (!mounted) return;
@@ -274,7 +269,7 @@ class _WebCameraCaptureDialogState extends State<_WebCameraCaptureDialog> {
     if (!_hasFrameSize(video)) {
       setState(() {
         _isVideoReady = false;
-        _error = 'The camera preview is not ready yet. Please try again.';
+        _error = context.l10n.cameraPreviewNotReady;
       });
       return;
     }
@@ -289,7 +284,7 @@ class _WebCameraCaptureDialogState extends State<_WebCameraCaptureDialog> {
         setState(() {
           _isCapturing = false;
           _isVideoReady = false;
-          _error = 'Failed to capture the photo. Please try again.';
+          _error = context.l10n.failedToCapturePhoto;
         });
         return;
       }
@@ -301,7 +296,7 @@ class _WebCameraCaptureDialogState extends State<_WebCameraCaptureDialog> {
       setState(() {
         _isCapturing = false;
         _isVideoReady = false;
-        _error = 'Failed to capture the photo. Please try again.';
+        _error = context.l10n.failedToCapturePhoto;
       });
     }
   }
@@ -366,20 +361,19 @@ class _WebCameraCaptureDialogState extends State<_WebCameraCaptureDialog> {
 
     final message = error.toString().toLowerCase();
     if (message.contains('notallowed') || message.contains('permission')) {
-      return 'Camera access was denied. Allow camera access in your browser '
-          'and try again.';
+      return context.l10n.cameraAccessDeniedBrowser;
     }
     if (message.contains('notfound') || message.contains('devicesnotfound')) {
-      return 'No camera was found on this device.';
+      return context.l10n.noCameraFound;
     }
     if (message.contains('notreadable') ||
         message.contains('trackstarterror')) {
-      return 'The camera is already in use by another application.';
+      return context.l10n.cameraInUse;
     }
     if (message.contains('security')) {
-      return 'Camera access requires HTTPS or localhost.';
+      return context.l10n.cameraAccessHttps;
     }
-    return 'Unable to access the camera. Please try again.';
+    return context.l10n.unableToAccessCameraRetry;
   }
 
   @override
@@ -455,13 +449,13 @@ class _WebCameraCaptureDialogState extends State<_WebCameraCaptureDialog> {
                     foregroundColor: Colors.white,
                     side: const BorderSide(color: Colors.white54),
                   ),
-                  child: const Text('Close'),
+                  child: Text(context.l10n.close),
                 ),
                 const SizedBox(width: 12),
                 FilledButton.icon(
                   onPressed: _retry,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Retry'),
+                  label: Text(context.l10n.retry),
                 ),
               ],
             ),
@@ -479,7 +473,7 @@ class _WebCameraCaptureDialogState extends State<_WebCameraCaptureDialog> {
           left: 8,
           child: IconButton(
             onPressed: _isCapturing ? null : _switchCamera,
-            tooltip: 'Switch camera',
+            tooltip: context.l10n.switchCamera,
             style: IconButton.styleFrom(
               backgroundColor: Colors.black54,
               foregroundColor: Colors.white,
@@ -492,7 +486,7 @@ class _WebCameraCaptureDialogState extends State<_WebCameraCaptureDialog> {
           right: 8,
           child: IconButton(
             onPressed: _isCapturing ? null : _cancel,
-            tooltip: 'Cancel',
+            tooltip: context.l10n.cancel,
             style: IconButton.styleFrom(
               backgroundColor: Colors.black54,
               foregroundColor: Colors.white,
@@ -517,7 +511,7 @@ class _WebCameraCaptureDialogState extends State<_WebCameraCaptureDialog> {
                       ),
                     )
                   : const Icon(Icons.camera_alt),
-              label: const Text('Take photo'),
+              label: Text(context.l10n.takePhoto),
             ),
           ),
         ),

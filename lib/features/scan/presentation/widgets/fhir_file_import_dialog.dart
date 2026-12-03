@@ -57,6 +57,7 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
   }
 
   Future<void> _loadPatients() async {
+    final l10n = context.l10n;
     if (!mounted) return;
 
     final patientBloc = context.read<PatientBloc>();
@@ -81,9 +82,7 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
 
       final patients = patientBloc.state.patients;
       if (patients.isEmpty) {
-        throw const FhirFileImportException(
-          'No patients are available yet. Please create a patient first.',
-        );
+        throw FhirFileImportException(l10n.noPatientsAvailableYet);
       }
 
       final previousSelection = _selectedPatientId;
@@ -102,7 +101,7 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
       setState(() {
         _error = e is FhirFileImportException
             ? e.message
-            : 'Unable to load patients. Please try again.';
+            : l10n.unableToLoadPatients;
       });
     } finally {
       if (mounted) {
@@ -143,6 +142,7 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
   }
 
   Future<void> _pickFile() async {
+    final l10n = context.l10n;
     if (_isImporting || _isPickingFile) return;
 
     setState(() {
@@ -166,32 +166,24 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
 
       final file = result.files.single;
       if (!file.name.toLowerCase().endsWith('.json')) {
-        throw const FhirFileImportException(
-          'Please choose a .json file containing FHIR resources.',
-        );
+        throw FhirFileImportException(l10n.chooseJsonFileWithFhir);
       }
 
       Uint8List? bytes = file.bytes;
       if (bytes == null && file.path != null && file.path!.isNotEmpty) {
         final localFile = File(file.path!);
         if (!await localFile.exists()) {
-          throw const FhirFileImportException(
-            'The selected file could not be found.',
-          );
+          throw FhirFileImportException(l10n.selectedFileNotFound);
         }
         bytes = await localFile.readAsBytes();
       }
 
       if (bytes == null) {
-        throw const FhirFileImportException(
-          'The selected file could not be read.',
-        );
+        throw FhirFileImportException(l10n.selectedFileCouldNotBeRead);
       }
 
       if (bytes.length > _maxFileSizeBytes) {
-        throw const FhirFileImportException(
-          'The selected file is too large. The maximum size is 25 MB.',
-        );
+        throw FhirFileImportException(l10n.selectedFileTooLarge);
       }
 
       final content = utf8.decode(bytes);
@@ -204,7 +196,7 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
     } on FormatException {
       if (!mounted) return;
       setState(() {
-        _error = 'The selected file is not valid UTF-8 text.';
+        _error = l10n.selectedFileNotUtf8;
       });
     } catch (e) {
       logger.e('Failed to pick JSON file: $e');
@@ -212,7 +204,7 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
       setState(() {
         _error = e is FhirFileImportException
             ? e.message
-            : 'Failed to read the selected file.';
+            : l10n.failedToReadSelectedFile;
       });
     } finally {
       if (mounted) {
@@ -222,6 +214,7 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
   }
 
   Future<void> _runImport() async {
+    final l10n = context.l10n;
     if (_isImporting) return;
 
     final patient = _selectedPatient;
@@ -230,13 +223,13 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
 
     if (patient == null) {
       setState(() {
-        _error = 'Please select a patient before importing.';
+        _error = l10n.selectPatientBeforeImport;
       });
       return;
     }
     if (fileName == null || content == null) {
       setState(() {
-        _error = 'Please choose a .json file before importing.';
+        _error = l10n.chooseJsonFileBeforeImport;
       });
       return;
     }
@@ -274,7 +267,7 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
       setState(() {
         _error = e is FhirFileImportException
             ? e.message
-            : 'Import failed. Please check the file and try again.';
+            : l10n.importFailedCheckFile;
       });
     } finally {
       if (mounted) {
@@ -374,9 +367,10 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
     BuildContext context,
     FhirFileImportResult result,
   ) {
-    final message = result.importedCount == 1
-        ? '1 resource imported for ${result.patientName}.'
-        : '${result.importedCount} resources imported for ${result.patientName}.';
+    final message = context.l10n.importedResourcesForPatient(
+      result.importedCount,
+      result.patientName,
+    );
 
     return [
       Row(
@@ -390,8 +384,11 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
             ),
           ),
           const SizedBox(width: Insets.small),
-          const Expanded(
-            child: Text('Import completed', style: AppTextStyle.titleMedium),
+          Expanded(
+            child: Text(
+              context.l10n.importCompleted,
+              style: AppTextStyle.titleMedium,
+            ),
           ),
         ],
       ),
@@ -400,8 +397,7 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
       if (result.skippedPatients > 0) ...[
         const SizedBox(height: Insets.small),
         Text(
-          '${result.skippedPatients} Patient resource(s) from the file were '
-          'linked to the selected patient instead of creating duplicates.',
+          context.l10n.skippedPatientResources(result.skippedPatients),
           style: AppTextStyle.bodySmall.copyWith(
             color: context.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
@@ -420,7 +416,7 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
             ),
             elevation: 0,
           ),
-          child: const Text('Done'),
+          child: Text(context.l10n.done),
         ),
       ),
     ];
@@ -432,20 +428,22 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
     return [
       Row(
         children: [
-          const Expanded(
-            child: Text('Import FHIR file', style: AppTextStyle.titleMedium),
+          Expanded(
+            child: Text(
+              context.l10n.importFhirFile,
+              style: AppTextStyle.titleMedium,
+            ),
           ),
           IconButton(
             onPressed: _isImporting ? null : _close,
             icon: const Icon(Icons.close),
-            tooltip: 'Close',
+            tooltip: context.l10n.close,
           ),
         ],
       ),
       const SizedBox(height: Insets.small),
       Text(
-        'Choose a .json file with FHIR resources and select the patient '
-        'these resources belong to.',
+        context.l10n.chooseJsonFileHint,
         style: AppTextStyle.bodySmall.copyWith(
           color: context.colorScheme.onSurface.withValues(alpha: 0.7),
         ),
@@ -483,7 +481,7 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
                   borderRadius: BorderRadius.circular(Insets.small),
                 ),
               ),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.cancel),
             ),
           ),
           const SizedBox(width: Insets.small),
@@ -510,7 +508,7 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Import'),
+                  : Text(context.l10n.importLabel),
             ),
           ),
         ],
@@ -526,15 +524,15 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
           border: Border.all(color: context.theme.dividerColor),
           borderRadius: BorderRadius.circular(Insets.small),
         ),
-        child: const Row(
+        child: Row(
           children: [
-            SizedBox(
+            const SizedBox(
               width: 18,
               height: 18,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            SizedBox(width: Insets.small),
-            Text('Loading patients...'),
+            const SizedBox(width: Insets.small),
+            Text(context.l10n.loadingPatients),
           ],
         ),
       );
@@ -545,7 +543,7 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'No patients available.',
+            context.l10n.noPatientsAvailable,
             style: AppTextStyle.bodySmall.copyWith(
               color: context.colorScheme.onSurface.withValues(alpha: 0.7),
             ),
@@ -553,7 +551,7 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
           const SizedBox(height: Insets.small),
           OutlinedButton(
             onPressed: _isImporting ? null : _loadPatients,
-            child: const Text('Retry'),
+            child: Text(context.l10n.retry),
           ),
         ],
       );
@@ -564,7 +562,7 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
       initialValue: _selectedPatientId,
       isExpanded: true,
       decoration: InputDecoration(
-        labelText: 'Patient',
+        labelText: context.l10n.patient,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(Insets.small),
         ),
@@ -601,10 +599,10 @@ class _FhirFileImportDialogState extends State<FhirFileImportDialog> {
           icon: Assets.icons.documentFile.svg(width: 18, height: 18),
           label: Text(
             _isPickingFile
-                ? 'Opening file picker...'
+                ? context.l10n.openingFilePicker
                 : fileName == null
-                ? 'Choose .json file'
-                : 'Choose another file',
+                ? context.l10n.chooseJsonFile
+                : context.l10n.chooseAnotherFile,
           ),
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(

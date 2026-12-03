@@ -90,7 +90,7 @@ class _HomePatientBarState extends State<HomePatientBar> {
             children: [
               Flexible(
                 child: Text(
-                  'Patient: ${FhirFieldExtractor.extractHumanNameFamilyFirst(widget.state.patient?.name?.first) ?? 'Loading...'}',
+                  '${context.l10n.patient}: ${FhirFieldExtractor.extractHumanNameFamilyFirst(widget.state.patient?.name?.first) ?? context.l10n.loading}',
                   style: AppTextStyle.bodyMedium.copyWith(
                     color: context.colorScheme.onSurface,
                   ),

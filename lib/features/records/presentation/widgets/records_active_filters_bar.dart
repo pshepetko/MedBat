@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:medbat/core/theme/app_color.dart';
 import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
 import 'package:medbat/features/home/presentation/bloc/home_bloc.dart';
 import 'package:medbat/features/records/domain/entity/entity.dart';
 import 'package:medbat/features/records/presentation/bloc/records_bloc.dart';
@@ -41,7 +42,7 @@ class RecordsActiveFiltersBar extends StatelessWidget {
           allChips.add(
             _buildFilterChip(
               context,
-              label: dateFilter!.formatChipLabel(),
+              label: dateFilter!.formatChipLabel(context.l10n),
               onTap: () => context
                   .read<RecordsBloc>()
                   .add(const RecordsDateRangeCleared()),
@@ -53,7 +54,7 @@ class RecordsActiveFiltersBar extends StatelessWidget {
           activeFilters.map(
             (filter) => _buildFilterChip(
               context,
-              label: filter.display,
+              label: filter.localizedDisplay(context.l10n),
               onTap: () => context
                   .read<RecordsBloc>()
                   .add(RecordsFilterRemoved(filter)),

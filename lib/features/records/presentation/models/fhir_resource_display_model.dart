@@ -1,11 +1,12 @@
 import 'package:intl/intl.dart';
+import 'package:medbat/core/l10n/arb/app_localizations.dart';
 
 /// Generic display model for any FHIR resource type
 class FhirResourceDisplayModel {
   final String id;
   final String resourceType;
   final String
-      primaryDisplay; // Main title (e.g., condition name, allergy substance)
+  primaryDisplay; // Main title (e.g., condition name, allergy substance)
   final String? secondaryDisplay; // Subtitle (e.g., status, severity)
   final String? date; // Relevant date for the resource
   final String? status; // Clinical status if applicable
@@ -27,7 +28,8 @@ class FhirResourceDisplayModel {
 
   /// Create from display data built by DisplayModelBuilder
   factory FhirResourceDisplayModel.fromDisplayData(
-      Map<String, dynamic> displayData) {
+    Map<String, dynamic> displayData,
+  ) {
     return FhirResourceDisplayModel(
       id: displayData['id'] as String? ?? '',
       resourceType: displayData['resourceType'] as String? ?? 'Unknown',
@@ -39,7 +41,7 @@ class FhirResourceDisplayModel {
       category: displayData['category'] as String?,
       additionalInfo:
           (displayData['additionalInfo'] as List<dynamic>?)?.cast<String>() ??
-              [],
+          [],
       rawResource: displayData['rawResource'] as Map<String, dynamic>? ?? {},
     );
   }
@@ -57,6 +59,11 @@ class FhirResourceDisplayModel {
 
   /// Display name for the resource (used as primary display in UI)
   String get display => primaryDisplay;
+
+  String localizedDisplay(AppLocalizations l10n) =>
+      primaryDisplay == 'Unknown Resource'
+      ? l10n.unknownResource
+      : primaryDisplay;
 
   /// Whether this resource has a status
   bool get hasStatus => status != null && status!.isNotEmpty;

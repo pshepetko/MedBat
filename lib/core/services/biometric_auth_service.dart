@@ -1,6 +1,6 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:medbat/core/l10n/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:android_intent_plus/android_intent.dart';
 
@@ -36,10 +36,8 @@ class BiometricAuthService {
   Future<bool> authenticate() async {
     try {
       final didAuthenticate = await _auth.authenticate(
-        localizedReason: 'Please authenticate to access your MedBat',
-        options: const AuthenticationOptions(
-          biometricOnly: false,
-        ),
+        localizedReason: currentAppLocalizations.pleaseAuthenticate,
+        options: const AuthenticationOptions(biometricOnly: false),
       );
       return didAuthenticate;
     } catch (e) {

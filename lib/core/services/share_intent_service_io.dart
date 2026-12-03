@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:injectable/injectable.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
@@ -11,7 +10,6 @@ import 'package:medbat/core/services/path_resolver.dart';
 import 'package:medbat/core/utils/logger.dart';
 import 'package:medbat/features/dashboard/presentation/helpers/page_view_navigation_controller.dart';
 
-@lazySingleton
 class ShareIntentService {
   final ExternalFilesService _externalFileService;
   final AppRouter _router;

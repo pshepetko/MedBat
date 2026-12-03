@@ -1,3 +1,5 @@
+import 'package:medbat/core/l10n/arb/app_localizations.dart';
+
 class BloodTypes {
   static const String aboLoincCode = '883-9';
   static const String rhLoincCode = '10331-7';
@@ -13,7 +15,7 @@ class BloodTypes {
     'AB+',
     'AB-',
     'O+',
-    'O-'
+    'O-',
   ];
 
   static const Map<String, String> snomedCodes = {
@@ -61,6 +63,34 @@ class BloodTypes {
 
   static String getDisplayName(String bloodType) =>
       displayNames[bloodType] ?? bloodType;
+
+  static String getLocalizedDisplayName(
+    String bloodType,
+    AppLocalizations l10n,
+  ) {
+    switch (bloodType) {
+      case 'A+':
+        return l10n.bloodTypeAPositive;
+      case 'A-':
+        return l10n.bloodTypeANegative;
+      case 'B+':
+        return l10n.bloodTypeBPositive;
+      case 'B-':
+        return l10n.bloodTypeBNegative;
+      case 'AB+':
+        return l10n.bloodTypeABPositive;
+      case 'AB-':
+        return l10n.bloodTypeABNegative;
+      case 'O+':
+        return l10n.bloodTypeOPositive;
+      case 'O-':
+        return l10n.bloodTypeONegative;
+      case 'N/A':
+        return l10n.notAvailable;
+      default:
+        return bloodType;
+    }
+  }
 
   static String getSnomedCode(String bloodType) =>
       snomedCodes[bloodType] ?? '278149003';

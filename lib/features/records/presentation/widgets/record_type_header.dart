@@ -55,7 +55,7 @@ class RecordTypeHeader extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Text(
-            fhirType.display,
+            fhirType.localizedDisplay(context.l10n),
             style: AppTextStyle.labelSmall,
           ),
         ],

@@ -17,7 +17,7 @@ class HomeDialogController {
     final items = orderedRecords.map((category) {
       return DialogItem(
         id: category.name,
-        label: category.display,
+        label: category.localizedDisplay(context.l10n),
       );
     }).toList();
 
@@ -26,7 +26,7 @@ class HomeDialogController {
       if (!orderedRecords.contains(category)) {
         items.add(DialogItem(
           id: category.name,
-          label: category.display,
+          label: category.localizedDisplay(context.l10n),
         ));
       }
     }
@@ -40,13 +40,13 @@ class HomeDialogController {
       context: context,
       builder: (context) => AppDialog(
         title: context.l10n.records,
-        description: 'Choose the records you want to see on your dashboard.',
+        description: context.l10n.chooseRecordsForDashboard,
         items: items,
         mode: AppDialogMode.multiSelect,
         initiallySelected: initiallySelected,
         cancelText: context.l10n.cancel,
         confirmText: context.l10n.save,
-        validationMessage: 'Select at least one record type to continue.',
+        validationMessage: context.l10n.selectAtLeastOneRecordType,
         onConfirm: (selectedIds) {
           final result = <HomeRecordsCategory, bool>{};
           for (final category in allRecords) {
@@ -75,7 +75,7 @@ class HomeDialogController {
     final items = orderedVitals.map((type) {
       return DialogItem(
         id: type.name,
-        label: type.title,
+        label: type.localizedTitle(context.l10n),
       );
     }).toList();
 
@@ -88,13 +88,13 @@ class HomeDialogController {
       context: context,
       builder: (context) => AppDialog(
         title: context.l10n.vitals,
-        description: 'Choose the vitals you want to see on your dashboard.',
+        description: context.l10n.chooseVitalsForDashboard,
         items: items,
         mode: AppDialogMode.multiSelect,
         initiallySelected: initiallySelected,
         cancelText: context.l10n.cancel,
         confirmText: context.l10n.save,
-        validationMessage: 'Select at least one vital sign to continue.',
+        validationMessage: context.l10n.selectAtLeastOneVital,
         onConfirm: (selectedIds) {
           final result = <PatientVitalType, bool>{};
           for (final type in PatientVitalType.values) {

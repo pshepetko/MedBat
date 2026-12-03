@@ -95,9 +95,7 @@ class _CreateEncounterDialogState extends State<CreateEncounterDialog> {
     return Dialog(
       backgroundColor: context.colorScheme.surface,
       surfaceTintColor: context.colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       insetPadding: const EdgeInsets.all(Insets.normal),
       child: Container(
         constraints: const BoxConstraints(maxWidth: 400),
@@ -116,9 +114,9 @@ class _CreateEncounterDialogState extends State<CreateEncounterDialog> {
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Create Encounter',
+                        context.l10n.createEncounter,
                         style: AppTextStyle.bodyLarge,
                       ),
                     ),
@@ -131,7 +129,7 @@ class _CreateEncounterDialogState extends State<CreateEncounterDialog> {
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                     ),
-                    const SizedBox(width: 6)
+                    const SizedBox(width: 6),
                   ],
                 ),
               ),
@@ -145,7 +143,7 @@ class _CreateEncounterDialogState extends State<CreateEncounterDialog> {
                   children: [
                     // Encounter name field
                     Text(
-                      'Encounter name',
+                      context.l10n.encounterName,
                       style: AppTextStyle.bodySmall.copyWith(
                         color: context.colorScheme.onSurface,
                       ),
@@ -156,13 +154,13 @@ class _CreateEncounterDialogState extends State<CreateEncounterDialog> {
                       style: AppTextStyle.labelLarge,
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Please enter an encounter name';
+                          return context.l10n.pleaseEnterEncounterName;
                         }
                         return null;
                       },
                       decoration: InputDecoration(
                         isDense: true,
-                        hintText: 'Enter encounter name',
+                        hintText: context.l10n.enterEncounterName,
                         hintStyle: AppTextStyle.labelLarge.copyWith(
                           color: context.colorScheme.onSurface.withOpacity(0.5),
                         ),
@@ -176,8 +174,9 @@ class _CreateEncounterDialogState extends State<CreateEncounterDialog> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide:
-                              const BorderSide(color: AppColors.primary),
+                          borderSide: const BorderSide(
+                            color: AppColors.primary,
+                          ),
                         ),
                         errorBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -194,7 +193,7 @@ class _CreateEncounterDialogState extends State<CreateEncounterDialog> {
 
                     // Date field
                     Text(
-                      'Date',
+                      context.l10n.dateLabel,
                       style: AppTextStyle.bodySmall.copyWith(
                         color: context.colorScheme.onSurface,
                       ),
@@ -216,8 +215,9 @@ class _CreateEncounterDialogState extends State<CreateEncounterDialog> {
                             Expanded(
                               child: Text(
                                 DateFormatUtils.formatDate(
-                                    _selectedDate,
-                                    context.read<UserBloc>().state.regionPreset),
+                                  _selectedDate,
+                                  context.read<UserBloc>().state.regionPreset,
+                                ),
                                 style: AppTextStyle.labelLarge,
                               ),
                             ),
@@ -246,7 +246,7 @@ class _CreateEncounterDialogState extends State<CreateEncounterDialog> {
                   children: [
                     Expanded(
                       child: AppButton(
-                        label: 'Cancel',
+                        label: context.l10n.cancel,
                         variant: AppButtonVariant.transparent,
                         onPressed: _handleCancel,
                       ),
@@ -254,7 +254,7 @@ class _CreateEncounterDialogState extends State<CreateEncounterDialog> {
                     const SizedBox(width: Insets.small),
                     Expanded(
                       child: AppButton(
-                        label: 'Create',
+                        label: context.l10n.create,
                         variant: AppButtonVariant.primary,
                         onPressed: _handleCreate,
                       ),

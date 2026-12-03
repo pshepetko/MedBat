@@ -154,9 +154,7 @@ class _RecordAttachmentsWidgetState extends State<RecordAttachmentsWidget> {
                               if (context.mounted) {
                                 _showMessage(
                                   context,
-                                  'Attaching files is not available in the '
-                                  'web version yet. Please use the mobile or '
-                                  'desktop app.',
+                                  context.l10n.webAttachUnavailable,
                                 );
                               }
                               return;
@@ -167,8 +165,7 @@ class _RecordAttachmentsWidgetState extends State<RecordAttachmentsWidget> {
                               if (context.mounted) {
                                 _showMessage(
                                   context,
-                                  'Could not read the selected file. '
-                                  'Please try again.',
+                                  context.l10n.couldNotReadSelectedFile,
                                 );
                               }
                               return;
@@ -184,7 +181,7 @@ class _RecordAttachmentsWidgetState extends State<RecordAttachmentsWidget> {
                             if (context.mounted) {
                               _showMessage(
                                 context,
-                                'Failed to attach file. Please try again.',
+                                context.l10n.failedToAttachFile,
                               );
                             }
                           }
@@ -246,7 +243,9 @@ class _RecordAttachmentsWidgetState extends State<RecordAttachmentsWidget> {
       if (result.type != ResultType.done && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Could not open file: ${result.message}'),
+            content: Text(
+              context.l10n.couldNotOpenFile(result.message),
+            ),
             backgroundColor: Colors.orange,
           ),
         );
@@ -255,7 +254,7 @@ class _RecordAttachmentsWidgetState extends State<RecordAttachmentsWidget> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error opening file: $e'),
+            content: Text(context.l10n.errorOpeningFile('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -385,14 +384,14 @@ class _ImageViewer extends StatelessWidget {
           child: Image.file(
             File(filePath),
             fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) => const Column(
+            errorBuilder: (context, error, stackTrace) => Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.broken_image, color: Colors.white54, size: 64),
-                SizedBox(height: 16),
+                const Icon(Icons.broken_image, color: Colors.white54, size: 64),
+                const SizedBox(height: 16),
                 Text(
-                  'Failed to load image',
-                  style: TextStyle(color: Colors.white54),
+                  context.l10n.failedToLoadImage,
+                  style: const TextStyle(color: Colors.white54),
                 ),
               ],
             ),
@@ -426,14 +425,16 @@ class _PdfViewer extends StatelessWidget {
         onError: (error) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Error loading PDF: $error')),
+              SnackBar(content: Text(context.l10n.errorLoadingPdf('$error'))),
             );
           }
         },
         onPageError: (page, error) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Error on page $page: $error')),
+              SnackBar(
+                content: Text(context.l10n.errorOnPage('$page', '$error')),
+              ),
             );
           }
         },

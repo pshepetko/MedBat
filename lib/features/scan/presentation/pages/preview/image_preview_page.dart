@@ -11,7 +11,7 @@ import 'package:medbat/gen/assets.gen.dart';
 
 class ImagePreviewPage extends StatefulWidget {
   final String imagePath;
-  final String title;
+  final String? title;
   final List<String>? allImages;
   final int? currentIndex;
   final bool isEditable;
@@ -19,7 +19,7 @@ class ImagePreviewPage extends StatefulWidget {
   const ImagePreviewPage({
     super.key,
     required this.imagePath,
-    this.title = 'Document Preview',
+    this.title,
     this.allImages,
     this.currentIndex,
     this.isEditable = false,
@@ -40,10 +40,9 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
     final initialPage =
         widget.currentIndex ?? previewBloc.state.currentPageIndex;
     _pageController = PageController(initialPage: initialPage);
-    previewBloc.add(PreviewInitialized(
-      initialPageIndex: initialPage,
-      images: images,
-    ));
+    previewBloc.add(
+      PreviewInitialized(initialPageIndex: initialPage, images: images),
+    );
   }
 
   @override
@@ -86,14 +85,11 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
         if (images.isEmpty) {
           return const Scaffold(
             backgroundColor: Colors.black,
-            body: Center(
-              child: CircularProgressIndicator(color: Colors.white),
-            ),
+            body: Center(child: CircularProgressIndicator(color: Colors.white)),
           );
         }
 
-        final currentIndex =
-            state.currentPageIndex.clamp(0, images.length - 1);
+        final currentIndex = state.currentPageIndex.clamp(0, images.length - 1);
 
         return PopScope(
           canPop: false,
@@ -104,8 +100,7 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
               bloc.add(const PreviewReorderModeToggled(enabled: false));
               return;
             }
-            Navigator.of(context)
-                .pop(state.hasChanges ? state.images : null);
+            Navigator.of(context).pop(state.hasChanges ? state.images : null);
           },
           child: Scaffold(
             backgroundColor: Colors.black,
@@ -116,15 +111,15 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
                 state.isReordering
                     ? context.l10n.reorderPages
                     : images.length > 1
-                        ? '${currentIndex + 1} of ${images.length}'
-                        : widget.title,
+                    ? context.l10n.pageOfTotal(currentIndex + 1, images.length)
+                    : widget.title ?? context.l10n.documentPreview,
               ),
               actions: [
                 if (state.isReordering)
                   TextButton(
-                    onPressed: () => context
-                        .read<PreviewBloc>()
-                        .add(const PreviewReorderModeToggled(enabled: false)),
+                    onPressed: () => context.read<PreviewBloc>().add(
+                      const PreviewReorderModeToggled(enabled: false),
+                    ),
                     child: Text(
                       context.l10n.done,
                       style: const TextStyle(
@@ -142,10 +137,12 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
                   _ReorderGrid(
                     images: images,
                     onReorder: (oldIndex, newIndex) {
-                      context.read<PreviewBloc>().add(PreviewPagesReordered(
-                            oldIndex: oldIndex,
-                            newIndex: newIndex,
-                          ));
+                      context.read<PreviewBloc>().add(
+                        PreviewPagesReordered(
+                          oldIndex: oldIndex,
+                          newIndex: newIndex,
+                        ),
+                      );
                     },
                   )
                 else ...[
@@ -165,12 +162,14 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
                     child: _BottomActionBar(
                       onReorder: images.length > 1
                           ? () => context.read<PreviewBloc>().add(
-                              const PreviewReorderModeToggled(enabled: true))
+                              const PreviewReorderModeToggled(enabled: true),
+                            )
                           : null,
                       onRotate: state.isReordering
                           ? null
                           : () => context.read<PreviewBloc>().add(
-                              PreviewPageRotated(pageIndex: currentIndex)),
+                              PreviewPageRotated(pageIndex: currentIndex),
+                            ),
                       onDelete: state.isReordering || state.images.length <= 1
                           ? null
                           : () => _onDeleteTapped(currentIndex),
@@ -237,13 +236,13 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
         children: [
           const Icon(Icons.error_outline, color: Colors.white, size: 64),
           const SizedBox(height: 16),
-          const Text(
-            'File not found',
-            style: TextStyle(color: Colors.white, fontSize: 18),
+          Text(
+            context.l10n.fileNotFound,
+            style: const TextStyle(color: Colors.white, fontSize: 18),
           ),
           const SizedBox(height: 8),
           Text(
-            'Path: $path',
+            context.l10n.filePathLabel(path),
             style: const TextStyle(color: Colors.white54, fontSize: 12),
             textAlign: TextAlign.center,
           ),
@@ -259,14 +258,14 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
         return Container(
           padding: const EdgeInsets.all(20),
           color: Colors.black,
-          child: const Column(
+          child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.error_outline, color: Colors.white, size: 64),
-              SizedBox(height: 16),
+              const Icon(Icons.error_outline, color: Colors.white, size: 64),
+              const SizedBox(height: 16),
               Text(
-                'File is empty',
-                style: TextStyle(color: Colors.white, fontSize: 18),
+                context.l10n.fileIsEmpty,
+                style: const TextStyle(color: Colors.white, fontSize: 18),
               ),
             ],
           ),
@@ -284,11 +283,15 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
           file,
           fit: BoxFit.contain,
           key: ValueKey(
-              '${file.path}_${file.lastModifiedSync().millisecondsSinceEpoch}'),
+            '${file.path}_${file.lastModifiedSync().millisecondsSinceEpoch}',
+          ),
           errorBuilder: (context, error, stackTrace) {
             return const Center(
-              child: Icon(Icons.image_not_supported_outlined,
-                  size: 40, color: Colors.grey),
+              child: Icon(
+                Icons.image_not_supported_outlined,
+                size: 40,
+                color: Colors.grey,
+              ),
             );
           },
         ),
@@ -301,10 +304,7 @@ class _ReorderGrid extends StatelessWidget {
   final List<String> images;
   final void Function(int oldIndex, int newIndex) onReorder;
 
-  const _ReorderGrid({
-    required this.images,
-    required this.onReorder,
-  });
+  const _ReorderGrid({required this.images, required this.onReorder});
 
   void _showQuickPreview(BuildContext context, String path, int index) {
     Navigator.of(context).push(
@@ -369,16 +369,20 @@ class _GridTile extends StatelessWidget {
         children: [
           Expanded(
             child: ClipRRect(
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(7)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(7),
+              ),
               child: Image.file(
                 File(path),
                 fit: BoxFit.cover,
                 width: double.infinity,
                 errorBuilder: (_, __, ___) => Container(
                   color: Colors.grey[800],
-                  child: const Icon(Icons.image,
-                      color: Colors.white38, size: 32),
+                  child: const Icon(
+                    Icons.image,
+                    color: Colors.white38,
+                    size: 32,
+                  ),
                 ),
               ),
             ),
@@ -388,8 +392,7 @@ class _GridTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 4),
             decoration: const BoxDecoration(
               color: Color(0xFF2A2A2A),
-              borderRadius:
-                  BorderRadius.vertical(bottom: Radius.circular(7)),
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(7)),
             ),
             child: Text(
               '${index + 1}',
@@ -482,8 +485,8 @@ class _ActionButton extends StatelessWidget {
     final color = isActive
         ? Colors.blueAccent
         : isEnabled
-            ? Colors.white
-            : Colors.white38;
+        ? Colors.white
+        : Colors.white38;
 
     return GestureDetector(
       onTap: onTap,
@@ -498,10 +501,7 @@ class _ActionButton extends StatelessWidget {
             else
               Icon(icon, color: color, size: 20),
             const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(color: color, fontSize: 10),
-            ),
+            Text(label, style: TextStyle(color: color, fontSize: 10)),
           ],
         ),
       ),
@@ -529,7 +529,7 @@ class _QuickPreviewOverlay extends StatelessWidget {
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           foregroundColor: Colors.white,
-          title: Text('${index + 1} of $total'),
+          title: Text(context.l10n.pageOfTotal(index + 1, total)),
           leading: IconButton(
             icon: const Icon(Icons.close),
             onPressed: () => Navigator.of(context).pop(),

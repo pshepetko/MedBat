@@ -14,10 +14,7 @@ import 'package:medbat/features/scan/presentation/widgets/attach_to_encounter/bl
 class PatientSelector extends StatelessWidget {
   final String? title;
 
-  const PatientSelector({
-    super.key,
-    this.title,
-  });
+  const PatientSelector({super.key, this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +30,7 @@ class PatientSelector extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                title ?? 'Patient & Source Information',
+                title ?? context.l10n.patientSourceInformation,
                 style: AppTextStyle.bodyLarge.copyWith(
                   color: context.colorScheme.onSurface,
                 ),
@@ -49,12 +46,14 @@ class PatientSelector extends StatelessWidget {
   }
 
   Widget _buildPatientSelector(
-      BuildContext context, AttachToEncounterState state) {
+    BuildContext context,
+    AttachToEncounterState state,
+  ) {
     final patient = state.patient;
 
     if (state.existingPatients.isEmpty && patient.draft == null) {
       return Text(
-        'No patients available',
+        context.l10n.noPatientsAvailable,
         style: AppTextStyle.bodySmall.copyWith(
           color: context.colorScheme.onSurfaceVariant,
         ),
@@ -80,13 +79,13 @@ class PatientSelector extends StatelessWidget {
     final selectedValue = state.selectedPatient;
     final displayText = selectedValue != null
         ? getDisplayText(selectedValue)
-        : 'Select patient';
+        : context.l10n.selectPatient;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Patient',
+          context.l10n.patient,
           style: AppTextStyle.bodySmall.copyWith(
             color: context.colorScheme.onSurfaceVariant,
           ),
@@ -109,15 +108,15 @@ class PatientSelector extends StatelessWidget {
                 cancelText: context.l10n.cancel,
                 onConfirm: () {
                   context.read<AttachToEncounterBloc>().add(
-                        AttachToEncounterPatientChanged(newValue),
-                      );
+                    AttachToEncounterPatientChanged(newValue),
+                  );
                 },
               );
               return;
             }
             context.read<AttachToEncounterBloc>().add(
-                  AttachToEncounterPatientChanged(newValue),
-                );
+              AttachToEncounterPatientChanged(newValue),
+            );
           },
         ),
       ],
@@ -125,7 +124,9 @@ class PatientSelector extends StatelessWidget {
   }
 
   Widget _buildPatientBanner(
-      BuildContext context, AttachToEncounterState state) {
+    BuildContext context,
+    AttachToEncounterState state,
+  ) {
     final patient = state.patient;
     final hasBoth = patient.draft != null && patient.existing != null;
     final isNew = patient.mode == ImportMode.createNew && patient.draft != null;
@@ -154,7 +155,8 @@ class PatientSelector extends StatelessWidget {
           icon: Icons.edit_outlined,
           color: AppColors.warning,
           text: context.l10n.patientModifiedUpdating(
-              patient.existing!.displayTitle),
+            patient.existing!.displayTitle,
+          ),
         );
       }
       return _banner(

@@ -1,4 +1,5 @@
 import 'package:medbat/core/config/constants/country_identifier.dart';
+import 'package:medbat/core/l10n/arb/app_localizations.dart';
 import 'package:medbat/features/records/domain/entity/patient/patient.dart';
 import 'package:fhir_r4/fhir_r4.dart' as fhir_r4;
 import 'package:medbat/features/records/domain/utils/extractors/fhir_common_extractor.dart';
@@ -103,25 +104,27 @@ class FhirPatientExtractor {
     return patient.id;
   }
 
-  static String extractPatientAge(Patient patient) {
-    if (patient.birthDate == null) return 'N/A';
+  static String extractPatientAge(Patient patient, {AppLocalizations? l10n}) {
+    final notAvailable = l10n?.homeNA ?? 'N/A';
+    if (patient.birthDate == null) return notAvailable;
 
     try {
       final birthDateStr = patient.birthDate!.toString();
-      if (birthDateStr.isEmpty) return 'N/A';
+      if (birthDateStr.isEmpty) return notAvailable;
 
       final birthDate = DateTime.parse(birthDateStr);
       final now = DateTime.now();
       final age = now.year - birthDate.year;
+      final years = l10n?.years ?? 'years';
 
       if (now.month < birthDate.month ||
           (now.month == birthDate.month && now.day < birthDate.day)) {
-        return '${age - 1} years';
+        return '${age - 1} $years';
       }
 
-      return '$age years';
+      return '$age $years';
     } catch (e) {
-      return 'N/A';
+      return notAvailable;
     }
   }
 
@@ -161,30 +164,38 @@ class FhirPatientExtractor {
                 coding.first.display?.toString().toUpperCase() ?? '';
             final combined = '$displayText $codingDisplay';
             if (combined.contains('CNP') ||
-                combined.contains('COD NUMERIC PERSONAL')) return 'CNP';
+                combined.contains('COD NUMERIC PERSONAL'))
+              return 'CNP';
             if (combined.contains('SVNR') ||
-                combined.contains('SOZIALVERSICHERUNGSNUMMER')) return 'SVNr';
+                combined.contains('SOZIALVERSICHERUNGSNUMMER'))
+              return 'SVNr';
             if (combined.contains('KVNR') ||
-                combined.contains('KRANKENVERSICHERTENNUMMER')) return 'KVNR';
+                combined.contains('KRANKENVERSICHERTENNUMMER'))
+              return 'KVNR';
             if (combined.contains('NHS')) return 'NHS';
             if (combined.contains('CIP') ||
-                combined.contains('CÓDIGO DE IDENTIFICACIÓN PERSONAL')) return 'CIP';
+                combined.contains('CÓDIGO DE IDENTIFICACIÓN PERSONAL'))
+              return 'CIP';
             if (combined.contains('NIR') ||
-                combined.contains('SÉCURITÉ SOCIALE')) return 'NIR';
-            if (combined.contains('CODICE FISCALE') ||
-                combined.contains(' CF')) return 'CF';
+                combined.contains('SÉCURITÉ SOCIALE'))
+              return 'NIR';
+            if (combined.contains('CODICE FISCALE') || combined.contains(' CF'))
+              return 'CF';
             if (combined.contains('BSN') ||
-                combined.contains('BURGERSERVICENUMMER')) return 'BSN';
+                combined.contains('BURGERSERVICENUMMER'))
+              return 'BSN';
             if (combined.contains('PESEL')) return 'PESEL';
-            if (combined.contains('PERSONNUMMER') ||
-                combined.contains('PNR')) return 'PNR';
+            if (combined.contains('PERSONNUMMER') || combined.contains('PNR'))
+              return 'PNR';
             if (combined.contains('AHV') ||
-                combined.contains('HINTERLASSENENVERSICHERUNG')) return 'AHV';
+                combined.contains('HINTERLASSENENVERSICHERUNG'))
+              return 'AHV';
             final system = id.system?.toString() ?? '';
             final systemLabel = CountryIdentifier.labelFromSystem(system);
             if (systemLabel != null) return systemLabel;
             final profile = CountryIdentifier.forCurrentLocale();
-            if (profile.identifierFhirCode == 'SS') return profile.identifierLabel;
+            if (profile.identifierFhirCode == 'SS')
+              return profile.identifierLabel;
             return 'ID';
           case 'NI':
             final displayText = id.type?.text?.toString().toUpperCase() ?? '';
@@ -234,9 +245,7 @@ class FhirPatientExtractor {
     try {
       final mrnIdentifier = patient.identifier!.firstWhere(
         (id) =>
-            id.type?.coding?.any(
-              (coding) => coding.code?.toString() == 'MR',
-            ) ??
+            id.type?.coding?.any((coding) => coding.code?.toString() == 'MR') ??
             false,
       );
 
@@ -286,16 +295,26 @@ class FhirPatientExtractor {
     }
   }
 
-  static String? extractMultipleBirth(dynamic multipleBirthX) {
+  static String? extractMultipleBirth(
+    dynamic multipleBirthX, {
+    AppLocalizations? l10n,
+  }) {
     if (multipleBirthX == null) return null;
 
     final boolValue = multipleBirthX.isAs<fhir_r4.FhirBoolean>();
     if (boolValue != null) {
-      return boolValue.valueBoolean == true ? 'Yes' : 'No';
+      if (boolValue.valueBoolean == true) {
+        return l10n?.yes ?? 'Yes';
+      }
+      return l10n?.no ?? 'No';
     }
 
     final intValue = multipleBirthX.isAs<fhir_r4.FhirInteger>();
     if (intValue != null) {
+      final index = int.tryParse(intValue.toString());
+      if (index != null && l10n != null) {
+        return l10n.birthOrder(index);
+      }
       return 'Yes (Birth order: $intValue)';
     }
 
@@ -303,7 +322,8 @@ class FhirPatientExtractor {
   }
 
   static String? extractCommunicationLanguages(
-      List<fhir_r4.PatientCommunication>? communication) {
+    List<fhir_r4.PatientCommunication>? communication,
+  ) {
     if (communication == null || communication.isEmpty) return null;
 
     final languages = communication
@@ -327,7 +347,9 @@ class FhirPatientExtractor {
   }
 
   static String? extractIdentifierByType(
-      List<fhir_r4.Identifier>? identifiers, String typeCode) {
+    List<fhir_r4.Identifier>? identifiers,
+    String typeCode,
+  ) {
     if (identifiers == null) return null;
 
     for (final id in identifiers) {
@@ -340,8 +362,10 @@ class FhirPatientExtractor {
   }
 
   static String? extractTelecomBySystem(
-      List<fhir_r4.ContactPoint>? telecom, String system,
-      {String? use}) {
+    List<fhir_r4.ContactPoint>? telecom,
+    String system, {
+    String? use,
+  }) {
     if (telecom == null) return null;
 
     for (final contact in telecom) {
@@ -355,7 +379,9 @@ class FhirPatientExtractor {
   }
 
   static List<Map<String, String>> extractAllTelecomBySystem(
-      List<fhir_r4.ContactPoint>? telecom, String system) {
+    List<fhir_r4.ContactPoint>? telecom,
+    String system,
+  ) {
     if (telecom == null) return [];
 
     final results = <Map<String, String>>[];
@@ -363,10 +389,7 @@ class FhirPatientExtractor {
       if (contact.system?.valueString == system) {
         final value = contact.value?.valueString;
         if (value != null) {
-          results.add({
-            'value': value,
-            'use': contact.use?.valueString ?? '',
-          });
+          results.add({'value': value, 'use': contact.use?.valueString ?? ''});
         }
       }
     }
@@ -430,7 +453,9 @@ class FhirPatientExtractor {
   }
 
   static String? extractRaceOrEthnicity(
-      Map<String, dynamic> rawResource, String extensionUrl) {
+    Map<String, dynamic> rawResource,
+    String extensionUrl,
+  ) {
     final extensions = rawResource['extension'] as List<dynamic>?;
     if (extensions == null) return null;
 
@@ -456,7 +481,9 @@ class FhirPatientExtractor {
   }
 
   static String? extractExtensionValue(
-      Map<String, dynamic> rawResource, String extensionUrl) {
+    Map<String, dynamic> rawResource,
+    String extensionUrl,
+  ) {
     final extensions = rawResource['extension'] as List<dynamic>?;
     if (extensions == null) return null;
 

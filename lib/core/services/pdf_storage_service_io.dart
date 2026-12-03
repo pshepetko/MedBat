@@ -2,12 +2,10 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:injectable/injectable.dart';
 import 'package:medbat/core/services/path_resolver.dart';
 import 'package:medbat/core/utils/logger.dart';
 import 'package:path/path.dart' as path;
 
-@Injectable()
 class PdfStorageService {
   final PathResolver _pathResolver;
 

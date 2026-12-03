@@ -1,8 +1,10 @@
 import 'dart:convert';
 
 import 'package:medbat/core/data/local/app_database.dart';
+import 'package:medbat/core/l10n/arb/app_localizations.dart';
 import 'package:medbat/features/home/domain/entities/overview_card.dart';
 import 'package:medbat/features/records/domain/entity/entity.dart';
+import 'package:medbat/features/records/domain/utils/resource_field_mapper.dart';
 import 'package:medbat/features/records/presentation/models/record_info_line.dart';
 import 'package:medbat/features/sync/data/dto/fhir_resource_dto.dart';
 import 'package:medbat/gen/assets.gen.dart';
@@ -98,6 +100,30 @@ abstract class IFhirResource {
   String get statusDisplay;
 }
 
+/// Adds a localization-aware view over [IFhirResource.additionalInfo].
+///
+/// The underlying FHIR values are left untouched; only known English labels,
+/// section titles and derived status values are translated.
+extension FhirResourceLocalization on IFhirResource {
+  String localizedDisplayTitle(AppLocalizations l10n) {
+    if (fhirType == FhirType.GeneralResource) {
+      return l10n.generalResource;
+    }
+    return displayTitle;
+  }
+
+  List<RecordInfoLine> localizedAdditionalInfo(AppLocalizations l10n) {
+    final resource = this;
+    if (resource is Patient) {
+      return resource.localizedAdditionalInfo(l10n);
+    }
+    return ResourceFieldMapper.localizeInfoLines(resource.additionalInfo, l10n);
+  }
+
+  String localizedStatusDisplay(AppLocalizations l10n) =>
+      ResourceFieldMapper.localizeStatusDisplay(statusDisplay, l10n);
+}
+
 enum FhirType {
   AdverseEvent("Adverse Event"),
   AllergyIntolerance("Allergy"),
@@ -133,6 +159,71 @@ enum FhirType {
   const FhirType(this.display);
 
   final String display;
+
+  String localizedDisplay(AppLocalizations l10n) {
+    switch (this) {
+      case FhirType.AdverseEvent:
+        return l10n.adverseEvent;
+      case FhirType.AllergyIntolerance:
+        return l10n.allergyIntolerance;
+      case FhirType.Binary:
+        return l10n.binary;
+      case FhirType.CareTeam:
+        return l10n.careTeam;
+      case FhirType.Claim:
+        return l10n.claim;
+      case FhirType.Condition:
+        return l10n.condition;
+      case FhirType.Coverage:
+        return l10n.coverage;
+      case FhirType.DiagnosticReport:
+        return l10n.diagnosticReport;
+      case FhirType.DocumentReference:
+        return l10n.documentReference;
+      case FhirType.Encounter:
+        return l10n.encounter;
+      case FhirType.ExplanationOfBenefit:
+        return l10n.explanationOfBenefit;
+      case FhirType.Goal:
+        return l10n.goal;
+      case FhirType.Immunization:
+        return l10n.immunization;
+      case FhirType.Location:
+        return l10n.location;
+      case FhirType.Media:
+        return l10n.media;
+      case FhirType.Medication:
+        return l10n.medication;
+      case FhirType.MedicationAdministration:
+        return l10n.medicationAdministration;
+      case FhirType.MedicationDispense:
+        return l10n.medicationDispense;
+      case FhirType.MedicationRequest:
+        return l10n.medicationRequest;
+      case FhirType.MedicationStatement:
+        return l10n.medicationStatement;
+      case FhirType.Observation:
+        return l10n.observation;
+      case FhirType.Organization:
+        return l10n.organization;
+      case FhirType.Patient:
+        return l10n.patient;
+      case FhirType.Practitioner:
+        return l10n.practitioner;
+      case FhirType.PractitionerRole:
+        return l10n.practitionerRole;
+      case FhirType.Procedure:
+        return l10n.procedure;
+      case FhirType.RelatedPerson:
+        return l10n.relatedPerson;
+      case FhirType.ServiceRequest:
+        return l10n.serviceRequest;
+      case FhirType.Specimen:
+        return l10n.specimen;
+      case FhirType.GeneralResource:
+        return l10n.generalResource;
+    }
+  }
 
   SvgGenImage get icon {
     if (this == FhirType.GeneralResource) return Assets.icons.stethoscope;

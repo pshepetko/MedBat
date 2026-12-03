@@ -6,6 +6,7 @@ import 'package:medbat/core/theme/app_text_style.dart';
 import 'package:medbat/core/utils/build_context_extension.dart';
 import 'package:medbat/core/utils/date_format_utils.dart';
 import 'package:medbat/core/utils/phone_formatter.dart';
+import 'package:medbat/core/constants/blood_types.dart';
 import 'package:medbat/features/records/domain/entity/patient/patient.dart';
 import 'package:medbat/features/records/domain/utils/fhir_field_extractor.dart';
 import 'package:medbat/features/user/presentation/bloc/user_bloc.dart';
@@ -40,10 +41,7 @@ class PatientCardDetails extends StatelessWidget {
     return Column(
       children: [
         const SizedBox(height: Insets.small),
-        Container(
-          height: 1,
-          color: textColor.withValues(alpha: 0.1),
-        ),
+        Container(height: 1, color: textColor.withValues(alpha: 0.1)),
         const SizedBox(height: Insets.small),
         _buildIdentifierAndAgeRows(context),
         _buildGenderBloodAndContactRows(context),
@@ -56,8 +54,7 @@ class PatientCardDetails extends StatelessWidget {
   Widget _buildIdentifierAndAgeRows(BuildContext context) {
     return AnimatedOpacity(
       duration: Duration(
-        milliseconds:
-            isExpanding ? 400 : (isCollapsing ? 600 : 200),
+        milliseconds: isExpanding ? 400 : (isCollapsing ? 600 : 200),
       ),
       opacity: (isExpanding || isCollapsing) ? 0.0 : 1.0,
       child: Column(
@@ -67,10 +64,7 @@ class PatientCardDetails extends StatelessWidget {
             Assets.icons.identification.svg(
               width: 16,
               height: 16,
-              colorFilter: ColorFilter.mode(
-                iconColor,
-                BlendMode.srcIn,
-              ),
+              colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
             ),
             '${FhirFieldExtractor.extractPatientIdentifierLabel(displayPatient)}: ${FhirFieldExtractor.extractPatientIdentifierValue(displayPatient)}',
           ),
@@ -79,12 +73,9 @@ class PatientCardDetails extends StatelessWidget {
             Assets.icons.calendar.svg(
               width: 16,
               height: 16,
-              colorFilter: ColorFilter.mode(
-                iconColor,
-                BlendMode.srcIn,
-              ),
+              colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
             ),
-            '${context.l10n.age}: ${FhirFieldExtractor.extractPatientAge(displayPatient)} (${_formatBirthDate(context, displayPatient)})',
+            '${context.l10n.age}: ${FhirFieldExtractor.extractPatientAge(displayPatient, l10n: context.l10n)} (${_formatBirthDate(context, displayPatient)})',
           ),
         ],
       ),
@@ -94,8 +85,7 @@ class PatientCardDetails extends StatelessWidget {
   Widget _buildGenderBloodAndContactRows(BuildContext context) {
     return AnimatedOpacity(
       duration: Duration(
-        milliseconds:
-            isExpanding ? 600 : (isCollapsing ? 400 : 300),
+        milliseconds: isExpanding ? 600 : (isCollapsing ? 400 : 300),
       ),
       opacity: (isExpanding || isCollapsing) ? 0.0 : 1.0,
       child: Column(
@@ -110,12 +100,9 @@ class PatientCardDetails extends StatelessWidget {
             Assets.icons.drop.svg(
               width: 16,
               height: 16,
-              colorFilter: ColorFilter.mode(
-                iconColor,
-                BlendMode.srcIn,
-              ),
+              colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
             ),
-            '${context.l10n.bloodType}: $bloodTypeDisplay',
+            '${context.l10n.bloodType}: ${BloodTypes.getLocalizedDisplayName(bloodTypeDisplay, context.l10n)}',
           ),
           _buildEmergencyContactRow(context, displayPatient),
         ],
@@ -126,8 +113,7 @@ class PatientCardDetails extends StatelessWidget {
   Widget _buildEditButton(BuildContext context) {
     return AnimatedOpacity(
       duration: Duration(
-        milliseconds:
-            isExpanding ? 800 : (isCollapsing ? 200 : 400),
+        milliseconds: isExpanding ? 800 : (isCollapsing ? 200 : 400),
       ),
       opacity: (isExpanding || isCollapsing) ? 0.0 : 1.0,
       child: SizedBox(
@@ -135,8 +121,8 @@ class PatientCardDetails extends StatelessWidget {
         child: ElevatedButton.icon(
           onPressed: () {
             context.read<PatientBloc>().add(
-                  PatientEditStarted(currentPatient.id),
-                );
+              PatientEditStarted(currentPatient.id),
+            );
             PatientEditDialog.show(
               context,
               currentPatient,
@@ -146,10 +132,7 @@ class PatientCardDetails extends StatelessWidget {
           icon: Assets.icons.edit.svg(
             width: 16,
             height: 16,
-            colorFilter: const ColorFilter.mode(
-              Colors.white,
-              BlendMode.srcIn,
-            ),
+            colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
           ),
           label: Text(
             context.l10n.editDetails,
@@ -178,20 +161,14 @@ class PatientCardDetails extends StatelessWidget {
       return Assets.icons.genderFemale.svg(
         width: 16,
         height: 16,
-        colorFilter: ColorFilter.mode(
-          iconColor,
-          BlendMode.srcIn,
-        ),
+        colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
       );
     }
 
     return Assets.icons.genderMale.svg(
       width: 16,
       height: 16,
-      colorFilter: ColorFilter.mode(
-        iconColor,
-        BlendMode.srcIn,
-      ),
+      colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
     );
   }
 
@@ -224,7 +201,9 @@ class PatientCardDetails extends StatelessWidget {
 
   Widget _buildEmergencyContactRow(BuildContext context, Patient patient) {
     final phone = FhirFieldExtractor.extractTelecomBySystem(
-        patient.contact?.firstOrNull?.telecom, 'phone');
+      patient.contact?.firstOrNull?.telecom,
+      'phone',
+    );
     final display = (phone != null && phone.isNotEmpty)
         ? PhoneDisplayFormatter.format(phone)
         : '-';
@@ -257,9 +236,7 @@ class PatientCardDetails extends StatelessWidget {
                       fontSize: 11,
                       color: rowTextColor,
                     )
-                  : AppTextStyle.labelLarge.copyWith(
-                      color: rowTextColor,
-                    ),
+                  : AppTextStyle.labelLarge.copyWith(color: rowTextColor),
             ),
           ),
         ],

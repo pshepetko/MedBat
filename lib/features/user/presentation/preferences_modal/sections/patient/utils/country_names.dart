@@ -1,3 +1,4 @@
+import 'package:medbat/core/l10n/arb/app_localizations.dart';
 import 'package:phone_numbers_parser/phone_numbers_parser.dart';
 
 const Map<IsoCode, String> countryNames = {
@@ -247,3 +248,34 @@ const Map<IsoCode, String> countryNames = {
   IsoCode.ZM: 'Zambia',
   IsoCode.ZW: 'Zimbabwe',
 };
+
+String localizedCountryName(IsoCode isoCode, AppLocalizations l10n) {
+  switch (isoCode) {
+    case IsoCode.AT:
+      return l10n.countryAustria;
+    case IsoCode.FR:
+      return l10n.countryFrance;
+    case IsoCode.DE:
+      return l10n.countryGermany;
+    case IsoCode.IT:
+      return l10n.countryItaly;
+    case IsoCode.NL:
+      return l10n.countryNetherlands;
+    case IsoCode.PL:
+      return l10n.countryPoland;
+    case IsoCode.RO:
+      return l10n.countryRomania;
+    case IsoCode.ES:
+      return l10n.countrySpain;
+    case IsoCode.SE:
+      return l10n.countrySweden;
+    case IsoCode.CH:
+      return l10n.countrySwitzerland;
+    case IsoCode.GB:
+      return l10n.countryUnitedKingdom;
+    case IsoCode.US:
+      return l10n.countryUnitedStates;
+    default:
+      return countryNames[isoCode] ?? isoCode.name;
+  }
+}

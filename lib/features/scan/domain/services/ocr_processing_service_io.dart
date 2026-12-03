@@ -2,9 +2,7 @@ import 'dart:io';
 import 'package:medbat/core/utils/logger.dart';
 
 import 'package:medbat/features/scan/domain/services/text_recognition_service.dart';
-import 'package:injectable/injectable.dart';
 
-@injectable
 class OcrProcessingHelper {
   final TextRecognitionService _textRecognitionService;
 

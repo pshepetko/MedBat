@@ -28,10 +28,12 @@ class AttachToEncounterWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => getIt<AttachToEncounterBloc>()
-        ..add(AttachToEncounterStarted(
-          patient: patient ?? const StagedPatient(),
-          encounter: encounter ?? const StagedEncounter(),
-        )),
+        ..add(
+          AttachToEncounterStarted(
+            patient: patient ?? const StagedPatient(),
+            encounter: encounter ?? const StagedEncounter(),
+          ),
+        ),
       child: _AttachToEncounterView(confirmText: confirmText),
     );
   }
@@ -65,17 +67,15 @@ class _AttachToEncounterViewState extends State<_AttachToEncounterView> {
     return Dialog(
       backgroundColor: context.colorScheme.surface,
       surfaceTintColor: context.colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       insetPadding: const EdgeInsets.all(Insets.normal),
       child: BlocConsumer<AttachToEncounterBloc, AttachToEncounterState>(
         listener: (context, state) {
           if (state.status == AttachToEncounterStatus.failure &&
               state.errorMessage != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.errorMessage!)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.errorMessage!)));
           }
         },
         builder: (context, state) {
@@ -96,9 +96,11 @@ class _AttachToEncounterViewState extends State<_AttachToEncounterView> {
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
-                      const Expanded(
-                        child: Text('Attach to encounter',
-                            style: AppTextStyle.bodyMedium),
+                      Expanded(
+                        child: Text(
+                          context.l10n.attachToEncounter,
+                          style: AppTextStyle.bodyMedium,
+                        ),
                       ),
                       IconButton(
                         onPressed: _handleCancel,
@@ -121,8 +123,8 @@ class _AttachToEncounterViewState extends State<_AttachToEncounterView> {
                     child: Column(
                       mainAxisSize: MainAxisSize.max,
                       children: [
-                        const PatientSelector(
-                          title: 'Current Patient & Source',
+                        PatientSelector(
+                          title: context.l10n.currentPatientSource,
                         ),
                         const SizedBox(height: 24),
                         const Expanded(child: EncounterSelector()),
@@ -146,13 +148,16 @@ class _AttachToEncounterViewState extends State<_AttachToEncounterView> {
                             foregroundColor: AppColors.primary,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(
-                                vertical: Insets.small),
+                              vertical: Insets.small,
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(6),
                             ),
                           ),
-                          child:
-                              Text('Cancel', style: AppTextStyle.buttonSmall),
+                          child: Text(
+                            context.l10n.cancel,
+                            style: AppTextStyle.buttonSmall,
+                          ),
                         ),
                       ),
                       const SizedBox(width: Insets.small),
@@ -160,7 +165,10 @@ class _AttachToEncounterViewState extends State<_AttachToEncounterView> {
                         child: ElevatedButton(
                           onPressed: canProceed
                               ? () => _handleDone(
-                                  context, state.patient, state.encounter)
+                                  context,
+                                  state.patient,
+                                  state.encounter,
+                                )
                               : null,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: canProceed
@@ -171,13 +179,16 @@ class _AttachToEncounterViewState extends State<_AttachToEncounterView> {
                                 : context.colorScheme.onSurfaceVariant,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(
-                                vertical: Insets.small),
+                              vertical: Insets.small,
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(6),
                             ),
                           ),
-                          child:
-                              Text(widget.confirmText ?? context.l10n.save, style: AppTextStyle.buttonSmall),
+                          child: Text(
+                            widget.confirmText ?? context.l10n.save,
+                            style: AppTextStyle.buttonSmall,
+                          ),
                         ),
                       ),
                     ],

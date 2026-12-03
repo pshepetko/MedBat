@@ -3,14 +3,12 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:medbat/features/records/domain/entity/encounter/encounter.dart';
 import 'package:medbat/features/scan/data/services/pdf_generation_service.dart';
-import 'package:injectable/injectable.dart';
 import 'package:fhir_r4/fhir_r4.dart' as fhir_r4;
 import 'package:medbat/core/data/local/app_database.dart';
 import 'package:medbat/core/services/path_resolver.dart';
 import 'package:medbat/core/utils/fhir_reference_utils.dart';
 import 'package:medbat/core/utils/logger.dart';
 
-@injectable
 class DocumentReferenceService {
   final AppDatabase _database;
   final PdfGenerationService _pdfGenerationService;

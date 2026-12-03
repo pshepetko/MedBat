@@ -56,8 +56,10 @@ class _AiModelSectionState extends State<AiModelSection> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.l10n.onboardingAiModelTitle,
-                    style: AppTextStyle.bodySmall),
+                Text(
+                  context.l10n.onboardingAiModelTitle,
+                  style: AppTextStyle.bodySmall,
+                ),
                 const SizedBox(height: Insets.small),
                 Container(
                   padding: const EdgeInsets.all(Insets.smallNormal),
@@ -87,17 +89,10 @@ class _AiModelSectionState extends State<AiModelSection> {
           alignment: Alignment.topRight,
           child: GestureDetector(
             onTap: () => ModelManagementDialog.show(context),
-            child: Icon(
-              Icons.swap_horiz,
-              size: 22,
-              color: AppColors.primary,
-            ),
+            child: Icon(Icons.swap_horiz, size: 22, color: AppColors.primary),
           ),
         ),
-        Assets.onboarding.onboarding3.svg(
-          width: 140,
-          height: 140,
-        ),
+        Assets.onboarding.onboarding3.svg(width: 140, height: 140),
         const SizedBox(height: Insets.small),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -153,35 +148,33 @@ class _AiModelSectionState extends State<AiModelSection> {
   }
 
   Widget _buildModelSetupContent(BuildContext context, LoadModelState state) {
-    final hasDownloadedModel = state.medGemmaDownloaded || state.qwenDownloaded;
-
     return Column(
       children: [
         Row(
           children: [
             Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Insets.small,
-                  vertical: Insets.extraSmall,
-                ),
-                decoration: BoxDecoration(
-                  color: _getStatusColor(state.status).withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _getStatusIcon(state.status),
-                    const SizedBox(width: Insets.extraSmall),
-                    Text(
-                      _getModelStatusText(context, state),
-                      style: AppTextStyle.labelSmall.copyWith(
-                        color: _getStatusColor(state.status),
-                      ),
-                    ),
-                  ],
-                ),
+              padding: const EdgeInsets.symmetric(
+                horizontal: Insets.small,
+                vertical: Insets.extraSmall,
               ),
+              decoration: BoxDecoration(
+                color: _getStatusColor(state.status).withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _getStatusIcon(state.status),
+                  const SizedBox(width: Insets.extraSmall),
+                  Text(
+                    _getModelStatusText(context, state),
+                    style: AppTextStyle.labelSmall.copyWith(
+                      color: _getStatusColor(state.status),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             if (state.deviceCapability != DeviceAiCapability.unsupported) ...[
               const Spacer(),
               GestureDetector(
@@ -196,13 +189,13 @@ class _AiModelSectionState extends State<AiModelSection> {
           ],
         ),
         const SizedBox(height: Insets.normal),
-        Assets.onboarding.onboarding3.svg(
-          width: 140,
-          height: 140,
-        ),
+        Assets.onboarding.onboarding3.svg(width: 140, height: 140),
         if (!state.medGemmaDownloaded && !state.qwenDownloaded) ...[
           const SizedBox(height: Insets.small),
-          _buildRichDescription(context, context.l10n.onboardingAiModelDescription),
+          _buildRichDescription(
+            context,
+            context.l10n.onboardingAiModelDescription,
+          ),
         ],
         const SizedBox(height: Insets.normal),
         if (state.status == LoadModelStatus.modelAbsent ||
@@ -210,8 +203,7 @@ class _AiModelSectionState extends State<AiModelSection> {
           if (state.deviceCapability == DeviceAiCapability.unsupported)
             Container(
               width: double.infinity,
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 color: AppColors.error.withOpacity(0.08),
                 borderRadius: BorderRadius.circular(8),
@@ -222,8 +214,11 @@ class _AiModelSectionState extends State<AiModelSection> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.error_outline,
-                          color: AppColors.error, size: 18),
+                      Icon(
+                        Icons.error_outline,
+                        color: AppColors.error,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
@@ -255,9 +250,11 @@ class _AiModelSectionState extends State<AiModelSection> {
               label: (state.medGemmaDownloaded || state.qwenDownloaded)
                   ? context.l10n.aiModelSelect
                   : context.l10n.aiModelEnableDownload,
-              icon: Icon((state.medGemmaDownloaded || state.qwenDownloaded)
-                  ? Icons.swap_horiz
-                  : Icons.download),
+              icon: Icon(
+                (state.medGemmaDownloaded || state.qwenDownloaded)
+                    ? Icons.swap_horiz
+                    : Icons.download,
+              ),
               variant: AppButtonVariant.primary,
               onPressed: () => ModelManagementDialog.show(context),
             )
@@ -268,7 +265,7 @@ class _AiModelSectionState extends State<AiModelSection> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Download continues in background',
+            context.l10n.aiModelDownloadBackground,
             textAlign: TextAlign.center,
             style: AppTextStyle.labelSmall.copyWith(
               color: context.colorScheme.onSurface.withValues(alpha: 0.6),
@@ -304,11 +301,7 @@ class _AiModelSectionState extends State<AiModelSection> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.wifi_off,
-                    size: 40,
-                    color: AppColors.error,
-                  ),
+                  Icon(Icons.wifi_off, size: 40, color: AppColors.error),
                   const SizedBox(height: Insets.smallNormal),
                   Text(
                     context.l10n.noInternetConnectionTitle,
@@ -354,8 +347,7 @@ class _AiModelSectionState extends State<AiModelSection> {
 
   void _openAiSettings(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
-    final currentTokens =
-        prefs.getInt(SharedPrefsConstants.aiMaxTokens) ?? 500;
+    final currentTokens = prefs.getInt(SharedPrefsConstants.aiMaxTokens) ?? 500;
 
     if (!context.mounted) return;
 
@@ -389,11 +381,7 @@ class _AiModelSectionState extends State<AiModelSection> {
   Widget _getStatusIcon(LoadModelStatus status) {
     switch (status) {
       case LoadModelStatus.modelLoaded:
-        return Icon(
-          Icons.check_circle,
-          size: 14,
-          color: AppColors.success,
-        );
+        return Icon(Icons.check_circle, size: 14, color: AppColors.success);
       case LoadModelStatus.modelAbsent:
         return Assets.icons.download.svg(
           width: 14,
@@ -413,11 +401,7 @@ class _AiModelSectionState extends State<AiModelSection> {
           ),
         );
       case LoadModelStatus.error:
-        return Icon(
-          Icons.error_outline,
-          size: 14,
-          color: AppColors.error,
-        );
+        return Icon(Icons.error_outline, size: 14, color: AppColors.error);
     }
   }
 
@@ -426,20 +410,17 @@ class _AiModelSectionState extends State<AiModelSection> {
       final segments = description.split('**');
       final spans = <TextSpan>[];
       for (int i = 0; i < segments.length; i++) {
-        spans.add(TextSpan(
-          text: segments[i],
-          style: i.isOdd
-              ? AppTextStyle.labelLarge.copyWith(
-                  fontWeight: FontWeight.w700,
-                )
-              : null,
-        ));
+        spans.add(
+          TextSpan(
+            text: segments[i],
+            style: i.isOdd
+                ? AppTextStyle.labelLarge.copyWith(fontWeight: FontWeight.w700)
+                : null,
+          ),
+        );
       }
       return Text.rich(
-        TextSpan(
-          style: AppTextStyle.labelLarge,
-          children: spans,
-        ),
+        TextSpan(style: AppTextStyle.labelLarge, children: spans),
         textAlign: TextAlign.center,
       );
     }

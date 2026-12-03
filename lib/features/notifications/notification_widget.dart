@@ -88,7 +88,7 @@ class _NotificationWidgetState extends State<NotificationWidget> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  "Notifications",
+                                  context.l10n.notifications,
                                   style: AppTextStyle.bodyMedium.copyWith(
                                     color: colorScheme.onSurface,
                                     fontWeight: FontWeight.w600,
@@ -113,7 +113,7 @@ class _NotificationWidgetState extends State<NotificationWidget> {
                                     ),
                                   ),
                                   child: Text(
-                                    "Clear all",
+                                    context.l10n.clearAll,
                                     style: AppTextStyle.regular.copyWith(
                                       color: colorScheme.primary,
                                     ),
@@ -131,7 +131,7 @@ class _NotificationWidgetState extends State<NotificationWidget> {
                             child: currentState.notifications.isEmpty
                                 ? Center(
                                     child: Text(
-                                      "No notifications",
+                                      context.l10n.noNotifications,
                                       style: AppTextStyle.bodySmall.copyWith(
                                         color: colorScheme.onSurface
                                             .withOpacity(0.6),
@@ -288,8 +288,11 @@ class _NotificationWidgetState extends State<NotificationWidget> {
                   Text(
                     description ??
                         (notification.type == NotificationType.progress
-                            ? 'Downloading... ${notification.progress?.toStringAsFixed(0) ?? 0}%'
-                            : 'Choose the resources you want to add for processing.'),
+                            ? context.l10n.downloadingProgress(
+                                notification.progress?.toStringAsFixed(0) ??
+                                    '0',
+                              )
+                            : context.l10n.chooseResourcesDescription),
                     style: AppTextStyle.regular.copyWith(
                       color: colorScheme.onSurface.withOpacity(0.6),
                       decoration: TextDecoration.none,
@@ -323,11 +326,10 @@ class _NotificationWidgetState extends State<NotificationWidget> {
                         _hideOverlay();
                         AppSimpleDialog.showConfirmation(
                           context: context,
-                          title: 'Cancel Download',
-                          message:
-                              'Are you sure you want to cancel the AI Model download? You can restart it later.',
-                          confirmText: 'Cancel Download',
-                          cancelText: 'Continue',
+                          title: context.l10n.cancelDownload,
+                          message: context.l10n.cancelDownloadConfirm,
+                          confirmText: context.l10n.cancelDownload,
+                          cancelText: context.l10n.continueLabel,
                           onConfirm: () {
                             GetIt.instance
                                 .get<LoadModelBloc>()
@@ -345,7 +347,7 @@ class _NotificationWidgetState extends State<NotificationWidget> {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          'Cancel',
+                          context.l10n.cancel,
                           style: AppTextStyle.labelSmall.copyWith(
                             color: AppColors.error,
                             decoration: TextDecoration.none,

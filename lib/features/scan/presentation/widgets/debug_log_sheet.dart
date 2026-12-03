@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
 import 'package:flutter/services.dart';
 import 'package:medbat/features/scan/domain/services/scan_log_buffer.dart';
 
@@ -81,9 +82,9 @@ class _DebugLogSheetState extends State<DebugLogSheet> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 children: [
-                  const Text(
-                    'Logs',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.logsTitle,
+                    style: const TextStyle(
                       color: Colors.white70,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -97,9 +98,13 @@ class _DebugLogSheetState extends State<DebugLogSheet> {
                   const Spacer(),
                   if (hasPersistedLogs)
                     GestureDetector(
-                      onTap: () => setState(() => _showPersisted = !_showPersisted),
+                      onTap: () =>
+                          setState(() => _showPersisted = !_showPersisted),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: _showPersisted
                               ? const Color(0xFF4A3000)
@@ -112,9 +117,11 @@ class _DebugLogSheetState extends State<DebugLogSheet> {
                           ),
                         ),
                         child: Text(
-                          _showPersisted ? 'File' : 'File',
+                          context.l10n.fileLabel,
                           style: TextStyle(
-                            color: _showPersisted ? Colors.orange : Colors.white38,
+                            color: _showPersisted
+                                ? Colors.orange
+                                : Colors.white38,
                             fontSize: 10,
                           ),
                         ),
@@ -137,15 +144,15 @@ class _DebugLogSheetState extends State<DebugLogSheet> {
                           : logs.join('\n');
                       Clipboard.setData(ClipboardData(text: text));
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Logs copied'),
-                          duration: Duration(seconds: 1),
+                        SnackBar(
+                          content: Text(context.l10n.logsCopied),
+                          duration: const Duration(seconds: 1),
                         ),
                       );
                     },
-                    child: const Text(
-                      'Copy',
-                      style: TextStyle(color: Colors.white54, fontSize: 12),
+                    child: Text(
+                      context.l10n.copy,
+                      style: const TextStyle(color: Colors.white54, fontSize: 12),
                     ),
                   ),
                   TextButton(
@@ -154,9 +161,9 @@ class _DebugLogSheetState extends State<DebugLogSheet> {
                       await ScanLogBuffer.instance.clearPersistedLogs();
                       setState(() => _persistedLogs = '');
                     },
-                    child: const Text(
-                      'Clear',
-                      style: TextStyle(color: Colors.white54, fontSize: 12),
+                    child: Text(
+                      context.l10n.clear,
+                      style: const TextStyle(color: Colors.white54, fontSize: 12),
                     ),
                   ),
                 ],
@@ -181,16 +188,20 @@ class _DebugLogSheetState extends State<DebugLogSheet> {
             else
               Expanded(
                 child: logs.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Text(
-                          'Waiting for logs...',
-                          style: TextStyle(color: Colors.white38, fontSize: 12),
+                          context.l10n.waitingForLogs,
+                          style: const TextStyle(
+                            color: Colors.white38,
+                            fontSize: 12,
+                          ),
                         ),
                       )
                     : NotificationListener<ScrollNotification>(
                         onNotification: (notification) {
                           if (notification is UserScrollNotification) {
-                            final atBottom = _scrollController.position.pixels >=
+                            final atBottom =
+                                _scrollController.position.pixels >=
                                 _scrollController.position.maxScrollExtent - 20;
                             if (_autoScroll != atBottom) {
                               setState(() => _autoScroll = atBottom);
@@ -204,8 +215,12 @@ class _DebugLogSheetState extends State<DebugLogSheet> {
                           itemCount: logs.length,
                           itemBuilder: (context, index) {
                             final line = logs[index];
-                            final isHeader = line.contains('===') || line.contains('---');
-                            final isWarning = line.contains('WARNING') || line.contains('FAILED') || line.contains('ERROR');
+                            final isHeader =
+                                line.contains('===') || line.contains('---');
+                            final isWarning =
+                                line.contains('WARNING') ||
+                                line.contains('FAILED') ||
+                                line.contains('ERROR');
 
                             return Padding(
                               padding: EdgeInsets.only(
@@ -218,11 +233,13 @@ class _DebugLogSheetState extends State<DebugLogSheet> {
                                   color: isWarning
                                       ? const Color(0xFFFF6B6B)
                                       : isHeader
-                                          ? const Color(0xFF7EC8E3)
-                                          : Colors.white70,
+                                      ? const Color(0xFF7EC8E3)
+                                      : Colors.white70,
                                   fontSize: 10,
                                   fontFamily: 'monospace',
-                                  fontWeight: isHeader ? FontWeight.w600 : FontWeight.normal,
+                                  fontWeight: isHeader
+                                      ? FontWeight.w600
+                                      : FontWeight.normal,
                                   height: 1.4,
                                 ),
                               ),

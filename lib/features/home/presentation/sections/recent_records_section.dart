@@ -24,15 +24,18 @@ class RecentRecordsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ...recentRecords
-            .map((record) => _buildRecentRecordCard(context, record)),
+        ...recentRecords.map(
+          (record) => _buildRecentRecordCard(context, record),
+        ),
       ],
     );
   }
 
   Widget _buildRecentRecordCard(BuildContext context, IFhirResource record) {
-    final tag = record.fhirType.display;
-    RecordInfoLine? infoLine = record.additionalInfo.firstOrNull;
+    final tag = record.fhirType.localizedDisplay(context.l10n);
+    RecordInfoLine? infoLine = record
+        .localizedAdditionalInfo(context.l10n)
+        .firstOrNull;
 
     // Get icon based on resource type
     Widget icon;
@@ -79,10 +82,7 @@ class RecentRecordsSection extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: context.theme.dividerColor,
-            width: 1,
-          ),
+          border: Border.all(color: context.theme.dividerColor, width: 1),
         ),
         child: Padding(
           padding: const EdgeInsets.all(Insets.normal),
@@ -101,18 +101,15 @@ class RecentRecordsSection extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color:
-                                context.colorScheme.onSurface.withOpacity(0.08),
+                            color: context.colorScheme.onSurface.withOpacity(
+                              0.08,
+                            ),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: icon,
-                              ),
+                              SizedBox(width: 16, height: 16, child: icon),
                               const SizedBox(width: 4),
                               Text(
                                 tag,
@@ -128,7 +125,7 @@ class RecentRecordsSection extends StatelessWidget {
                   ),
                   if (record.statusDisplay.isNotEmpty)
                     Text(
-                      record.statusDisplay,
+                      record.localizedStatusDisplay(context.l10n),
                       style: AppTextStyle.labelMedium.copyWith(
                         color: context.colorScheme.onSurface,
                       ),
@@ -139,7 +136,7 @@ class RecentRecordsSection extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                record.displayTitle,
+                record.localizedDisplayTitle(context.l10n),
                 style: AppTextStyle.bodyMedium.copyWith(
                   color: context.colorScheme.onSurface,
                 ),
@@ -203,42 +200,4 @@ class RecentRecordsSection extends StatelessWidget {
       ),
     );
   }
-}
-
-String? _extractClinician(List<String> additionalInfo) {
-  // Prefer specific performer/participant info if present
-  final performer = additionalInfo.firstWhere(
-    (line) => line.startsWith('Performer: '),
-    orElse: () => '',
-  );
-  if (performer.isNotEmpty) {
-    return performer.replaceFirst('Performer: ', '').trim();
-  }
-
-  final participant = additionalInfo.firstWhere(
-    (line) => line.startsWith('Participant: '),
-    orElse: () => '',
-  );
-  if (participant.isNotEmpty) {
-    return participant.replaceFirst('Participant: ', '').trim();
-  }
-
-  final performers = additionalInfo.firstWhere(
-    (line) => line.startsWith('Performers: '),
-    orElse: () => '',
-  );
-  if (performers.isNotEmpty) {
-    return performers.replaceFirst('Performers: ', '').trim();
-  }
-
-  // Fall back to service provider if that is meaningful
-  final serviceProvider = additionalInfo.firstWhere(
-    (line) => line.startsWith('Service Provider: '),
-    orElse: () => '',
-  );
-  if (serviceProvider.isNotEmpty) {
-    return serviceProvider.replaceFirst('Service Provider: ', '').trim();
-  }
-
-  return null;
 }

@@ -12,7 +12,7 @@ Flushbar showProcessingDoneNotification(
   bool disableTap = false,
 }) {
   final flushbar = Flushbar(
-    title: "Processing done",
+    title: context.l10n.processingDone,
     message: notification.text,
     duration: const Duration(seconds: 3),
     flushbarPosition: FlushbarPosition.TOP,

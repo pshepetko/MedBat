@@ -69,7 +69,8 @@ class DateRangeSelector extends StatelessWidget {
           children: [
             Expanded(
               child: DateFieldDropdown(
-                label: 'Day',
+                label: context.l10n.day,
+                kind: DateFieldKind.day,
                 value: day,
                 items: DateRangeDropdownService.getDays(year, month),
                 containerKey: containerKey,
@@ -82,7 +83,8 @@ class DateRangeSelector extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: DateFieldDropdown(
-                label: 'Month',
+                label: context.l10n.month,
+                kind: DateFieldKind.month,
                 value: month,
                 items: DateRangeDropdownService.getMonths(),
                 containerKey: containerKey,
@@ -93,7 +95,8 @@ class DateRangeSelector extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: DateFieldDropdown(
-                label: 'Year',
+                label: context.l10n.year,
+                kind: DateFieldKind.year,
                 value: year,
                 items: DateRangeDropdownService.getYears(),
                 containerKey: containerKey,

@@ -259,7 +259,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                         BlendMode.srcIn,
                                       ),
                                     ),
-                                    label: 'Import',
+                                    label: context.l10n.importLabel,
                                     isSelected:
                                         _navigationController.currentPage == 3,
                                     pageIndex: 3,

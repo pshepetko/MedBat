@@ -25,7 +25,7 @@ class PrivacyPolicyPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${context.l10n.effectiveDate}: September 1, 2025',
+              '${context.l10n.effectiveDate}: ${context.l10n.privacyEffectiveDateValue}',
               style: AppTextStyle.bodyMedium.copyWith(
                 fontStyle: FontStyle.italic,
                 color: context.colorScheme.onSurfaceVariant,
@@ -63,9 +63,7 @@ class PrivacyPolicyPage extends StatelessWidget {
                   color: context.colorScheme.onSurface,
                 ),
                 children: [
-                  const TextSpan(
-                      text:
-                          'The most important thing to know is that we, the developers of '),
+                  TextSpan(text: context.l10n.privacyCorePrincipleIntroBefore),
                   TextSpan(
                     text: 'MedBat',
                     style: AppTextStyle.bodyMedium.copyWith(
@@ -73,19 +71,14 @@ class PrivacyPolicyPage extends StatelessWidget {
                       color: context.colorScheme.onSurface,
                     ),
                   ),
-                  const TextSpan(
-                      text:
-                          ', do not collect, store, or have access to any of your personal or health information. Our app operates entirely on your device.'),
+                  TextSpan(text: context.l10n.privacyCorePrincipleIntroAfter),
                 ],
               ),
             ),
             const SizedBox(height: Insets.medium),
-            _buildBulletPoint(
-                '✅ No Cloud Processing: All calculations, data organization, and other functions happen locally on your phone or tablet.'),
-            _buildBulletPoint(
-                '✅ No Developer Access: We cannot see, access, or export your data. It is never sent to our servers.'),
-            _buildBulletPoint(
-                '✅ You Are in Control: Your information is stored securely within the app\'s private storage on your device, which only you can access.'),
+            _buildBulletPoint(context.l10n.privacyNoCloudProcessing),
+            _buildBulletPoint(context.l10n.privacyNoDeveloperAccess),
+            _buildBulletPoint(context.l10n.privacyYouAreInControl),
             const SizedBox(height: Insets.large),
 
             // What Information is Handled Section
@@ -101,34 +94,28 @@ class PrivacyPolicyPage extends StatelessWidget {
                   color: context.colorScheme.onSurface,
                 ),
                 children: [
-                  const TextSpan(
-                      text:
-                          'To be perfectly clear, our app is intentionally built to avoid accessing your personal data. We '),
+                  TextSpan(text: context.l10n.privacyNotCollectIntroBefore),
                   TextSpan(
-                    text: 'do not',
+                    text: context.l10n.privacyDoNot,
                     style: AppTextStyle.bodyMedium.copyWith(
                       fontWeight: FontWeight.bold,
                       color: context.colorScheme.onSurface,
                     ),
                   ),
-                  const TextSpan(
-                      text:
-                          ' collect, store, link, or process any information that can be tied to you.'),
+                  TextSpan(text: context.l10n.privacyNotCollectIntroAfter),
                 ],
               ),
             ),
             const SizedBox(height: Insets.medium),
-            _buildBulletPoint(
-                'Personal Identifiers: We do not access or store your name, email address, phone number, contacts, or any other personal account information from your device.'),
-            _buildBulletPoint(
-                'Health Information: Any health records, medical conditions, medications, or other data you import remain yours alone. We cannot access them.'),
+            _buildBulletPoint(context.l10n.privacyPersonalIdentifiers),
+            _buildBulletPoint(context.l10n.privacyHealthInformation),
             _buildBulletPointWithBold(
-                context,
-                'No Cross-Referencing: The app operates in isolation. It ',
-                'does not',
-                ' scan, index, or cross-reference your health data with any other personal information on your phone (like your contacts list, name, or phone number). Its only job is to organize the records you provide to it.'),
-            _buildBulletPoint(
-                'Usage Analytics: We do not track how you use the app, which buttons you tap, or how long you spend on certain screens.'),
+              context,
+              context.l10n.privacyNoCrossReferencingBefore,
+              context.l10n.privacyDoesNot,
+              context.l10n.privacyNoCrossReferencingAfter,
+            ),
+            _buildBulletPoint(context.l10n.privacyUsageAnalytics),
             const SizedBox(height: Insets.large),
 
             // Information You Manage
@@ -140,19 +127,15 @@ class PrivacyPolicyPage extends StatelessWidget {
                   color: context.colorScheme.onSurface,
                 ),
                 children: [
-                  const TextSpan(
-                      text:
-                          'The only data processed by the app is the health information '),
+                  TextSpan(text: context.l10n.privacyOnlyDataProcessedBefore),
                   TextSpan(
-                    text: 'you choose to import',
+                    text: context.l10n.privacyYouChooseToImport,
                     style: AppTextStyle.bodyMedium.copyWith(
                       fontWeight: FontWeight.bold,
                       color: context.colorScheme.onSurface,
                     ),
                   ),
-                  const TextSpan(
-                      text:
-                          ' into it. This can be done in the following ways:'),
+                  TextSpan(text: context.l10n.privacyOnlyDataProcessedAfter),
                 ],
               ),
             ),
@@ -162,17 +145,17 @@ class PrivacyPolicyPage extends StatelessWidget {
             _buildSubsectionTitle('1. ${context.l10n.importingDocuments}'),
             const SizedBox(height: Insets.small),
             Text(
-              'You can add health documents (such as PDFs of lab results or clinic summaries) directly into the app using standard mobile operating system features:',
+              context.l10n.privacyAddDocuments,
               style: AppTextStyle.bodyMedium,
             ),
             const SizedBox(height: Insets.small),
-            _buildBulletPoint(
-                'Scanning: Using your device\'s camera to scan a physical document from within the app.'),
+            _buildBulletPoint(context.l10n.privacyScanningBullet),
             _buildBulletPointWithBold(
-                context,
-                'Share Action Sheet: Selecting a file from another app (like your email, photos, or file manager) and "sharing" it directly to ',
-                'MedBat',
-                '.'),
+              context,
+              context.l10n.privacyShareActionBefore,
+              'MedBat',
+              context.l10n.privacyShareActionAfter,
+            ),
             const SizedBox(height: Insets.small),
             RichText(
               text: TextSpan(
@@ -180,9 +163,7 @@ class PrivacyPolicyPage extends StatelessWidget {
                   color: context.colorScheme.onSurface,
                 ),
                 children: [
-                  const TextSpan(
-                      text:
-                          'Once a document is imported, the app processes it locally on your device in the background. It structures the information according to the '),
+                  TextSpan(text: context.l10n.privacyLocalProcessingBefore),
                   TextSpan(
                     text:
                         'HL7 FHIR (Fast Healthcare Interoperability Resources)',
@@ -191,9 +172,7 @@ class PrivacyPolicyPage extends StatelessWidget {
                       color: context.colorScheme.onSurface,
                     ),
                   ),
-                  const TextSpan(
-                      text:
-                          ' standard to make it useful and organized. This entire process happens on your device; the document and the structured data never leave it.'),
+                  TextSpan(text: context.l10n.privacyLocalProcessingAfter),
                 ],
               ),
             ),
@@ -208,9 +187,7 @@ class PrivacyPolicyPage extends StatelessWidget {
                   color: context.colorScheme.onSurface,
                 ),
                 children: [
-                  const TextSpan(
-                      text:
-                          'Our app allows you to consolidate your health records by connecting to '),
+                  TextSpan(text: context.l10n.privacyFastenIntroBefore),
                   TextSpan(
                     text: 'FastenHealth OnPrem',
                     style: AppTextStyle.bodyMedium.copyWith(
@@ -218,36 +195,33 @@ class PrivacyPolicyPage extends StatelessWidget {
                       color: context.colorScheme.onSurface,
                     ),
                   ),
-                  const TextSpan(
-                      text: ', a transparent, open-source platform.'),
+                  TextSpan(text: context.l10n.privacyFastenIntroAfter),
                 ],
               ),
             ),
             const SizedBox(height: Insets.small),
-            _buildBulletPoint(
-                'Open-Source and On-Premises: FastenHealth OnPrem is open-source software that you or a trusted entity controls. This provides an exceptional level of privacy.'),
+            _buildBulletPoint(context.l10n.privacyFastenOpenSource),
             _buildBulletPointWithBold(
-                context,
-                'Direct-to-Device Download: When you authorize the connection, your health records are downloaded ',
-                'directly from your FastenHealth OnPrem instance to your device',
-                '. Our app is only a conduit; your data never passes through our servers.'),
+              context,
+              context.l10n.privacyFastenDownloadBefore,
+              context.l10n.privacyFastenDownloadBold,
+              context.l10n.privacyFastenDownloadAfter,
+            ),
             const SizedBox(height: Insets.large),
 
             // How Your Information is Used
             _buildSectionTitle(context.l10n.howInformationUsed),
             const SizedBox(height: Insets.small),
             Text(
-              'Since all your data resides on your device, it is only "used" by the app to help you organize and view your records. This includes:',
+              context.l10n.privacyDataUseIntro,
               style: AppTextStyle.bodyMedium,
             ),
             const SizedBox(height: Insets.small),
-            _buildBulletPoint(
-                'Processing and structuring imported or scanned documents.'),
-            _buildBulletPoint(
-                'Displaying your health records, lab results, and medication history to you.'),
+            _buildBulletPoint(context.l10n.privacyProcessBullet),
+            _buildBulletPoint(context.l10n.privacyDisplayBullet),
             const SizedBox(height: Insets.small),
             Text(
-              'We do not use your information for advertising, research, or any other purpose.',
+              context.l10n.privacyNoAdvertising,
               style: AppTextStyle.bodyMedium,
             ),
             const SizedBox(height: Insets.large),
@@ -255,19 +229,16 @@ class PrivacyPolicyPage extends StatelessWidget {
             // Data Storage, Security, and Sharing
             _buildSectionTitle(context.l10n.dataStorageSecurity),
             const SizedBox(height: Insets.small),
-            _buildBulletPoint(
-                'Storage: All your data is stored in the app\'s secure, sandboxed storage on your device. It is as secure as your device itself. We strongly recommend you protect your device with a passcode, Face ID, or other biometric security.'),
-            _buildBulletPoint(
-                'Sharing: We do not and cannot share your data with anyone because we don\'t have it. If you choose to export or share your data from the app, you are in complete control of where it goes.'),
-            _buildBulletPoint(
-                'Deletion: You can delete your information at any time from within the app. Deleting the app from your device will also permanently delete all data it has stored.'),
+            _buildBulletPoint(context.l10n.privacyStorageBullet),
+            _buildBulletPoint(context.l10n.privacySharingBullet),
+            _buildBulletPoint(context.l10n.privacyDeletionBullet),
             const SizedBox(height: Insets.large),
 
             // Children's Privacy
             _buildSectionTitle(context.l10n.childrensPrivacy),
             const SizedBox(height: Insets.small),
             Text(
-              'Our service is not directed to individuals under the age of 16, in accordance with the General Data Protection Regulation (GDPR) as applicable in Romania and across the EU. We do not knowingly collect personal information from children. If you become aware that a child has provided us with personal information, please contact us.',
+              context.l10n.privacyChildrensContent,
               style: AppTextStyle.bodyMedium,
             ),
             const SizedBox(height: Insets.large),
@@ -276,7 +247,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             _buildSectionTitle(context.l10n.changesToPolicy),
             const SizedBox(height: Insets.small),
             Text(
-              'We may update this policy from time to time. If we make any material changes, we will notify you through the app or by other means so you can review the changes before they take effect.',
+              context.l10n.privacyChangesContent,
               style: AppTextStyle.bodyMedium,
             ),
             const SizedBox(height: Insets.large),
@@ -285,7 +256,7 @@ class PrivacyPolicyPage extends StatelessWidget {
             _buildSectionTitle(context.l10n.contactUs),
             const SizedBox(height: Insets.small),
             Text(
-              'If you have any questions or concerns about this Privacy Policy, please contact us at:',
+              context.l10n.privacyContactIntro,
               style: AppTextStyle.bodyMedium,
             ),
             const SizedBox(height: Insets.medium),
@@ -295,7 +266,9 @@ class PrivacyPolicyPage extends StatelessWidget {
                 const SizedBox(height: 4),
                 GestureDetector(
                   onTap: () {
-                    UrlLauncherService.launchEmail('mailto:hello@healthwallet.me');
+                    UrlLauncherService.launchEmail(
+                      'mailto:hello@healthwallet.me',
+                    );
                   },
                   child: Text(
                     'hello@healthwallet.me',
@@ -336,18 +309,14 @@ class PrivacyPolicyPage extends StatelessWidget {
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
-      style: AppTextStyle.titleMedium.copyWith(
-        fontWeight: FontWeight.bold,
-      ),
+      style: AppTextStyle.titleMedium.copyWith(fontWeight: FontWeight.bold),
     );
   }
 
   Widget _buildSubsectionTitle(String title) {
     return Text(
       title,
-      style: AppTextStyle.bodyLarge.copyWith(
-        fontWeight: FontWeight.w600,
-      ),
+      style: AppTextStyle.bodyLarge.copyWith(fontWeight: FontWeight.w600),
     );
   }
 
@@ -364,19 +333,18 @@ class PrivacyPolicyPage extends StatelessWidget {
               child: const Text('• ', style: TextStyle(fontSize: 16)),
             ),
           ),
-          Expanded(
-            child: Text(
-              text,
-              style: AppTextStyle.bodyMedium,
-            ),
-          ),
+          Expanded(child: Text(text, style: AppTextStyle.bodyMedium)),
         ],
       ),
     );
   }
 
-  Widget _buildBulletPointWithBold(BuildContext context, String beforeText,
-      String boldText, String afterText) {
+  Widget _buildBulletPointWithBold(
+    BuildContext context,
+    String beforeText,
+    String boldText,
+    String afterText,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: Insets.small),
       child: Row(

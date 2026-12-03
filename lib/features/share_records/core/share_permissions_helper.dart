@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:medbat/core/l10n/l10n.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class SharePermissionsHelper {
@@ -110,16 +111,12 @@ class SharePermissionsHelper {
   }
 
   static String getPermissionExplanation() {
+    final l10n = currentAppLocalizations;
     if (!kIsWeb && Platform.isIOS) {
-      return 'To share records with nearby devices, MedBat needs access to:\n\n'
-          '• Bluetooth - to discover and connect to nearby devices\n\n'
-          'This allows you to securely share health records with other devices nearby.';
+      return l10n.sharePermissionExplanationIos;
     }
 
-    return 'To share records with nearby devices, MedBat needs access to:\n\n'
-        '• Bluetooth - to discover and connect to nearby devices\n'
-        '• Location/Nearby Devices - required by Android to scan for Bluetooth and WiFi Direct devices\n\n'
-        'Your location is never stored or transmitted.';
+    return l10n.sharePermissionExplanationAndroid;
   }
 }
 
@@ -136,7 +133,7 @@ class PermissionDenied extends PermissionResult {
   const PermissionDenied(this.permissions);
 
   String get message {
-    return 'Please grant all permissions to share records with nearby devices.';
+    return currentAppLocalizations.sharePermissionDeniedMessage;
   }
 }
 
@@ -145,6 +142,6 @@ class PermissionPermanentlyDenied extends PermissionResult {
   const PermissionPermanentlyDenied(this.permissions);
 
   String get message {
-    return 'Some permissions were denied. Please enable them in Settings to use this feature.';
+    return currentAppLocalizations.sharePermissionPermanentlyDeniedMessage;
   }
 }

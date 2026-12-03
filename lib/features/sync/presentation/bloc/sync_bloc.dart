@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:medbat/core/l10n/l10n.dart';
 import 'package:medbat/core/utils/logger.dart';
 import 'package:injectable/injectable.dart';
 import 'package:medbat/features/sync/domain/entities/sync_qr_data.dart';
@@ -38,41 +39,37 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
     on<CreateWalletSource>(_onCreateWalletSource);
   }
 
-  _onSyncInitialised(
-    SyncInitialised event,
-    Emitter<SyncState> emit,
-  ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      errorMessage: null,
-      successMessage: null,
-    ));
+  _onSyncInitialised(SyncInitialised event, Emitter<SyncState> emit) async {
+    emit(
+      state.copyWith(isLoading: true, errorMessage: null, successMessage: null),
+    );
     try {
       SyncQrData? qrData = await _syncRepository.getCurrentSyncQrData();
       String? lastSyncTime = await _syncRepository.getLastSyncTimestamp();
 
-      emit(state.copyWith(
-        syncQrData: qrData,
-        lastSyncTime: lastSyncTime,
-        syncStatus: qrData != null ? SyncStatus.synced : SyncStatus.initial,
-        isLoading: false,
-      ));
+      emit(
+        state.copyWith(
+          syncQrData: qrData,
+          lastSyncTime: lastSyncTime,
+          syncStatus: qrData != null ? SyncStatus.synced : SyncStatus.initial,
+          isLoading: false,
+        ),
+      );
     } catch (e) {
       emit(state.copyWith(errorMessage: e.toString(), isLoading: false));
     }
   }
 
-  Future<void> _onSyncData(
-    SyncData event,
-    Emitter<SyncState> emit,
-  ) async {
-    emit(state.copyWith(
-      isLoading: true,
-      isQRScanning: false,
-      syncStatus: SyncStatus.syncing,
-      errorMessage: null,
-      successMessage: null,
-    ));
+  Future<void> _onSyncData(SyncData event, Emitter<SyncState> emit) async {
+    emit(
+      state.copyWith(
+        isLoading: true,
+        isQRScanning: false,
+        syncStatus: SyncStatus.syncing,
+        errorMessage: null,
+        successMessage: null,
+      ),
+    );
     try {
       final qrDataJson = jsonDecode(event.qrData) as Map<String, dynamic>;
       final syncQrData = SyncQrData.fromJson(qrDataJson);
@@ -88,7 +85,8 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
 
         try {
           await _syncRepository.syncResources(
-              endpoint: syncQrData.syncEndpoint);
+            endpoint: syncQrData.syncEndpoint,
+          );
 
           exception = null;
           break;
@@ -101,75 +99,82 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
 
       await _syncRepository.saveSyncQrData(syncQrData);
 
-      emit(state.copyWith(
-        isLoading: false,
-        syncStatus: SyncStatus.synced,
-        syncQrData: syncQrData,
-        lastSyncTime: DateTime.now().toIso8601String(),
-        hasSyncedData: true,
-        syncDialogShown: true,
-        errorMessage: null,
-        successMessage: "Data was succesfully synced!",
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          syncStatus: SyncStatus.synced,
+          syncQrData: syncQrData,
+          lastSyncTime: DateTime.now().toIso8601String(),
+          hasSyncedData: true,
+          syncDialogShown: true,
+          errorMessage: null,
+          successMessage: currentAppLocalizations.syncSuccessMessage,
+        ),
+      );
 
-      add(const DataHandled(
-        sourceId: 'sync',
-        isSuccess: true,
-      ));
+      add(const DataHandled(sourceId: 'sync', isSuccess: true));
     } catch (e) {
       String errorMessage;
       if (e.toString().contains('HandshakeException') ||
           e.toString().contains('Connection refused') ||
           e.toString().contains('timeout')) {
-        errorMessage =
-            'Connection failed. Please check your network and try again.';
+        errorMessage = currentAppLocalizations.syncErrorConnection;
       } else if (e.toString().contains('404')) {
-        errorMessage =
-            'Sync endpoint not found. Please check server configuration.';
+        errorMessage = currentAppLocalizations.syncErrorEndpoint;
       } else if (e.toString().contains('401') || e.toString().contains('403')) {
-        errorMessage = 'Authentication failed. Please check your token.';
+        errorMessage = currentAppLocalizations.syncErrorAuth;
       } else if (e.toString().contains('FormatException')) {
-        errorMessage = 'Invalid sync data format';
+        errorMessage = currentAppLocalizations.syncErrorFormat;
       } else {
-        errorMessage = 'Data sync failed: $e';
+        errorMessage = currentAppLocalizations.syncErrorGeneric('$e');
       }
 
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: errorMessage,
-        successMessage: null,
-        syncStatus: SyncStatus.initial,
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: errorMessage,
+          successMessage: null,
+          syncStatus: SyncStatus.initial,
+        ),
+      );
     }
   }
 
   Future<void> _onScanQRCode(
-      SyncScanQRCode event, Emitter<SyncState> emit) async {
-    emit(state.copyWith(
-      isQRScanning: true,
-    ));
+    SyncScanQRCode event,
+    Emitter<SyncState> emit,
+  ) async {
+    emit(state.copyWith(isQRScanning: true));
   }
 
   Future<void> _onSyncScanNewPressed(
-      SyncScanNewPressed event, Emitter<SyncState> emit) async {
-    emit(state.copyWith(
-      syncStatus: SyncStatus.syncing,
-      successMessage: null,
-      errorMessage: null,
-    ));
+    SyncScanNewPressed event,
+    Emitter<SyncState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        syncStatus: SyncStatus.syncing,
+        successMessage: null,
+        errorMessage: null,
+      ),
+    );
   }
 
   Future<void> _onSyncCancel(SyncCancel event, Emitter<SyncState> emit) async {
-    emit(state.copyWith(
-      isQRScanning: false,
-      isLoading: false,
-      syncStatus: SyncStatus.initial,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        isQRScanning: false,
+        isLoading: false,
+        syncStatus: SyncStatus.initial,
+        errorMessage: null,
+      ),
+    );
   }
 
   Future<void> _onLoadDemoData(
-      LoadDemoData event, Emitter<SyncState> emit) async {
+    LoadDemoData event,
+    Emitter<SyncState> emit,
+  ) async {
     try {
       await _defaultPatientService.createAndSetAsMain();
 
@@ -177,66 +182,67 @@ class SyncBloc extends Bloc<SyncEvent, SyncState> {
       await _recordsRepository.loadDemoData();
       final hasDemoData = await _recordsRepository.hasDemoData();
 
-      emit(state.copyWith(
-        hasDemoData: hasDemoData,
-      ));
+      emit(state.copyWith(hasDemoData: hasDemoData));
 
-      add(const DataHandled(
-        sourceId: 'demo_data',
-        isSuccess: true,
-      ));
+      add(const DataHandled(sourceId: 'demo_data', isSuccess: true));
     } catch (e) {
       logger.e('Failed to load demo data: $e');
 
-      add(DataHandled(
-        sourceId: 'demo_data',
-        isSuccess: false,
-        errorMessage: e.toString(),
-      ));
+      add(
+        DataHandled(
+          sourceId: 'demo_data',
+          isSuccess: false,
+          errorMessage: e.toString(),
+        ),
+      );
     }
   }
 
   Future<void> _onDataHandled(
-      DataHandled event, Emitter<SyncState> emit) async {
+    DataHandled event,
+    Emitter<SyncState> emit,
+  ) async {
     if (event.isSuccess) {
       if (event.sourceId == 'demo_data') {
         final hasDemoData = await _recordsRepository.hasDemoData();
-        emit(state.copyWith(
-          hasDemoData: hasDemoData,
-        ));
+        emit(state.copyWith(hasDemoData: hasDemoData));
       } else if (event.sourceId == 'sync') {
-        emit(state.copyWith(
-          hasSyncedData: true,
-        ));
+        emit(state.copyWith(hasSyncedData: true));
       }
     }
   }
 
   Future<void> _onTriggerTutorial(
-      TriggerTutorial event, Emitter<SyncState> emit) async {
-    emit(state.copyWith(
-      shouldShowTutorial: true,
-    ));
+    TriggerTutorial event,
+    Emitter<SyncState> emit,
+  ) async {
+    emit(state.copyWith(shouldShowTutorial: true));
   }
 
   Future<void> _onResetTutorial(
-      ResetTutorial event, Emitter<SyncState> emit) async {
-    emit(state.copyWith(
-      shouldShowTutorial: false,
-      syncDialogShown: false,
-      demoDataConfirmed: false,
-    ));
+    ResetTutorial event,
+    Emitter<SyncState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        shouldShowTutorial: false,
+        syncDialogShown: false,
+        demoDataConfirmed: false,
+      ),
+    );
   }
 
   Future<void> _onDemoDataConfirmed(
-      DemoDataConfirmed event, Emitter<SyncState> emit) async {
-    emit(state.copyWith(
-      demoDataConfirmed: true,
-    ));
+    DemoDataConfirmed event,
+    Emitter<SyncState> emit,
+  ) async {
+    emit(state.copyWith(demoDataConfirmed: true));
   }
 
   Future<void> _onCreateWalletSource(
-      CreateWalletSource event, Emitter<SyncState> emit) async {
+    CreateWalletSource event,
+    Emitter<SyncState> emit,
+  ) async {
     try {
       await _defaultPatientService.createAndSetAsMain();
     } catch (e) {

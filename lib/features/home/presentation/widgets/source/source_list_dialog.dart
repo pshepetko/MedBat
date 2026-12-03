@@ -98,7 +98,7 @@ class _SourceListDialogState extends State<SourceListDialog> {
                         ),
                       ),
                       const SizedBox(width: Insets.small),
-                      Text('Sources',
+                      Text(context.l10n.sources,
                           style: AppTextStyle.bodySmall
                               .copyWith(fontWeight: FontWeight.w500)),
                     ],
@@ -190,7 +190,11 @@ class _SourceListDialogState extends State<SourceListDialog> {
                                 if (source.platformName == 'wallet-manual' &&
                                     source.createdAt != null)
                                   Text(
-                                    'Uploaded ${DateFormatUtils.humanReadable(source.createdAt)}',
+                                    context.l10n.uploadedOn(
+                                      DateFormatUtils.humanReadable(
+                                        source.createdAt,
+                                      ),
+                                    ),
                                     style: AppTextStyle.bodySmall.copyWith(
                                       color: context.isDarkMode
                                           ? AppColors.textSecondaryDark
@@ -284,7 +288,7 @@ class _SourceListDialogState extends State<SourceListDialog> {
 
   String _getSourceDisplayName(BuildContext context, Source source) {
     if (source.id == 'All') {
-      return 'All';
+      return context.l10n.homeAll;
     }
 
     if (source.labelSource?.isNotEmpty == true) {
@@ -302,8 +306,9 @@ class _SourceListDialogState extends State<SourceListDialog> {
   void _showDeleteConfirmationDialog(BuildContext context, Source source) {
     DeleteConfirmationDialog.show(
       context: context,
-      title:
-          'Are you sure you want to delete\n"${_getSourceDisplayName(context, source)}"?',
+      title: context.l10n.deleteSourceConfirm(
+        _getSourceDisplayName(context, source),
+      ),
       onConfirm: () {
         widget.onSourceDelete!(source);
         Navigator.of(context).pop();

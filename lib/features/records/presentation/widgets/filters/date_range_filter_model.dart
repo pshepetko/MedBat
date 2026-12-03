@@ -1,3 +1,7 @@
+import 'package:intl/intl.dart';
+
+enum DateFieldKind { day, month, year }
+
 class DateRangeFilterModel {
   int? fromYear;
   int? fromMonth;
@@ -58,27 +62,16 @@ class DateRangeDropdownService {
   }
 
   static List<DateDropdownItem> getMonths() {
-    final months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
+    final formatter = DateFormat.MMM(Intl.defaultLocale);
 
     return [
       DateDropdownItem(value: null, displayText: '-'),
       ...List.generate(
         12,
-        (index) =>
-            DateDropdownItem(value: index + 1, displayText: months[index]),
+        (index) => DateDropdownItem(
+          value: index + 1,
+          displayText: formatter.format(DateTime(2000, index + 1)),
+        ),
       ),
     ];
   }

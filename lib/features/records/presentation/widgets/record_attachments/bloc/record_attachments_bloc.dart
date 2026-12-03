@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:medbat/core/data/local/app_database.dart';
 import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/core/l10n/l10n.dart';
 import 'package:medbat/core/services/path_resolver.dart';
 import 'package:medbat/core/utils/fhir_reference_utils.dart';
 import 'package:medbat/features/home/presentation/bloc/home_bloc.dart';
@@ -52,10 +53,13 @@ class RecordAttachmentsBloc
     try {
       if (event.resource.fhirType == FhirType.DocumentReference) {
         final attachmentInfo = await _extractAttachmentInfo(event.resource);
-        emit(state.copyWith(
+        emit(
+          state.copyWith(
             attachments: [attachmentInfo],
             resource: event.resource,
-            status: const RecordAttachmentsStatus.success()));
+            status: const RecordAttachmentsStatus.success(),
+          ),
+        );
         return;
       }
 
@@ -85,7 +89,8 @@ class RecordAttachmentsBloc
             final relatedList = context['related'] as List;
             final isRelatedToThisResource = relatedList.any((related) {
               final refId = FhirReferenceUtils.extractReferenceId(
-                  related['reference']?.toString());
+                related['reference']?.toString(),
+              );
               return refId == event.resource.resourceId;
             });
             if (isRelatedToThisResource) return true;
@@ -95,7 +100,8 @@ class RecordAttachmentsBloc
             final encounters = context['encounter'] as List;
             final isInSameEncounter = encounters.any((encounter) {
               final refId = FhirReferenceUtils.extractReferenceId(
-                  encounter['reference']?.toString());
+                encounter['reference']?.toString(),
+              );
               return refId == encounterId;
             });
             if (isInSameEncounter) return true;
@@ -106,7 +112,8 @@ class RecordAttachmentsBloc
             final encounters = context['encounter'] as List;
             return encounters.any((encounter) {
               final refId = FhirReferenceUtils.extractReferenceId(
-                  encounter['reference']?.toString());
+                encounter['reference']?.toString(),
+              );
               return refId == event.resource.resourceId;
             });
           }
@@ -118,19 +125,24 @@ class RecordAttachmentsBloc
       }).toList();
 
       final attachmentInfos = await Future.wait(
-          relatedDocuments.map((doc) => _extractAttachmentInfo(doc)));
+        relatedDocuments.map((doc) => _extractAttachmentInfo(doc)),
+      );
 
-      emit(state.copyWith(
+      emit(
+        state.copyWith(
           attachments: attachmentInfos,
           resource: event.resource,
-          status: const RecordAttachmentsStatus.success()));
+          status: const RecordAttachmentsStatus.success(),
+        ),
+      );
     } catch (e) {
       emit(state.copyWith(status: RecordAttachmentsStatus.error(e)));
     }
   }
 
   Future<AttachmentInfo> _extractAttachmentInfo(
-      IFhirResource documentReference) async {
+    IFhirResource documentReference,
+  ) async {
     try {
       final content = documentReference.rawResource['content'] as List?;
       final attachmentData = content?.isNotEmpty == true
@@ -170,9 +182,13 @@ class RecordAttachmentsBloc
 
     try {
       if (state.resource.fhirType == FhirType.DocumentReference) {
-        emit(state.copyWith(
+        emit(
+          state.copyWith(
             status: const RecordAttachmentsStatus.error(
-                'Cannot attach files to DocumentReference resources')));
+              'Cannot attach files to DocumentReference resources',
+            ),
+          ),
+        );
         return;
       }
 
@@ -209,8 +225,7 @@ class RecordAttachmentsBloc
       try {
         final homeBloc = getIt<HomeBloc>();
         homeBloc.add(const HomeRefreshPreservingOrder());
-      } catch (e) {
-      }
+      } catch (e) {}
 
       emit(state.copyWith(attachments: []));
       add(RecordAttachmentsInitialised(resource: state.resource));
@@ -238,7 +253,7 @@ class RecordAttachmentsBloc
             fhir_r4.Reference(
               reference: fhir_r4.FhirString('Encounter/$encounterId'),
               display: fhir_r4.FhirString('Encounter $encounterId'),
-            )
+            ),
           ]
         : null;
 
@@ -258,7 +273,7 @@ class RecordAttachmentsBloc
             display: fhir_r4.FhirString('Summary of episode note'),
           ),
         ],
-        text: fhir_r4.FhirString('Medical Document'),
+        text: fhir_r4.FhirString(currentAppLocalizations.medicalDocument),
       ),
       subject: subjectReference,
       date: fhir_r4.FhirInstant.fromDateTime(timestamp),
@@ -279,10 +294,12 @@ class RecordAttachmentsBloc
                   ? [
                       fhir_r4.Reference(
                         reference: fhir_r4.FhirString(
-                            '$relatedResourceType/$relatedResourceId'),
-                        display:
-                            fhir_r4.FhirString('Related $relatedResourceType'),
-                      )
+                          '$relatedResourceType/$relatedResourceId',
+                        ),
+                        display: fhir_r4.FhirString(
+                          'Related $relatedResourceType',
+                        ),
+                      ),
                     ]
                   : null,
             )
@@ -319,7 +336,8 @@ class RecordAttachmentsBloc
 
     if (documentReference.subject?.reference?.valueString != null) {
       subjectId = FhirReferenceUtils.extractReferenceId(
-          documentReference.subject!.reference!.valueString!);
+        documentReference.subject!.reference!.valueString!,
+      );
     }
 
     final dto = FhirResourceCompanion.insert(
@@ -328,8 +346,9 @@ class RecordAttachmentsBloc
       resourceId: drift.Value(resourceId),
       resourceType: drift.Value('DocumentReference'),
       title: drift.Value(title),
-      date:
-          drift.Value(documentReference.date?.valueDateTime ?? DateTime.now()),
+      date: drift.Value(
+        documentReference.date?.valueDateTime ?? DateTime.now(),
+      ),
       resourceRaw: jsonEncode(resourceJson),
       encounterId: encounterId != null
           ? drift.Value(encounterId)
@@ -370,9 +389,9 @@ class RecordAttachmentsBloc
     emit(state.copyWith(status: const RecordAttachmentsStatus.loading()));
 
     try {
-      await (_database.delete(_database.fhirResource)
-            ..where((t) => t.id.equals(event.attachment.id)))
-          .go();
+      await (_database.delete(
+        _database.fhirResource,
+      )..where((t) => t.id.equals(event.attachment.id))).go();
 
       try {
         final content = event.attachment.rawResource['content'] as List?;
@@ -393,8 +412,7 @@ class RecordAttachmentsBloc
       try {
         final homeBloc = getIt<HomeBloc>();
         homeBloc.add(const HomeRefreshPreservingOrder());
-      } catch (e) {
-      }
+      } catch (e) {}
 
       add(RecordAttachmentsInitialised(resource: state.resource));
     } catch (e) {
@@ -461,9 +479,7 @@ class RecordAttachmentsBloc
     final allSources = await _syncRepository.getSources();
 
     final resourceSource = allSources
-        .where(
-          (s) => s.id == resourceSourceId,
-        )
+        .where((s) => s.id == resourceSourceId)
         .firstOrNull;
 
     if (resourceSource == null ||

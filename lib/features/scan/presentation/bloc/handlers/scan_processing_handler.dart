@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:medbat/core/l10n/l10n.dart';
 import 'package:medbat/core/config/constants/shared_prefs_constants.dart';
 import 'package:medbat/core/navigation/app_router.dart';
 import 'package:medbat/core/utils/logger.dart';
@@ -54,8 +55,9 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
     Emitter<ScanState> emit,
   ) async {
     emit(state.copyWith(status: const ScanStatus.loading()));
-    final session =
-        state.sessions.firstWhereOrNull((s) => s.id == event.sessionId);
+    final session = state.sessions.firstWhereOrNull(
+      (s) => s.id == event.sessionId,
+    );
     if (session == null) return;
     if (session.isProcessing || session.status == ProcessingStatus.draft) {
       return;
@@ -66,17 +68,20 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
     if (anotherSessionProcessing) return;
 
     try {
-      updateSession(emit,
-          sessionId: event.sessionId,
-          status: ProcessingStatus.processingPatient);
+      updateSession(
+        emit,
+        sessionId: event.sessionId,
+        status: ProcessingStatus.processingPatient,
+      );
 
       final byteDocuments = ByteSessionStore.get(event.sessionId);
       if (byteDocuments != null && byteDocuments.isNotEmpty) {
         final savedMaxTokens = prefs.getInt(SharedPrefsConstants.aiMaxTokens);
         final savedGpuLayers = prefs.getInt(SharedPrefsConstants.aiGpuLayers);
         final savedThreads = prefs.getInt(SharedPrefsConstants.aiThreads);
-        final savedContextSize =
-            prefs.getInt(SharedPrefsConstants.aiContextSize);
+        final savedContextSize = prefs.getInt(
+          SharedPrefsConstants.aiContextSize,
+        );
 
         final (patient, container) = await scanRepository.mapBasicInfoFromBytes(
           byteDocuments,
@@ -86,35 +91,46 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
           contextSize: savedContextSize,
         );
         final stagedPatient = await _matchOrCreatePatient(patient);
-        final finalSession = state.sessions
-            .firstWhereOrNull((s) => s.id == event.sessionId);
+        final finalSession = state.sessions.firstWhereOrNull(
+          (s) => s.id == event.sessionId,
+        );
 
         if (container is MappingDiagnosticReport) {
-          updateSession(emit,
-              sessionId: event.sessionId,
-              status: ProcessingStatus.patientExtracted,
-              patient: stagedPatient,
-              encounter: const StagedEncounter(),
-              diagnosticReport: StagedDiagnosticReport(draft: container),
-              updateDb: true);
+          updateSession(
+            emit,
+            sessionId: event.sessionId,
+            status: ProcessingStatus.patientExtracted,
+            patient: stagedPatient,
+            encounter: const StagedEncounter(),
+            diagnosticReport: StagedDiagnosticReport(draft: container),
+            updateDb: true,
+          );
         } else {
-          updateSession(emit,
-              sessionId: event.sessionId,
-              status: ProcessingStatus.patientExtracted,
-              patient: stagedPatient,
-              encounter: StagedEncounter(draft: container as MappingEncounter),
-              diagnosticReport: const StagedDiagnosticReport(),
-              updateDb: true);
+          updateSession(
+            emit,
+            sessionId: event.sessionId,
+            status: ProcessingStatus.patientExtracted,
+            patient: stagedPatient,
+            encounter: StagedEncounter(draft: container as MappingEncounter),
+            diagnosticReport: const StagedDiagnosticReport(),
+            updateDb: true,
+          );
         }
 
-        emit(state.copyWith(
-          notification: Notification(
-            text:
-                "${finalSession?.origin ?? 'Document'} patient info extracted",
-            route: ProcessingRoute(sessionId: event.sessionId),
-            time: DateTime.now(),
+        final originLabel = switch (finalSession?.origin) {
+          ProcessingOrigin.import => currentAppLocalizations.importLabel,
+          ProcessingOrigin.scan => currentAppLocalizations.onboardingScanButton,
+          null => currentAppLocalizations.documentLabel,
+        };
+        emit(
+          state.copyWith(
+            notification: Notification(
+              text: currentAppLocalizations.patientInfoExtracted(originLabel),
+              route: ProcessingRoute(sessionId: event.sessionId),
+              time: DateTime.now(),
+            ),
           ),
-        ));
+        );
 
         startNextPendingSession();
         return;
@@ -123,67 +139,85 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
       final sessionImages =
           state.sessionImagePaths[event.sessionId] ?? state.allImagePathsForOCR;
       if (sessionImages.isEmpty) {
-        updateSession(emit,
-            sessionId: event.sessionId,
-            status: ProcessingStatus.pending,
-            progress: 0.0);
-        emit(state.copyWith(
-          status: const ScanStatus.failure(
-            error: 'No images were generated from the scan. Please try scanning again.',
+        updateSession(
+          emit,
+          sessionId: event.sessionId,
+          status: ProcessingStatus.pending,
+          progress: 0.0,
+        );
+        emit(
+          state.copyWith(
+            status: ScanStatus.failure(
+              error: currentAppLocalizations.noImagesGenerated,
+            ),
           ),
-        ));
+        );
         return;
       }
-      final medicalText =
-          await ocrProcessingHelper.processOcrForImages(sessionImages);
+      final medicalText = await ocrProcessingHelper.processOcrForImages(
+        sessionImages,
+      );
       if (medicalText.isEmpty || medicalText.trim().isEmpty) {
-        updateSession(emit,
-            sessionId: event.sessionId, status: ProcessingStatus.draft);
+        updateSession(
+          emit,
+          sessionId: event.sessionId,
+          status: ProcessingStatus.draft,
+        );
         return;
       }
       final ocrPreMatch = await _tryMatchPatientFromOcr(medicalText);
       if (ocrPreMatch != null) {
         ScanLogBuffer.instance.log(
-          '[${DateTime.now().toIso8601String().substring(11, 23)}][ScanAI] OCR pre-match: ${ocrPreMatch.displayTitle}, running container-only AI');
+          '[${DateTime.now().toIso8601String().substring(11, 23)}][ScanAI] OCR pre-match: ${ocrPreMatch.displayTitle}, running container-only AI',
+        );
         final stagedPatient = StagedPatient(
           existing: ocrPreMatch,
           mode: ImportMode.linkExisting,
         );
         final savedMaxTokens = prefs.getInt(SharedPrefsConstants.aiMaxTokens);
         final savedThreads = prefs.getInt(SharedPrefsConstants.aiThreads);
-        final savedContextSize = prefs.getInt(SharedPrefsConstants.aiContextSize);
+        final savedContextSize = prefs.getInt(
+          SharedPrefsConstants.aiContextSize,
+        );
         final container = await scanRepository.mapContainerOnly(
           medicalText,
           maxTokens: savedMaxTokens,
           threads: savedThreads,
           contextSize: savedContextSize,
         );
-        final finalSession =
-            state.sessions.firstWhereOrNull((s) => s.id == event.sessionId);
+        final finalSession = state.sessions.firstWhereOrNull(
+          (s) => s.id == event.sessionId,
+        );
         if (container is MappingDiagnosticReport) {
-          updateSession(emit,
-              sessionId: event.sessionId,
-              status: ProcessingStatus.patientExtracted,
-              patient: stagedPatient,
-              encounter: const StagedEncounter(),
-              diagnosticReport: StagedDiagnosticReport(draft: container),
-              updateDb: true);
+          updateSession(
+            emit,
+            sessionId: event.sessionId,
+            status: ProcessingStatus.patientExtracted,
+            patient: stagedPatient,
+            encounter: const StagedEncounter(),
+            diagnosticReport: StagedDiagnosticReport(draft: container),
+            updateDb: true,
+          );
         } else {
-          updateSession(emit,
-              sessionId: event.sessionId,
-              status: ProcessingStatus.patientExtracted,
-              patient: stagedPatient,
-              encounter: StagedEncounter(draft: container as MappingEncounter),
-              diagnosticReport: const StagedDiagnosticReport(),
-              updateDb: true);
+          updateSession(
+            emit,
+            sessionId: event.sessionId,
+            status: ProcessingStatus.patientExtracted,
+            patient: stagedPatient,
+            encounter: StagedEncounter(draft: container as MappingEncounter),
+            diagnosticReport: const StagedDiagnosticReport(),
+            updateDb: true,
+          );
         }
-        emit(state.copyWith(
-          notification: Notification(
-            text: "${finalSession?.origin ?? 'Document'} patient matched",
-            route: ProcessingRoute(sessionId: event.sessionId),
-            time: DateTime.now(),
+        emit(
+          state.copyWith(
+            notification: Notification(
+              text: "${finalSession?.origin ?? 'Document'} patient matched",
+              route: ProcessingRoute(sessionId: event.sessionId),
+              time: DateTime.now(),
+            ),
           ),
-        ));
+        );
         startNextPendingSession();
         return;
       }
@@ -200,44 +234,60 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
         contextSize: savedContextSize,
       );
       final stagedPatient = await _matchOrCreatePatient(patient);
-      final finalSession =
-          state.sessions.firstWhereOrNull((s) => s.id == event.sessionId);
+      final finalSession = state.sessions.firstWhereOrNull(
+        (s) => s.id == event.sessionId,
+      );
       if (container is MappingDiagnosticReport) {
-        updateSession(emit,
-            sessionId: event.sessionId,
-            status: ProcessingStatus.patientExtracted,
-            patient: stagedPatient,
-            encounter: const StagedEncounter(),
-            diagnosticReport: StagedDiagnosticReport(draft: container),
-            updateDb: true);
+        updateSession(
+          emit,
+          sessionId: event.sessionId,
+          status: ProcessingStatus.patientExtracted,
+          patient: stagedPatient,
+          encounter: const StagedEncounter(),
+          diagnosticReport: StagedDiagnosticReport(draft: container),
+          updateDb: true,
+        );
       } else {
-        updateSession(emit,
-            sessionId: event.sessionId,
-            status: ProcessingStatus.patientExtracted,
-            patient: stagedPatient,
-            encounter: StagedEncounter(draft: container as MappingEncounter),
-            diagnosticReport: const StagedDiagnosticReport(),
-            updateDb: true);
+        updateSession(
+          emit,
+          sessionId: event.sessionId,
+          status: ProcessingStatus.patientExtracted,
+          patient: stagedPatient,
+          encounter: StagedEncounter(draft: container as MappingEncounter),
+          diagnosticReport: const StagedDiagnosticReport(),
+          updateDb: true,
+        );
       }
-      emit(state.copyWith(
-        notification: Notification(
-          text: "${finalSession?.origin ?? 'Document'} patient info extracted",
-          route: ProcessingRoute(sessionId: event.sessionId),
-          time: DateTime.now(),
+      final originLabel = switch (finalSession?.origin) {
+        ProcessingOrigin.import => currentAppLocalizations.importLabel,
+        ProcessingOrigin.scan => currentAppLocalizations.onboardingScanButton,
+        null => currentAppLocalizations.documentLabel,
+      };
+      emit(
+        state.copyWith(
+          notification: Notification(
+            text: currentAppLocalizations.patientInfoExtracted(originLabel),
+            route: ProcessingRoute(sessionId: event.sessionId),
+            time: DateTime.now(),
+          ),
         ),
-      ));
+      );
 
       startNextPendingSession();
     } on Exception catch (e) {
-      updateSession(emit,
-          sessionId: event.sessionId,
-          status: ProcessingStatus.pending,
-          updateDb: true);
+      updateSession(
+        emit,
+        sessionId: event.sessionId,
+        status: ProcessingStatus.pending,
+        updateDb: true,
+      );
       if (!emit.isDone) {
         if (isCapacityError(e.toString())) {
-          emit(state.copyWith(
-            status: ScanStatus.capacityFailure(sessionId: event.sessionId),
-          ));
+          emit(
+            state.copyWith(
+              status: ScanStatus.capacityFailure(sessionId: event.sessionId),
+            ),
+          );
         } else {
           emit(state.copyWith(status: ScanStatus.failure(error: e.toString())));
         }
@@ -260,9 +310,11 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
         for (final id in patient.identifier!) {
           final value = id.value?.valueString;
           if (value == null || value.length < 5) continue;
-          if (ocrText.contains(value) || _fuzzyIdentifierMatch(value, ocrText)) {
+          if (ocrText.contains(value) ||
+              _fuzzyIdentifierMatch(value, ocrText)) {
             ScanLogBuffer.instance.log(
-              '[${DateTime.now().toIso8601String().substring(11, 23)}][ScanAI] OCR pre-match: found identifier $value');
+              '[${DateTime.now().toIso8601String().substring(11, 23)}][ScanAI] OCR pre-match: found identifier $value',
+            );
             return patient;
           }
         }
@@ -292,11 +344,15 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
         limit: 1000,
       );
       final allPatients = allPatientsResources.whereType<Patient>().toList();
-      final matchedPatient =
-          deduplicationService.findMatchingPatient(patient, allPatients);
+      final matchedPatient = deduplicationService.findMatchingPatient(
+        patient,
+        allPatients,
+      );
       if (matchedPatient != null) {
         return StagedPatient(
-            existing: matchedPatient, mode: ImportMode.linkExisting);
+          existing: matchedPatient,
+          mode: ImportMode.linkExisting,
+        );
       }
       return StagedPatient(draft: patient, mode: ImportMode.createNew);
     } catch (e) {
@@ -310,8 +366,9 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
     Emitter<ScanState> emit,
   ) async {
     emit(state.copyWith(status: const ScanStatus.loading()));
-    final session =
-        state.sessions.firstWhereOrNull((s) => s.id == event.sessionId);
+    final session = state.sessions.firstWhereOrNull(
+      (s) => s.id == event.sessionId,
+    );
     if (session == null) return;
     final anotherSessionProcessing = state.sessions.any(
       (s) => s.id != event.sessionId && s.isProcessing,
@@ -319,14 +376,18 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
     if (anotherSessionProcessing) return;
 
     try {
-      updateSession(emit,
-          sessionId: event.sessionId, status: ProcessingStatus.processing);
+      updateSession(
+        emit,
+        sessionId: event.sessionId,
+        status: ProcessingStatus.processing,
+      );
       final byteDocuments = ByteSessionStore.get(event.sessionId);
-      final activeSession =
-          state.sessions.firstWhereOrNull((s) => s.id == event.sessionId);
-      final docCategory =
-          activeSession?.isDiagnosticReportContainer == true
-              ? 'lab_report' : 'visit';
+      final activeSession = state.sessions.firstWhereOrNull(
+        (s) => s.id == event.sessionId,
+      );
+      final docCategory = activeSession?.isDiagnosticReportContainer == true
+          ? 'lab_report'
+          : 'visit';
       final savedMaxTokens = prefs.getInt(SharedPrefsConstants.aiMaxTokens);
       final savedGpuLayers = prefs.getInt(SharedPrefsConstants.aiGpuLayers);
       final savedThreads = prefs.getInt(SharedPrefsConstants.aiThreads);
@@ -343,7 +404,8 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
           contextSize: savedContextSize,
         );
       } else {
-        final sessionImages = state.sessionImagePaths[event.sessionId] ??
+        final sessionImages =
+            state.sessionImagePaths[event.sessionId] ??
             state.allImagePathsForOCR;
         final useVision =
             prefs.getBool(SharedPrefsConstants.aiUseVision) ?? false;
@@ -359,44 +421,55 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
       }
 
       await for (final (resources, progress) in stream) {
-        final currentSession = state.sessions
-            .firstWhereOrNull((s) => s.id == event.sessionId);
+        final currentSession = state.sessions.firstWhereOrNull(
+          (s) => s.id == event.sessionId,
+        );
         if (emit.isDone ||
             currentSession?.status != ProcessingStatus.processing) {
           return;
         }
-        updateSession(emit,
-            sessionId: event.sessionId,
-            resources: [...currentSession!.resources, ...resources],
-            progress: progress,
-            updateDb: true);
-      }
-      updateSession(emit,
+        updateSession(
+          emit,
           sessionId: event.sessionId,
-          status: ProcessingStatus.draft,
-          updateDb: true);
-      emit(state.copyWith(
-        notification: Notification(
-          text: "${session.origin} processing finished",
-          route: ProcessingRoute(sessionId: event.sessionId),
-          time: DateTime.now(),
+          resources: [...currentSession!.resources, ...resources],
+          progress: progress,
+          updateDb: true,
+        );
+      }
+      updateSession(
+        emit,
+        sessionId: event.sessionId,
+        status: ProcessingStatus.draft,
+        updateDb: true,
+      );
+      emit(
+        state.copyWith(
+          notification: Notification(
+            text: "${session.origin} processing finished",
+            route: ProcessingRoute(sessionId: event.sessionId),
+            time: DateTime.now(),
+          ),
         ),
-      ));
+      );
       startNextPendingSession();
     } catch (e) {
       final failedSession = state.sessions.firstWhereOrNull(
         (s) => s.id == event.sessionId,
       );
-      updateSession(emit,
-          sessionId: event.sessionId,
-          status: ProcessingStatus.patientExtracted,
-          resources: failedSession?.resources,
-          updateDb: true);
+      updateSession(
+        emit,
+        sessionId: event.sessionId,
+        status: ProcessingStatus.patientExtracted,
+        resources: failedSession?.resources,
+        updateDb: true,
+      );
       if (!emit.isDone) {
         if (isCapacityError(e.toString())) {
-          emit(state.copyWith(
-            status: ScanStatus.capacityFailure(sessionId: event.sessionId),
-          ));
+          emit(
+            state.copyWith(
+              status: ScanStatus.capacityFailure(sessionId: event.sessionId),
+            ),
+          );
         } else {
           emit(state.copyWith(status: ScanStatus.failure(error: e.toString())));
         }
@@ -408,17 +481,22 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
     ScanMappingCancelled event,
     Emitter<ScanState> emit,
   ) async {
-    final session =
-        state.sessions.firstWhereOrNull((s) => s.id == event.sessionId);
+    final session = state.sessions.firstWhereOrNull(
+      (s) => s.id == event.sessionId,
+    );
     if (session == null) return;
     final hasPatientData = session.patient.hasSelection;
-    final newStatus = (session.status == ProcessingStatus.processing ||
-            hasPatientData)
+    final newStatus =
+        (session.status == ProcessingStatus.processing || hasPatientData)
         ? ProcessingStatus.patientExtracted
         : ProcessingStatus.cancelled;
-    updateSession(emit,
-        sessionId: event.sessionId,
-        status: newStatus, resources: [], progress: 0.0);
+    updateSession(
+      emit,
+      sessionId: event.sessionId,
+      status: newStatus,
+      resources: [],
+      progress: 0.0,
+    );
     if (!ByteSessionStore.hasBytes(event.sessionId)) {
       await scanRepository.disposeModel();
     }
@@ -429,27 +507,36 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
     Emitter<ScanState> emit,
   ) async {
     emit(state.copyWith(status: const ScanStatus.savingResources()));
-    final activeSession =
-        state.sessions.firstWhere((s) => s.id == event.sessionId);
+    final activeSession = state.sessions.firstWhere(
+      (s) => s.id == event.sessionId,
+    );
     try {
       final (subjectId, sourceId, finalContainer, _) =
           await _persistPrimaryResources(activeSession);
       await prefs.setString('selected_patient_id', subjectId);
       final otherResources = activeSession.resources
-          .where((r) => r is! MappingPatient &&
-              r is! MappingEncounter && r is! MappingDiagnosticReport)
+          .where(
+            (r) =>
+                r is! MappingPatient &&
+                r is! MappingEncounter &&
+                r is! MappingDiagnosticReport,
+          )
           .toList();
       List<IFhirResource> fhirResources = otherResources
-          .map((resource) => resource.toFhirResource(
+          .map(
+            (resource) => resource.toFhirResource(
               sourceId: sourceId,
               subjectId: subjectId,
-              encounterId: finalContainer.id))
+              encounterId: finalContainer.id,
+            ),
+          )
           .toList();
       if (fhirResources.isNotEmpty) {
         await syncRepository.saveResources(fhirResources);
       }
-      final encounterForDoc =
-          finalContainer is Encounter ? finalContainer : null;
+      final encounterForDoc = finalContainer is Encounter
+          ? finalContainer
+          : null;
       await documentReferenceService.deleteDocumentReferences(
         sourceId: sourceId,
         encounterId: finalContainer.id,
@@ -472,14 +559,17 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
     ScanDocumentAttached event,
     Emitter<ScanState> emit,
   ) {
-    final session =
-        state.sessions.firstWhereOrNull((s) => s.id == event.sessionId);
+    final session = state.sessions.firstWhereOrNull(
+      (s) => s.id == event.sessionId,
+    );
     if (session == null) return;
 
-    updateSession(emit,
-        sessionId: event.sessionId,
-        isDocumentAttached: true,
-        updateDb: true);
+    updateSession(
+      emit,
+      sessionId: event.sessionId,
+      isDocumentAttached: true,
+      updateDb: true,
+    );
   }
 
   Future<(String, String, IFhirResource, Patient)> _persistPrimaryResources(
@@ -492,52 +582,63 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
     if (activeSession.patient.mode == ImportMode.linkExisting &&
         activeSession.patient.existing != null) {
       Patient existingPatient = activeSession.patient.existing!;
-      final walletSource =
-          await sourceTypeService.ensureWalletSourceForPatient(
-              patientId: existingPatient.id,
-              patientName: existingPatient.displayTitle,
-              availableSources: availableSources);
+      final walletSource = await sourceTypeService.ensureWalletSourceForPatient(
+        patientId: existingPatient.id,
+        patientName: existingPatient.displayTitle,
+        availableSources: availableSources,
+      );
       subjectId = existingPatient.id;
       sourceId = walletSource.id;
 
       if (activeSession.patient.draft != null) {
-        final draftWithExistingId = activeSession.patient.draft!
-            .copyWith(id: existingPatient.id);
-        resourcesToSave.add(draftWithExistingId.toFhirResource(
+        final draftWithExistingId = activeSession.patient.draft!.copyWith(
+          id: existingPatient.id,
+        );
+        resourcesToSave.add(
+          draftWithExistingId.toFhirResource(
             sourceId: existingPatient.sourceId,
             subjectId: '',
-            encounterId: ''));
+            encounterId: '',
+          ),
+        );
       }
     } else {
       MappingPatient draftPatient = activeSession.patient.draft!;
-      final walletSource =
-          await sourceTypeService.ensureWalletSourceForPatient(
-              patientId: draftPatient.id,
-              patientName:
-                  "${draftPatient.givenName.value} ${draftPatient.familyName.value}",
-              availableSources: availableSources);
+      final walletSource = await sourceTypeService.ensureWalletSourceForPatient(
+        patientId: draftPatient.id,
+        patientName:
+            "${draftPatient.givenName.value} ${draftPatient.familyName.value}",
+        availableSources: availableSources,
+      );
       subjectId = draftPatient.id;
       sourceId = walletSource.id;
-      resourcesToSave.add(draftPatient.toFhirResource(
-          sourceId: sourceId, subjectId: '', encounterId: ''));
+      resourcesToSave.add(
+        draftPatient.toFhirResource(
+          sourceId: sourceId,
+          subjectId: '',
+          encounterId: '',
+        ),
+      );
     }
     IFhirResource finalContainer;
     if (activeSession.isDiagnosticReportContainer) {
       MappingDiagnosticReport draftReport =
           activeSession.diagnosticReport!.draft!;
       finalContainer = draftReport.toFhirResource(
-          sourceId: sourceId,
-          subjectId: subjectId,
-          encounterId: draftReport.id);
+        sourceId: sourceId,
+        subjectId: subjectId,
+        encounterId: draftReport.id,
+      );
       resourcesToSave.add(finalContainer);
     } else if (activeSession.encounter.existing != null) {
       finalContainer = activeSession.encounter.existing!;
     } else {
       MappingEncounter draftEncounter = activeSession.encounter.draft!;
       finalContainer = draftEncounter.toFhirResource(
-          sourceId: sourceId,
-          subjectId: subjectId,
-          encounterId: draftEncounter.id);
+        sourceId: sourceId,
+        subjectId: subjectId,
+        encounterId: draftEncounter.id,
+      );
       resourcesToSave.add(finalContainer);
     }
     if (resourcesToSave.isNotEmpty) {
@@ -551,8 +652,7 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
     } else if (activeSession.patient.existing != null) {
       finalPatient = activeSession.patient.existing!;
     } else {
-      finalPatient =
-          resourcesToSave.firstWhere((r) => r is Patient) as Patient;
+      finalPatient = resourcesToSave.firstWhere((r) => r is Patient) as Patient;
     }
 
     return (subjectId, sourceId, finalContainer, finalPatient);

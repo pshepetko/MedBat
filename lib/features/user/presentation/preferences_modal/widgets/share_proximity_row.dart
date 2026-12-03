@@ -73,8 +73,11 @@ class _ShareProximityRowState extends State<ShareProximityRow>
 
     if (granted) {
       final manager = getIt<ReceiveModeService>();
-      final isEnabled =
-          context.read<UserBloc>().state.user.isReceiveModeEnabled;
+      final isEnabled = context
+          .read<UserBloc>()
+          .state
+          .user
+          .isReceiveModeEnabled;
       if (manager.isListening && !isEnabled) {
         context.read<UserBloc>().add(const UserReceiveModeToggled(true));
       }
@@ -136,8 +139,7 @@ class _ShareProximityRowState extends State<ShareProximityRow>
   }
 
   Future<void> _toggleReceiveMode(BuildContext context) async {
-    final isEnabled =
-        context.read<UserBloc>().state.user.isReceiveModeEnabled;
+    final isEnabled = context.read<UserBloc>().state.user.isReceiveModeEnabled;
 
     if (!isEnabled) {
       final service = getIt<BluetoothStateService>();
@@ -178,12 +180,12 @@ class _ShareProximityRowState extends State<ShareProximityRow>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Share Proximity',
+                  Text(
+                    context.l10n.shareProximity,
                     style: AppTextStyle.bodySmall,
                   ),
                   Text(
-                    'Advertise to nearby devices',
+                    context.l10n.shareProximityAdvertise,
                     style: AppTextStyle.labelSmall.copyWith(
                       color: context.colorScheme.onSurface.withOpacity(0.6),
                     ),
@@ -195,7 +197,7 @@ class _ShareProximityRowState extends State<ShareProximityRow>
               const ReceiveModeToggleButton()
             else
               AppButton(
-                label: 'Allow',
+                label: context.l10n.allow,
                 onPressed: _requestPermissions,
                 fullWidth: false,
                 height: 40,

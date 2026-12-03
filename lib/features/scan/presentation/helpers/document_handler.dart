@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
 import 'package:medbat/core/navigation/app_router.dart';
 import 'package:medbat/features/home/presentation/bloc/home_bloc.dart';
 import 'package:medbat/features/records/domain/entity/encounter/encounter.dart';
@@ -35,7 +36,10 @@ mixin DocumentHandler<T extends StatefulWidget> on State<T> {
       navigateToLoadModel(context, session);
     } catch (e) {
       if (context.mounted) {
-        DialogHelper.showErrorDialog(context, 'Failed to create encounter: $e');
+        DialogHelper.showErrorDialog(
+          context,
+          context.l10n.failedToCreateEncounter('$e'),
+        );
       }
     }
   }
@@ -44,8 +48,9 @@ mixin DocumentHandler<T extends StatefulWidget> on State<T> {
     BuildContext context,
     ProcessingSession session,
   ) async {
-    final result = await context.router
-        .push<bool>(LoadModelRoute(canAttachToEncounter: true));
+    final result = await context.router.push<bool>(
+      LoadModelRoute(canAttachToEncounter: true),
+    );
     if (!context.mounted) return;
 
     if (result == true) {
@@ -79,21 +84,22 @@ mixin DocumentHandler<T extends StatefulWidget> on State<T> {
           final patientForSource = selectedPatient ?? homeState.patient;
           final patientId = patientForSource?.id ?? 'patient-default';
           final patientName =
-              patientForSource?.displayTitle ?? 'Unknown Patient';
+              patientForSource?.displayTitle ?? context.l10n.unknownPatient;
 
-          final sourceTypeService =
-              getIt<SourceTypeService>();
-          final walletSource =
-              await sourceTypeService.getWritableSourceForPatient(
-            patientId: patientId,
-            patientName: patientName,
-            availableSources: homeState.sources,
-          );
+          final sourceTypeService = getIt<SourceTypeService>();
+          final walletSource = await sourceTypeService
+              .getWritableSourceForPatient(
+                patientId: patientId,
+                patientName: patientName,
+                availableSources: homeState.sources,
+              );
 
-          finalEncounter = encounter.draft!.toFhirResource(
-            sourceId: walletSource.id,
-            subjectId: existingPatient.subjectId,
-          ) as Encounter;
+          finalEncounter =
+              encounter.draft!.toFhirResource(
+                    sourceId: walletSource.id,
+                    subjectId: existingPatient.subjectId,
+                  )
+                  as Encounter;
 
           getIt<SyncRepository>().saveResources([finalEncounter]);
         } else {
@@ -116,6 +122,7 @@ mixin DocumentHandler<T extends StatefulWidget> on State<T> {
       }
     }
   }
+
   Future<void> attachToEncounter(
     BuildContext context,
     List<String> filePaths,
@@ -134,7 +141,7 @@ mixin DocumentHandler<T extends StatefulWidget> on State<T> {
 
       final patient = selectedPatient ?? homeState.patient;
       final patientId = patient?.id ?? 'patient-default';
-      final patientName = patient?.displayTitle ?? 'Unknown Patient';
+      final patientName = patient?.displayTitle ?? context.l10n.unknownPatient;
 
       final sourceTypeService = getIt<SourceTypeService>();
       final walletSource = await sourceTypeService.getWritableSourceForPatient(
@@ -144,20 +151,17 @@ mixin DocumentHandler<T extends StatefulWidget> on State<T> {
       );
 
       if (context.mounted) {
-        context.read<PatientBloc>().add(
-              const PatientPatientsLoaded(),
-            );
+        context.read<PatientBloc>().add(const PatientPatientsLoaded());
       }
 
-      final documentReferenceService =
-          getIt<DocumentReferenceService>();
+      final documentReferenceService = getIt<DocumentReferenceService>();
 
       await documentReferenceService.saveGroupedDocumentsAsFhirRecords(
         filePaths: filePaths,
         patientId: patientId,
         encounter: encounter,
         sourceId: walletSource.id,
-        title: 'Attached Documents',
+        title: context.l10n.attachedDocuments,
       );
 
       if (context.mounted) {
@@ -171,7 +175,10 @@ mixin DocumentHandler<T extends StatefulWidget> on State<T> {
       if (context.mounted) Navigator.of(context).pop();
 
       if (context.mounted) {
-        DialogHelper.showErrorDialog(context, 'Failed to attach documents: $e');
+        DialogHelper.showErrorDialog(
+          context,
+          context.l10n.failedToAttachDocuments('$e'),
+        );
       }
     }
   }

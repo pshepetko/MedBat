@@ -33,7 +33,7 @@ class HomeGreetingTitle extends StatelessWidget {
                                       .isNotEmpty ==
                                   true
                               ? syncState.syncQrData!.tokenMeta.fullName
-                              : 'User');
+                              : context.l10n.userFallback);
                       return RichText(
                         text: TextSpan(
                           style: AppTextStyle.titleMedium.copyWith(

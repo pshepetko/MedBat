@@ -204,7 +204,7 @@ class _LoadModelPageState extends State<LoadModelPage> {
           ),
           const SizedBox(height: 16),
           Text(
-            'You can navigate away - download will continue in background.\nCheck notifications for progress.',
+            context.l10n.downloadInBackgroundHint,
             textAlign: TextAlign.center,
             style: AppTextStyle.bodySmall.copyWith(
               color: context.colorScheme.primary,
@@ -218,8 +218,8 @@ class _LoadModelPageState extends State<LoadModelPage> {
               onPressed: () => context.router.maybePop(),
               child: Text(
                 widget.canAttachToEncounter
-                    ? 'Continue without AI (download in background)'
-                    : 'Continue using app',
+                    ? context.l10n.continueWithoutAiBackground
+                    : context.l10n.continueUsingApp,
               ),
             ),
           ),
@@ -262,8 +262,9 @@ class _LoadModelPageState extends State<LoadModelPage> {
                         Text(
                           context.l10n.aiCloudActiveDescription,
                           style: AppTextStyle.labelSmall.copyWith(
-                            color: context.colorScheme.primary
-                                .withOpacity(0.85),
+                            color: context.colorScheme.primary.withOpacity(
+                              0.85,
+                            ),
                           ),
                         ),
                       ],
@@ -330,7 +331,8 @@ class _LoadModelPageState extends State<LoadModelPage> {
                       : context.colorScheme.onPrimary,
                   padding: const EdgeInsets.all(8),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadiusGeometry.circular(8)),
+                    borderRadius: BorderRadiusGeometry.circular(8),
+                  ),
                 ),
                 onPressed: () => ModelManagementDialog.show(context),
                 child: Text(context.l10n.aiModelEnableDownload),
@@ -341,9 +343,11 @@ class _LoadModelPageState extends State<LoadModelPage> {
             width: double.infinity,
             child: TextButton(
               onPressed: () => context.router.maybePop(false),
-              child: Text(widget.canAttachToEncounter
-                  ? 'I want to attach the document without processing'
-                  : context.l10n.cancel),
+              child: Text(
+                widget.canAttachToEncounter
+                    ? context.l10n.attachDocumentWithoutProcessing
+                    : context.l10n.cancel,
+              ),
             ),
           ),
         ],
@@ -356,17 +360,19 @@ class _LoadModelPageState extends State<LoadModelPage> {
       final segments = description.split('**');
       final spans = <TextSpan>[];
       for (int i = 0; i < segments.length; i++) {
-        spans.add(TextSpan(
-          text: segments[i],
-          style: i.isOdd
-              ? AppTextStyle.bodySmall.copyWith(
-                  color: context.colorScheme.onSurface.withOpacity(0.85),
-                  height: 1.5,
-                  letterSpacing: -0.2,
-                  fontWeight: FontWeight.w700,
-                )
-              : null,
-        ));
+        spans.add(
+          TextSpan(
+            text: segments[i],
+            style: i.isOdd
+                ? AppTextStyle.bodySmall.copyWith(
+                    color: context.colorScheme.onSurface.withOpacity(0.85),
+                    height: 1.5,
+                    letterSpacing: -0.2,
+                    fontWeight: FontWeight.w700,
+                  )
+                : null,
+          ),
+        );
       }
       return RichText(
         textAlign: TextAlign.center,

@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:medbat/core/l10n/arb/app_localizations.dart';
 
 /// Simple display model for Encounter UI presentation
 class EncounterDisplayModel {
@@ -26,7 +27,8 @@ class EncounterDisplayModel {
 
   /// Create from display data built by DisplayModelBuilder
   factory EncounterDisplayModel.fromDisplayData(
-      Map<String, dynamic> displayData) {
+    Map<String, dynamic> displayData,
+  ) {
     return EncounterDisplayModel(
       id: displayData['id'] as String? ?? '',
       patientDisplay:
@@ -34,20 +36,36 @@ class EncounterDisplayModel {
       encounterType: displayData['encounterType'] as String? ?? 'Encounter',
       startDate: displayData['startDate'] as String?,
       endDate: displayData['endDate'] as String?,
-      practitionerNames: (displayData['practitionerNames'] as List<dynamic>?)
+      practitionerNames:
+          (displayData['practitionerNames'] as List<dynamic>?)
               ?.cast<String>() ??
           [],
       organizationName:
           displayData['organizationName'] as String? ?? 'Unknown Organization',
       locationNames:
           (displayData['locationNames'] as List<dynamic>?)?.cast<String>() ??
-              [],
+          [],
       rawEncounter: displayData['rawEncounter'] as Map<String, dynamic>? ?? {},
     );
   }
 
   /// Display name for the encounter (used as primary display in UI)
   String get display => 'Encounter';
+
+  String localizedDisplay(AppLocalizations l10n) => l10n.encounter;
+
+  String localizedPatientDisplay(AppLocalizations l10n) =>
+      patientDisplay == 'Unknown Patient'
+      ? l10n.unknownPatient
+      : patientDisplay;
+
+  String localizedEncounterType(AppLocalizations l10n) =>
+      encounterType == 'Encounter' ? l10n.encounter : encounterType;
+
+  String localizedOrganizationName(AppLocalizations l10n) =>
+      organizationName == 'Unknown Organization'
+      ? l10n.unknownOrganization
+      : organizationName;
 
   /// Combined practitioner names for display
   String get practitionerDisplayText => practitionerNames.join(', ');

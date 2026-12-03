@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:fhir_r4/fhir_r4.dart' as fhir_r4;
 import 'package:fhir_r4/fhir_r4.dart';
+import 'package:medbat/core/l10n/arb/app_localizations.dart';
 import 'package:medbat/features/records/domain/entity/i_fhir_resource.dart';
 import 'package:medbat/core/data/local/app_database.dart';
 import 'package:medbat/features/records/domain/utils/fhir_field_extractor.dart';
@@ -151,20 +152,31 @@ class Patient with _$Patient implements IFhirResource {
   }
 
   @override
-  List<RecordInfoLine> get additionalInfo {
+  List<RecordInfoLine> get additionalInfo =>
+      _buildAdditionalInfo(_PatientLabels.english, null);
+
+  List<RecordInfoLine> localizedAdditionalInfo(AppLocalizations l10n) =>
+      _buildAdditionalInfo(_PatientLabels.from(l10n), l10n);
+
+  List<RecordInfoLine> _buildAdditionalInfo(
+    _PatientLabels labels,
+    AppLocalizations? l10n,
+  ) {
     List<RecordInfoLine> infoLines = [];
 
     // ============================================
     // BASIC INFORMATION SECTION
     // ============================================
-    infoLines.add(ResourceFieldMapper.createSectionHeader('Basic Information'));
+    infoLines.add(
+        ResourceFieldMapper.createSectionHeader(labels.basicInformation));
 
     // Date of Birth
     final parsedBirthDate = FhirFieldExtractor.extractPatientBirthDate(this);
     if (parsedBirthDate != null) {
       infoLines.add(RecordInfoLine(
         icon: Assets.icons.calendar,
-        info: 'Date of Birth: ${DateFormat.yMMMd().format(parsedBirthDate)}',
+        info:
+            '${labels.dateOfBirth}: ${DateFormat.yMMMd().format(parsedBirthDate)}',
       ));
     }
 
@@ -173,7 +185,7 @@ class Patient with _$Patient implements IFhirResource {
     if (age != null) {
       infoLines.add(RecordInfoLine(
         icon: Assets.icons.information,
-        info: 'Age: $age',
+        info: '${labels.age}: $age',
       ));
     }
 
@@ -186,7 +198,7 @@ class Patient with _$Patient implements IFhirResource {
             : genderDisplay.toLowerCase() == 'female'
                 ? Assets.icons.genderFemale
                 : Assets.icons.user,
-        info: 'Gender: $genderDisplay',
+        info: '${labels.gender}: $genderDisplay',
       ));
     }
 
@@ -195,7 +207,8 @@ class Patient with _$Patient implements IFhirResource {
         'http://hl7.org/fhir/us/core/StructureDefinition/us-core-birthsex');
     ResourceFieldMapper.addIfNotNull(
       infoLines,
-      ResourceFieldMapper.createStatusLine(birthSex, prefix: 'Birth Sex'),
+      ResourceFieldMapper.createStatusLine(birthSex,
+          prefix: labels.birthSex),
     );
 
     // Marital Status
@@ -204,7 +217,7 @@ class Patient with _$Patient implements IFhirResource {
     ResourceFieldMapper.addIfNotNull(
       infoLines,
       ResourceFieldMapper.createStatusLine(maritalStatusDisplay,
-          prefix: 'Marital Status'),
+          prefix: labels.maritalStatus),
     );
 
     // Race (from US Core extension)
@@ -212,7 +225,7 @@ class Patient with _$Patient implements IFhirResource {
         'http://hl7.org/fhir/us/core/StructureDefinition/us-core-race');
     ResourceFieldMapper.addIfNotNull(
       infoLines,
-      ResourceFieldMapper.createStatusLine(race, prefix: 'Race'),
+      ResourceFieldMapper.createStatusLine(race, prefix: labels.race),
     );
 
     // Ethnicity (from US Core extension)
@@ -220,21 +233,23 @@ class Patient with _$Patient implements IFhirResource {
         'http://hl7.org/fhir/us/core/StructureDefinition/us-core-ethnicity');
     ResourceFieldMapper.addIfNotNull(
       infoLines,
-      ResourceFieldMapper.createStatusLine(ethnicity, prefix: 'Ethnicity'),
+      ResourceFieldMapper.createStatusLine(ethnicity,
+          prefix: labels.ethnicity),
     );
 
     // ============================================
     // CONTACT INFORMATION SECTION
     // ============================================
-    infoLines
-        .add(ResourceFieldMapper.createSectionHeader('Contact Information'));
+    infoLines.add(
+        ResourceFieldMapper.createSectionHeader(labels.contactInformation));
 
     // Full Address
     final fullAddress =
         FhirFieldExtractor.formatFullAddress(address?.firstOrNull);
     ResourceFieldMapper.addIfNotNull(
       infoLines,
-      ResourceFieldMapper.createLocationLine(fullAddress, prefix: 'Address'),
+      ResourceFieldMapper.createLocationLine(fullAddress,
+          prefix: labels.address),
     );
 
     // Phone numbers (with use type)
@@ -244,7 +259,7 @@ class Patient with _$Patient implements IFhirResource {
       final useLabel = phone['use']!.isNotEmpty ? ' (${phone['use']})' : '';
       infoLines.add(RecordInfoLine(
         icon: Assets.icons.information,
-        info: 'Phone: ${phone['value']}$useLabel',
+        info: '${labels.phone}: ${phone['value']}$useLabel',
       ));
     }
 
@@ -252,7 +267,7 @@ class Patient with _$Patient implements IFhirResource {
     final email = FhirFieldExtractor.extractTelecomBySystem(telecom, 'email');
     ResourceFieldMapper.addIfNotNull(
       infoLines,
-      ResourceFieldMapper.createStatusLine(email, prefix: 'Email'),
+      ResourceFieldMapper.createStatusLine(email, prefix: labels.email),
     );
 
     // Communication/Languages
@@ -260,14 +275,15 @@ class Patient with _$Patient implements IFhirResource {
         FhirFieldExtractor.extractCommunicationLanguages(communication);
     ResourceFieldMapper.addIfNotNull(
       infoLines,
-      ResourceFieldMapper.createStatusLine(languages, prefix: 'Language'),
+      ResourceFieldMapper.createStatusLine(languages,
+          prefix: labels.language),
     );
 
     // ============================================
     // ADDITIONAL INFORMATION SECTION
     // ============================================
-    infoLines
-        .add(ResourceFieldMapper.createSectionHeader('Additional Information'));
+    infoLines.add(
+        ResourceFieldMapper.createSectionHeader(labels.additionalInformation));
 
     // Mother's Maiden Name (from extension)
     final mothersMaidenName = FhirFieldExtractor.extractExtensionValue(
@@ -276,36 +292,37 @@ class Patient with _$Patient implements IFhirResource {
     ResourceFieldMapper.addIfNotNull(
       infoLines,
       ResourceFieldMapper.createStatusLine(mothersMaidenName,
-          prefix: "Mother's Maiden Name"),
+          prefix: labels.mothersMaidenName),
     );
 
     // Birth Place (from extension)
     final birthPlace = FhirFieldExtractor.extractBirthPlace(rawResource);
     ResourceFieldMapper.addIfNotNull(
       infoLines,
-      ResourceFieldMapper.createLocationLine(birthPlace, prefix: 'Birth Place'),
+      ResourceFieldMapper.createLocationLine(birthPlace,
+          prefix: labels.birthPlace),
     );
 
     // Multiple Birth
     final multipleBirthDisplay =
-        FhirFieldExtractor.extractMultipleBirth(multipleBirthX);
+        FhirFieldExtractor.extractMultipleBirth(multipleBirthX, l10n: l10n);
     ResourceFieldMapper.addIfNotNull(
       infoLines,
       ResourceFieldMapper.createStatusLine(multipleBirthDisplay,
-          prefix: 'Multiple Birth'),
+          prefix: labels.multipleBirth),
     );
 
     // ============================================
     // IDENTIFIERS SECTION
     // ============================================
-    infoLines.add(ResourceFieldMapper.createSectionHeader('Identifiers'));
+    infoLines.add(ResourceFieldMapper.createSectionHeader(labels.identifiers));
 
     // Medical Record Number (MR)
     final mrn = FhirFieldExtractor.extractIdentifierByType(identifier, 'MR');
     ResourceFieldMapper.addIfNotNull(
       infoLines,
       ResourceFieldMapper.createIdentificationLine(mrn,
-          prefix: 'Medical Record Number'),
+          prefix: labels.medicalRecordNumber),
     );
 
     final nationalId = FhirFieldExtractor.extractIdentifierByType(identifier, 'SS');
@@ -323,7 +340,7 @@ class Patient with _$Patient implements IFhirResource {
     ResourceFieldMapper.addIfNotNull(
       infoLines,
       ResourceFieldMapper.createIdentificationLine(driversLicense,
-          prefix: "Driver's License Number"),
+          prefix: labels.driversLicenseNumber),
     );
 
     // Passport Number
@@ -332,7 +349,7 @@ class Patient with _$Patient implements IFhirResource {
     ResourceFieldMapper.addIfNotNull(
       infoLines,
       ResourceFieldMapper.createIdentificationLine(passport,
-          prefix: 'Passport Number'),
+          prefix: labels.passportNumber),
     );
 
     // Other Identifiers (show remaining ones)
@@ -365,7 +382,7 @@ class Patient with _$Patient implements IFhirResource {
       ResourceFieldMapper.addIfNotNull(
         infoLines,
         ResourceFieldMapper.createUserLine(gpDisplay,
-            prefix: 'General Practitioner'),
+            prefix: labels.generalPractitioner),
       );
     }
 
@@ -375,7 +392,7 @@ class Patient with _$Patient implements IFhirResource {
     ResourceFieldMapper.addIfNotNull(
       infoLines,
       ResourceFieldMapper.createOrganizationLine(managingOrgDisplay,
-          prefix: 'Managing Organization'),
+          prefix: labels.managingOrganization),
     );
 
     return infoLines;
@@ -406,4 +423,108 @@ class Patient with _$Patient implements IFhirResource {
       }
     }
   }
+}
+
+class _PatientLabels {
+  const _PatientLabels({
+    required this.basicInformation,
+    required this.dateOfBirth,
+    required this.age,
+    required this.gender,
+    required this.birthSex,
+    required this.maritalStatus,
+    required this.race,
+    required this.ethnicity,
+    required this.contactInformation,
+    required this.address,
+    required this.phone,
+    required this.email,
+    required this.language,
+    required this.additionalInformation,
+    required this.mothersMaidenName,
+    required this.birthPlace,
+    required this.multipleBirth,
+    required this.identifiers,
+    required this.medicalRecordNumber,
+    required this.driversLicenseNumber,
+    required this.passportNumber,
+    required this.generalPractitioner,
+    required this.managingOrganization,
+  });
+
+  final String basicInformation;
+  final String dateOfBirth;
+  final String age;
+  final String gender;
+  final String birthSex;
+  final String maritalStatus;
+  final String race;
+  final String ethnicity;
+  final String contactInformation;
+  final String address;
+  final String phone;
+  final String email;
+  final String language;
+  final String additionalInformation;
+  final String mothersMaidenName;
+  final String birthPlace;
+  final String multipleBirth;
+  final String identifiers;
+  final String medicalRecordNumber;
+  final String driversLicenseNumber;
+  final String passportNumber;
+  final String generalPractitioner;
+  final String managingOrganization;
+
+  static const english = _PatientLabels(
+    basicInformation: 'Basic Information',
+    dateOfBirth: 'Date of Birth',
+    age: 'Age',
+    gender: 'Gender',
+    birthSex: 'Birth Sex',
+    maritalStatus: 'Marital Status',
+    race: 'Race',
+    ethnicity: 'Ethnicity',
+    contactInformation: 'Contact Information',
+    address: 'Address',
+    phone: 'Phone',
+    email: 'Email',
+    language: 'Language',
+    additionalInformation: 'Additional Information',
+    mothersMaidenName: "Mother's Maiden Name",
+    birthPlace: 'Birth Place',
+    multipleBirth: 'Multiple Birth',
+    identifiers: 'Identifiers',
+    medicalRecordNumber: 'Medical Record Number',
+    driversLicenseNumber: "Driver's License Number",
+    passportNumber: 'Passport Number',
+    generalPractitioner: 'General Practitioner',
+    managingOrganization: 'Managing Organization',
+  );
+
+  factory _PatientLabels.from(AppLocalizations l10n) => _PatientLabels(
+        basicInformation: l10n.basicInformation,
+        dateOfBirth: l10n.dateOfBirth,
+        age: l10n.age,
+        gender: l10n.gender,
+        birthSex: l10n.birthSex,
+        maritalStatus: l10n.maritalStatus,
+        race: l10n.race,
+        ethnicity: l10n.ethnicity,
+        contactInformation: l10n.contactInformation,
+        address: l10n.address,
+        phone: l10n.phone,
+        email: l10n.email,
+        language: l10n.language,
+        additionalInformation: l10n.additionalInformation,
+        mothersMaidenName: l10n.mothersMaidenName,
+        birthPlace: l10n.birthPlace,
+        multipleBirth: l10n.multipleBirth,
+        identifiers: l10n.identifiers,
+        medicalRecordNumber: l10n.medicalRecordNumber,
+        driversLicenseNumber: l10n.driversLicenseNumber,
+        passportNumber: l10n.passportNumber,
+        generalPractitioner: l10n.generalPractitioner,
+        managingOrganization: l10n.managingOrganization,
+      );
 }

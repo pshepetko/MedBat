@@ -34,6 +34,7 @@ class ShareRecordsState with _$ShareRecordsState {
     Duration? viewingTimeRemaining,
     @Default(false) bool isSessionActive,
     @Default(false) bool isDataDestroyed,
+    @Default(false) bool invitationRejected,
     String? pendingInvitationId,
     String? pendingInvitationDeviceName,
     String? errorMessage,

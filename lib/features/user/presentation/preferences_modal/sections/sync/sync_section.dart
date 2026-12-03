@@ -131,6 +131,6 @@ class SyncSection extends StatelessWidget {
 
     DateTime lastSyncTime = DateTime.parse(syncState.lastSyncTime!);
 
-    return '${context.l10n.lastSynced}: ${DateFormatUtils.getSincePretty(lastSyncTime)}';
+    return '${context.l10n.lastSynced}: ${DateFormatUtils.getSincePretty(lastSyncTime, context.l10n)}';
   }
 }

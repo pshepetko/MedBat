@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:medbat/core/theme/app_insets.dart';
 import 'package:medbat/core/theme/app_text_style.dart';
-import 'package:medbat/core/theme/app_color.dart';
 import 'package:medbat/core/utils/build_context_extension.dart';
 import 'package:medbat/core/widgets/dialogs/app_dialog.dart';
 
@@ -21,8 +20,8 @@ class DeleteConfirmationDialog {
         description: '',
         mode: AppDialogMode.confirmation,
         items: const [],
-        cancelText: 'Cancel',
-        confirmText: 'Delete',
+        cancelText: context.l10n.cancel,
+        confirmText: context.l10n.delete,
         confirmButtonColor: context.colorScheme.error,
         customContent: Padding(
           padding: const EdgeInsets.only(bottom: Insets.medium),
@@ -40,7 +39,7 @@ class DeleteConfirmationDialog {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Are you sure?',
+                  context.l10n.areYouSure,
                   style: AppTextStyle.bodyMedium.copyWith(color: textColor),
                 ),
                 const SizedBox(height: Insets.smallNormal),
@@ -54,7 +53,7 @@ class DeleteConfirmationDialog {
                     const SizedBox(width: Insets.small),
                     Expanded(
                       child: Text(
-                        'This action cannot be undone.',
+                        context.l10n.actionCannotBeUndone,
                         style: AppTextStyle.regular.copyWith(
                           color: context.colorScheme.error,
                           fontWeight: FontWeight.w500,

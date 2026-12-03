@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
 import 'package:medbat/features/records/domain/entity/entity.dart';
 import 'package:medbat/core/services/path_resolver.dart';
@@ -25,7 +26,8 @@ class PdfPreviewService {
   }
 
   Future<String?> _extractDocumentReferencePath(
-      Map<String, dynamic> rawResource) async {
+    Map<String, dynamic> rawResource,
+  ) async {
     final contentList = rawResource['content'] as List?;
     if (contentList == null || contentList.isEmpty) return null;
     final attachment = (contentList[0] as Map?)?['attachment'] as Map?;
@@ -36,7 +38,9 @@ class PdfPreviewService {
   }
 
   Future<String?> _extractMediaPath(
-      Map<String, dynamic> rawResource, String displayTitle) async {
+    Map<String, dynamic> rawResource,
+    String displayTitle,
+  ) async {
     final content = rawResource['content'];
     if (content == null) return null;
 
@@ -49,23 +53,25 @@ class PdfPreviewService {
     return null;
   }
 
-  Future<void> previewPdfFromFile(
-    BuildContext context,
-    String filePath,
-  ) async {
+  Future<void> previewPdfFromFile(BuildContext context, String filePath) async {
     try {
       final result = await OpenFile.open(filePath);
 
       if (result.type != ResultType.done) {
-        _showWarningSnackBar(context, 'Could not open PDF: ${result.message}');
+        _showWarningSnackBar(
+          context,
+          context.l10n.couldNotOpenPdf('${result.message}'),
+        );
       }
     } catch (e) {
-      _showErrorSnackBar(context, 'Error opening PDF: $e');
+      _showErrorSnackBar(context, context.l10n.errorOpeningPdf('$e'));
     }
   }
 
   Future<String> _saveBase64ToTempFile(
-      String base64Data, String fileName) async {
+    String base64Data,
+    String fileName,
+  ) async {
     try {
       final tempDir = await getTemporaryDirectory();
       final timestamp = DateTime.now().millisecondsSinceEpoch;
@@ -85,10 +91,7 @@ class PdfPreviewService {
 
   void _showErrorSnackBar(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.red,
-      ),
+      SnackBar(content: Text(message), backgroundColor: Colors.red),
     );
   }
 
@@ -96,8 +99,9 @@ class PdfPreviewService {
     BuildContext context,
     IFhirResource resource,
   ) async {
+    final l10n = context.l10n;
     if (!_previewableTypes.contains(resource.fhirType)) {
-      _showErrorSnackBar(context, 'This resource is not a viewable file');
+      _showErrorSnackBar(context, l10n.notViewableFile);
       return;
     }
 
@@ -112,15 +116,21 @@ class PdfPreviewService {
       }
 
       if (filePath == null) {
-        _showErrorSnackBar(context, 'No file path found');
+        _showErrorSnackBar(context, l10n.noFilePathFound);
         return;
       }
 
       if (!context.mounted) return;
 
       final extension = path.extension(filePath).toLowerCase();
-      final isImage = {'.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'}
-          .contains(extension);
+      final isImage = {
+        '.jpg',
+        '.jpeg',
+        '.png',
+        '.gif',
+        '.bmp',
+        '.webp',
+      }.contains(extension);
 
       if (isImage) {
         Navigator.of(context).push(
@@ -136,16 +146,13 @@ class PdfPreviewService {
         );
       }
     } catch (e) {
-      _showErrorSnackBar(context, 'Error opening file: $e');
+      _showErrorSnackBar(context, context.l10n.errorOpeningFile('$e'));
     }
   }
 
   void _showWarningSnackBar(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.orange,
-      ),
+      SnackBar(content: Text(message), backgroundColor: Colors.orange),
     );
   }
 }
@@ -171,14 +178,14 @@ class _InAppImageViewer extends StatelessWidget {
           child: Image.file(
             File(filePath),
             fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) => const Column(
+            errorBuilder: (context, error, stackTrace) => Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.broken_image, color: Colors.white54, size: 64),
-                SizedBox(height: 16),
+                const Icon(Icons.broken_image, color: Colors.white54, size: 64),
+                const SizedBox(height: 16),
                 Text(
-                  'Failed to load image',
-                  style: TextStyle(color: Colors.white54),
+                  context.l10n.failedToLoadImage,
+                  style: const TextStyle(color: Colors.white54),
                 ),
               ],
             ),
@@ -212,14 +219,16 @@ class _InAppPdfViewer extends StatelessWidget {
         onError: (error) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Error loading PDF: $error')),
+              SnackBar(content: Text(context.l10n.errorLoadingPdf('$error'))),
             );
           }
         },
         onPageError: (page, error) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Error on page $page: $error')),
+              SnackBar(
+                content: Text(context.l10n.errorOnPage('$page', '$error')),
+              ),
             );
           }
         },

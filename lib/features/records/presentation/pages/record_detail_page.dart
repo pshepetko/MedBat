@@ -6,7 +6,7 @@ import 'package:medbat/core/widgets/app_button.dart';
 import 'package:medbat/core/theme/app_insets.dart';
 import 'package:medbat/core/theme/app_text_style.dart';
 import 'package:medbat/core/utils/build_context_extension.dart';
-import 'package:medbat/core/theme/app_color.dart';
+import 'package:medbat/features/records/domain/utils/resource_field_mapper.dart';
 import 'package:medbat/core/widgets/custom_app_bar.dart';
 import 'package:medbat/core/widgets/dialogs/app_simple_dialog.dart';
 import 'package:medbat/features/records/domain/entity/entity.dart';
@@ -45,7 +45,8 @@ class _RecordDetailsPageState extends State<RecordDetailsPage> {
   void initState() {
     super.initState();
     _appRecordsBloc = context.read<RecordsBloc>();
-    _isEphemeral = widget.ephemeralRecords.isNotEmpty ||
+    _isEphemeral =
+        widget.ephemeralRecords.isNotEmpty ||
         EphemeralSessionManager.instance.hasActiveSession;
     if (_isEphemeral) {
       _ephemeralRelatedResources = _findRelatedInMemory();
@@ -68,10 +69,13 @@ class _RecordDetailsPageState extends State<RecordDetailsPage> {
     if (resource is Observation) {
       try {
         final region = context.read<UserBloc>().state.regionPreset;
-        return resource.additionalInfoForRegion(region);
+        return ResourceFieldMapper.localizeInfoLines(
+          resource.additionalInfoForRegion(region),
+          context.l10n,
+        );
       } catch (_) {}
     }
-    return resource.additionalInfo;
+    return resource.localizedAdditionalInfo(context.l10n);
   }
 
   void _onViewDocument(IFhirResource resource) {
@@ -100,7 +104,9 @@ class _RecordDetailsPageState extends State<RecordDetailsPage> {
   }
 
   Widget _buildScaffold(
-      BuildContext context, List<IFhirResource> relatedResources) {
+    BuildContext context,
+    List<IFhirResource> relatedResources,
+  ) {
     IFhirResource? encounter = relatedResources.firstWhere(
       (resource) => resource.fhirType == FhirType.Encounter,
       orElse: () => const GeneralResource(),
@@ -110,7 +116,7 @@ class _RecordDetailsPageState extends State<RecordDetailsPage> {
 
     return Scaffold(
       appBar: CustomAppBar(
-        title: 'Record Details',
+        title: context.l10n.recordDetails,
         actions: isEphemeral
             ? null
             : [
@@ -172,7 +178,7 @@ class _RecordDetailsPageState extends State<RecordDetailsPage> {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  widget.resource.fhirType.display,
+                  widget.resource.fhirType.localizedDisplay(context.l10n),
                   style: AppTextStyle.labelSmall,
                 ),
               ],
@@ -180,7 +186,7 @@ class _RecordDetailsPageState extends State<RecordDetailsPage> {
           ),
           const SizedBox(height: 16),
           Text(
-            widget.resource.displayTitle,
+            widget.resource.localizedDisplayTitle(context.l10n),
             style: AppTextStyle.bodyMedium.copyWith(
               color: context.colorScheme.onSurface,
             ),
@@ -190,7 +196,7 @@ class _RecordDetailsPageState extends State<RecordDetailsPage> {
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: AppButton(
-                label: 'View Document',
+                label: context.l10n.viewDocument,
                 onPressed: () => _onViewDocument(widget.resource),
                 icon: const Icon(Icons.visibility_outlined),
                 variant: AppButtonVariant.outlined,
@@ -235,7 +241,7 @@ class _RecordDetailsPageState extends State<RecordDetailsPage> {
                           color: context.colorScheme.onSurface,
                         ),
                       ),
-                    )
+                    ),
                   ],
                 ),
               ],
@@ -250,13 +256,15 @@ class _RecordDetailsPageState extends State<RecordDetailsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text("Encounter details", style: AppTextStyle.buttonSmall),
+        Text(context.l10n.encounterDetails, style: AppTextStyle.buttonSmall),
         const SizedBox(height: 4),
         InkWell(
-          onTap: () => context.router.push(RecordDetailsRoute(
-            resource: encounter,
-            ephemeralRecords: widget.ephemeralRecords,
-          )),
+          onTap: () => context.router.push(
+            RecordDetailsRoute(
+              resource: encounter,
+              ephemeralRecords: widget.ephemeralRecords,
+            ),
+          ),
           child: _buildRelatedResourceInfo(context, encounter),
         ),
         Padding(
@@ -268,49 +276,60 @@ class _RecordDetailsPageState extends State<RecordDetailsPage> {
   }
 
   Widget _buildRelatedResourcesSection(
-      BuildContext context, List<IFhirResource> resources) {
+    BuildContext context,
+    List<IFhirResource> resources,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text("Related resources", style: AppTextStyle.buttonSmall),
+        Text(context.l10n.relatedResources, style: AppTextStyle.buttonSmall),
         const SizedBox(height: 16),
-        ...resources.map((resource) => InkWell(
-              onTap: () => context.router.push(RecordDetailsRoute(
+        ...resources.map(
+          (resource) => InkWell(
+            onTap: () => context.router.push(
+              RecordDetailsRoute(
                 resource: resource,
                 ephemeralRecords: widget.ephemeralRecords,
-              )),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(resource.displayTitle,
-                      style: AppTextStyle.labelLarge),
-                  if (resource.fhirType == FhirType.Media ||
-                      resource.fhirType == FhirType.DocumentReference)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: AppButton(
-                        label: 'View Document',
-                        onPressed: () => _onViewDocument(resource),
-                        icon: const Icon(Icons.visibility_outlined),
-                        variant: AppButtonVariant.outlined,
-                        fullWidth: false,
-                        height: 36,
-                        fontSize: 12,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                      ),
-                    ),
-                  _buildRelatedResourceInfo(context, resource),
-                  const SizedBox(height: 16),
-                ],
               ),
-            ))
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  resource.localizedDisplayTitle(context.l10n),
+                  style: AppTextStyle.labelLarge,
+                ),
+                if (resource.fhirType == FhirType.Media ||
+                    resource.fhirType == FhirType.DocumentReference)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: AppButton(
+                      label: context.l10n.viewDocument,
+                      onPressed: () => _onViewDocument(resource),
+                      icon: const Icon(Icons.visibility_outlined),
+                      variant: AppButtonVariant.outlined,
+                      fullWidth: false,
+                      height: 36,
+                      fontSize: 12,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                  ),
+                _buildRelatedResourceInfo(context, resource),
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildRelatedResourceInfo(
-      BuildContext context, IFhirResource resource) {
-    final infoLines = resource.additionalInfo
+    BuildContext context,
+    IFhirResource resource,
+  ) {
+    final infoLines = resource
+        .localizedAdditionalInfo(context.l10n)
         .where((line) => !line.isSection)
         .take(2)
         .toList();
@@ -337,7 +356,7 @@ class _RecordDetailsPageState extends State<RecordDetailsPage> {
                           color: context.colorScheme.onSurface.withOpacity(0.6),
                         ),
                       ),
-                    )
+                    ),
                   ],
                 ),
               ],
@@ -413,20 +432,25 @@ class _RecordDetailsPageState extends State<RecordDetailsPage> {
                         backgroundColor: context.colorScheme.error,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
-                            vertical: Insets.smallNormal),
+                          vertical: Insets.smallNormal,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
                         elevation: 0,
                       ),
                       child: Text(
-                        '${widget.resource.fhirType.name} ${context.l10n.deletePage.toLowerCase()}',
+                        context.l10n.deleteResourceType(
+                          widget.resource.fhirType.localizedDisplay(
+                            context.l10n,
+                          ),
+                        ),
                       ),
                     ),
                     if (relatedResources.isNotEmpty) ...[
                       const SizedBox(height: Insets.normal),
                       Text(
-                        'Related resources',
+                        context.l10n.relatedResources,
                         style: AppTextStyle.labelLarge.copyWith(
                           color: textColor,
                           fontWeight: FontWeight.w600,
@@ -436,8 +460,9 @@ class _RecordDetailsPageState extends State<RecordDetailsPage> {
                       ...relatedResources.map((resource) {
                         final isSelected = selectedIds.contains(resource.id);
                         return Padding(
-                          padding:
-                              const EdgeInsets.only(bottom: Insets.extraSmall),
+                          padding: const EdgeInsets.only(
+                            bottom: Insets.extraSmall,
+                          ),
                           child: InkWell(
                             onTap: () {
                               setDialogState(() {
@@ -458,13 +483,15 @@ class _RecordDetailsPageState extends State<RecordDetailsPage> {
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
                                   color: isSelected
-                                      ? context.colorScheme.error
-                                          .withValues(alpha: 0.5)
+                                      ? context.colorScheme.error.withValues(
+                                          alpha: 0.5,
+                                        )
                                       : borderColor,
                                 ),
                                 color: isSelected
-                                    ? context.colorScheme.error
-                                        .withValues(alpha: 0.05)
+                                    ? context.colorScheme.error.withValues(
+                                        alpha: 0.05,
+                                      )
                                     : null,
                               ),
                               child: Row(
@@ -502,22 +529,25 @@ class _RecordDetailsPageState extends State<RecordDetailsPage> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          resource.displayTitle,
-                                          style:
-                                              AppTextStyle.labelLarge.copyWith(
-                                            color: textColor,
+                                          resource.localizedDisplayTitle(
+                                            context.l10n,
                                           ),
+                                          style: AppTextStyle.labelLarge
+                                              .copyWith(color: textColor),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         Text(
-                                          resource.fhirType.display,
-                                          style:
-                                              AppTextStyle.labelSmall.copyWith(
-                                            color: context
-                                                .colorScheme.onSurface
-                                                .withValues(alpha: 0.5),
+                                          resource.fhirType.localizedDisplay(
+                                            context.l10n,
                                           ),
+                                          style: AppTextStyle.labelSmall
+                                              .copyWith(
+                                                color: context
+                                                    .colorScheme
+                                                    .onSurface
+                                                    .withValues(alpha: 0.5),
+                                              ),
                                         ),
                                       ],
                                     ),
@@ -546,17 +576,20 @@ class _RecordDetailsPageState extends State<RecordDetailsPage> {
                         style: OutlinedButton.styleFrom(
                           foregroundColor: context.colorScheme.error,
                           side: BorderSide(
-                            color: context.colorScheme.error
-                                .withValues(alpha: 0.3),
+                            color: context.colorScheme.error.withValues(
+                              alpha: 0.3,
+                            ),
                           ),
                           padding: const EdgeInsets.symmetric(
-                              vertical: Insets.smallNormal),
+                            vertical: Insets.smallNormal,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
                         ),
                         child: Text(
-                          '${context.l10n.deletePage} + ${selectedIds.length} related',
+                          '${context.l10n.deletePage} '
+                          '${context.l10n.deleteRelatedSuffix(selectedIds.length)}',
                         ),
                       ),
                     ],

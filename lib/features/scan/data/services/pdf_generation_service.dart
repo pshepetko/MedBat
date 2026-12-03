@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:injectable/injectable.dart';
+import 'package:medbat/core/l10n/l10n.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -38,10 +39,7 @@ class PdfGenerationService {
               return pw.Container(
                 width: double.infinity,
                 height: double.infinity,
-                child: pw.Image(
-                  image,
-                  fit: pw.BoxFit.contain,
-                ),
+                child: pw.Image(image, fit: pw.BoxFit.contain),
               );
             },
           ),
@@ -83,8 +81,10 @@ class PdfGenerationService {
     }
   }
 
-  Future<List<DocumentGroup>> groupAndConvertDocuments(
-      {required List<String> filePaths}) async {
+  Future<List<DocumentGroup>> groupAndConvertDocuments({
+    required List<String> filePaths,
+  }) async {
+    final l10n = currentAppLocalizations;
     final List<DocumentGroup> groups = [];
 
     List<String> pdfPaths = [];
@@ -103,15 +103,17 @@ class PdfGenerationService {
         final pdfPath = await createPdfFromImages(
           imagePaths: imagePaths,
           fileName: fileName,
-          title: 'Scanned Documents',
+          title: l10n.scannedDocuments,
         );
 
-        groups.add(DocumentGroup(
-          type: DocumentGroupType.scannedImages,
-          pdfPath: pdfPath,
-          title: 'Scanned Documents (${imagePaths.length} pages)',
-          originalCount: imagePaths.length,
-        ));
+        groups.add(
+          DocumentGroup(
+            type: DocumentGroupType.scannedImages,
+            pdfPath: pdfPath,
+            title: l10n.scannedDocumentsPages(imagePaths.length),
+            originalCount: imagePaths.length,
+          ),
+        );
       }
 
       for (int i = 0; i < pdfPaths.length; i++) {
@@ -123,12 +125,14 @@ class PdfGenerationService {
           fileName: 'pdf_${_generateId()}_$fileName',
         );
 
-        groups.add(DocumentGroup(
-          type: DocumentGroupType.importedPdf,
-          pdfPath: pdfPath,
-          title: 'PDF: $fileName',
-          originalCount: 1,
-        ));
+        groups.add(
+          DocumentGroup(
+            type: DocumentGroupType.importedPdf,
+            pdfPath: pdfPath,
+            title: l10n.pdfTitle(fileName),
+            originalCount: 1,
+          ),
+        );
       }
 
       return groups;
@@ -145,7 +149,8 @@ class PdfGenerationService {
   /// where N is an incremental number for documents created on the same day
   Future<String> _generateScannedDocumentName() async {
     final now = DateTime.now();
-    final dateStr = '${now.day.toString().padLeft(2, '0')}'
+    final dateStr =
+        '${now.day.toString().padLeft(2, '0')}'
         '${now.month.toString().padLeft(2, '0')}'
         '${now.year}';
 
@@ -169,7 +174,9 @@ class PdfGenerationService {
           if (fileName.startsWith(pattern) && fileName.endsWith('.pdf')) {
             // Extract the number from the filename
             final numberPart = fileName.substring(
-                pattern.length, fileName.length - 4); // Remove .pdf
+              pattern.length,
+              fileName.length - 4,
+            ); // Remove .pdf
             final number = int.tryParse(numberPart);
             if (number != null && number > maxNumber) {
               maxNumber = number;
@@ -186,11 +193,7 @@ class PdfGenerationService {
   }
 }
 
-enum DocumentGroupType {
-  scannedImages,
-  importedImages,
-  importedPdf,
-}
+enum DocumentGroupType { scannedImages, importedImages, importedPdf }
 
 class DocumentGroup {
   final DocumentGroupType type;

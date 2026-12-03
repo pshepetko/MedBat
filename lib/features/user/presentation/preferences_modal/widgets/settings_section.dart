@@ -35,10 +35,7 @@ class SettingsSection extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        context.l10n.theme,
-                        style: AppTextStyle.bodySmall,
-                      ),
+                      Text(context.l10n.theme, style: AppTextStyle.bodySmall),
                       const ThemeToggleButton(),
                     ],
                   ),
@@ -54,15 +51,15 @@ class SettingsSection extends StatelessWidget {
                       confirmText: context.l10n.disable,
                       cancelText: context.l10n.cancel,
                       onConfirm: () {
-                        context
-                            .read<UserBloc>()
-                            .add(UserBiometricAuthToggled(false));
+                        context.read<UserBloc>().add(
+                          UserBiometricAuthToggled(false),
+                        );
                       },
                     );
                   } else {
-                    context
-                        .read<UserBloc>()
-                        .add(UserBiometricAuthToggled(true));
+                    context.read<UserBloc>().add(
+                      UserBiometricAuthToggled(true),
+                    );
                   }
                 },
                 borderRadius: BorderRadius.circular(8),
@@ -86,9 +83,9 @@ class SettingsSection extends StatelessWidget {
                       !current.isBiometricAuthEnabled;
                 },
                 listener: (context, state) {
-                  context
-                      .read<UserBloc>()
-                      .add(const UserBiometricsSetupShown());
+                  context.read<UserBloc>().add(
+                    const UserBiometricsSetupShown(),
+                  );
                   showDialog(
                     context: context,
                     builder: (context) => const BiometricsSetupDialog(),
@@ -125,7 +122,9 @@ class SettingsSection extends StatelessWidget {
               const SizedBox(height: Insets.normal),
               InkWell(
                 onTap: () {
-                  UrlLauncherService.launchURL('https://healthwallet.me/#contact');
+                  UrlLauncherService.launchURL(
+                    'https://healthwallet.me/#contact',
+                  );
                 },
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
@@ -133,8 +132,8 @@ class SettingsSection extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        "Send us your feedback",
+                      Text(
+                        context.l10n.sendFeedback,
                         style: AppTextStyle.bodySmall,
                       ),
                       Assets.icons.externalLink.svg(

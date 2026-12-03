@@ -1,5 +1,6 @@
 import 'package:medbat/features/scan/domain/services/scan_log_buffer.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:medbat/core/l10n/l10n.dart';
 import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_diagnostic_report.dart';
 import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_encounter.dart';
 import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_patient.dart';
@@ -42,9 +43,13 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
       final persistedPaths = await persistImportedFiles(event.filePaths);
 
       if (persistedPaths.isEmpty) {
-        emit(state.copyWith(
-          status: const ScanStatus.failure(error: 'No valid files found'),
-        ));
+        emit(
+          state.copyWith(
+            status: ScanStatus.failure(
+              error: currentAppLocalizations.noValidFilesFound,
+            ),
+          ),
+        );
         return;
       }
 
@@ -52,12 +57,19 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
           ? await _autoReorderByPageNumber(persistedPaths)
           : persistedPaths;
 
-      await createSession(emit,
-          filePaths: orderedPaths, origin: ProcessingOrigin.import);
+      await createSession(
+        emit,
+        filePaths: orderedPaths,
+        origin: ProcessingOrigin.import,
+      );
     } catch (e) {
-      emit(state.copyWith(
-        status: ScanStatus.failure(error: 'Failed to import document: $e'),
-      ));
+      emit(
+        state.copyWith(
+          status: ScanStatus.failure(
+            error: currentAppLocalizations.failedToImportDocument('$e'),
+          ),
+        ),
+      );
     }
   }
 
@@ -68,9 +80,13 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
     emit(state.copyWith(status: const ScanStatus.loading()));
     try {
       if (event.documents.isEmpty) {
-        emit(state.copyWith(
-          status: const ScanStatus.failure(error: 'No readable files found'),
-        ));
+        emit(
+          state.copyWith(
+            status: ScanStatus.failure(
+              error: currentAppLocalizations.noReadableFilesFound,
+            ),
+          ),
+        );
         return;
       }
 
@@ -80,14 +96,20 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
       );
       ByteSessionStore.put(session.id, event.documents);
 
-      emit(state.copyWith(
-        status: ScanStatus.sessionCreated(session: session),
-        sessions: [session, ...state.sessions],
-      ));
+      emit(
+        state.copyWith(
+          status: ScanStatus.sessionCreated(session: session),
+          sessions: [session, ...state.sessions],
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        status: ScanStatus.failure(error: 'Failed to import document: $e'),
-      ));
+      emit(
+        state.copyWith(
+          status: ScanStatus.failure(
+            error: currentAppLocalizations.failedToImportDocument('$e'),
+          ),
+        ),
+      );
     }
   }
 
@@ -97,12 +119,16 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
     required ProcessingOrigin origin,
   }) async {
     final session = await scanRepository.createProcessingSession(
-        filePaths: filePaths, origin: origin);
+      filePaths: filePaths,
+      origin: origin,
+    );
 
-    emit(state.copyWith(
-      status: ScanStatus.sessionCreated(session: session),
-      sessions: [session, ...state.sessions],
-    ));
+    emit(
+      state.copyWith(
+        status: ScanStatus.sessionCreated(session: session),
+        sessions: [session, ...state.sessions],
+      ),
+    );
   }
 
   void onScanSessionChangedProgress(
@@ -125,31 +151,34 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
   ) async {
     try {
       if (event.session.isProcessing) {
-        emit(state.copyWith(
-          status: const ScanStatus.loading(),
-          deletingSessionId: event.session.id,
-        ));
+        emit(
+          state.copyWith(
+            status: const ScanStatus.loading(),
+            deletingSessionId: event.session.id,
+          ),
+        );
 
         try {
           await scanRepository.cancelGeneration();
           await scanRepository.waitForStreamCompletion();
-        } catch (e) {
-        }
+        } catch (e) {}
       }
 
       final newSessions = [...state.sessions]
         ..removeWhere((session) => session.id == event.session.id);
 
-      final updatedImageMap =
-          Map<String, List<String>>.from(state.sessionImagePaths)
-            ..remove(event.session.id);
+      final updatedImageMap = Map<String, List<String>>.from(
+        state.sessionImagePaths,
+      )..remove(event.session.id);
 
-      emit(state.copyWith(
-        sessions: newSessions,
-        sessionImagePaths: updatedImageMap,
-        status: const ScanStatus.initial(),
-        deletingSessionId: null,
-      ));
+      emit(
+        state.copyWith(
+          sessions: newSessions,
+          sessionImagePaths: updatedImageMap,
+          status: const ScanStatus.initial(),
+          deletingSessionId: null,
+        ),
+      );
 
       await scanRepository.deleteProcessingSession(event.session);
       ByteSessionStore.remove(event.session.id);
@@ -163,10 +192,12 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
         startNextPendingSession();
       }
     } on Exception catch (e) {
-      emit(state.copyWith(
-        status: ScanStatus.failure(error: e.toString()),
-        deletingSessionId: null,
-      ));
+      emit(
+        state.copyWith(
+          status: ScanStatus.failure(error: e.toString()),
+          deletingSessionId: null,
+        ),
+      );
     }
   }
 
@@ -179,15 +210,16 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
     );
 
     try {
-      final session =
-          state.sessions.firstWhere((s) => s.id == event.sessionId);
+      final session = state.sessions.firstWhere((s) => s.id == event.sessionId);
       final byteDocuments = ByteSessionStore.get(event.sessionId);
 
       if (byteDocuments != null && byteDocuments.isNotEmpty) {
-        emit(state.copyWith(
-          allImagePathsForOCR: const [],
-          displayedSessionId: event.sessionId,
-        ));
+        emit(
+          state.copyWith(
+            allImagePathsForOCR: const [],
+            displayedSessionId: event.sessionId,
+          ),
+        );
 
         if (anotherSessionProcessing &&
             session.status != ProcessingStatus.draft) {
@@ -199,12 +231,13 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
           if (canProcess) {
             add(ScanMappingInitiated(sessionId: event.sessionId));
           } else {
-            emit(state.copyWith(
-              status: const ScanStatus.failure(
-                error: 'Cloud AI is not available. Please sign in and enable '
-                    'cloud processing in settings.',
+            emit(
+              state.copyWith(
+                status: ScanStatus.failure(
+                  error: currentAppLocalizations.cloudAiUnavailable,
+                ),
               ),
-            ));
+            );
           }
         }
         return;
@@ -228,19 +261,19 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
         state.sessionImagePaths,
       )..[event.sessionId] = allImages;
 
-      emit(state.copyWith(
-        allImagePathsForOCR: allImages,
-        sessionImagePaths: updatedImageMap,
-      ));
+      emit(
+        state.copyWith(
+          allImagePathsForOCR: allImages,
+          sessionImagePaths: updatedImageMap,
+        ),
+      );
 
       if (anotherSessionProcessing &&
           session.status != ProcessingStatus.draft) {
         return;
       }
 
-      emit(state.copyWith(
-        displayedSessionId: event.sessionId,
-      ));
+      emit(state.copyWith(displayedSessionId: event.sessionId));
 
       if (session.status == ProcessingStatus.pending) {
         try {
@@ -264,23 +297,27 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
     ScanPagesReordered event,
     Emitter<ScanState> emit,
   ) async {
-    final sessionIndex =
-        state.sessions.indexWhere((s) => s.id == event.sessionId);
+    final sessionIndex = state.sessions.indexWhere(
+      (s) => s.id == event.sessionId,
+    );
     if (sessionIndex == -1) return;
 
-    final updatedSession = state.sessions[sessionIndex]
-        .copyWith(filePaths: event.reorderedPaths);
+    final updatedSession = state.sessions[sessionIndex].copyWith(
+      filePaths: event.reorderedPaths,
+    );
     final updatedSessions = [...state.sessions];
     updatedSessions[sessionIndex] = updatedSession;
 
-    final updatedImageMap =
-        Map<String, List<String>>.from(state.sessionImagePaths)
-          ..[event.sessionId] = event.reorderedPaths;
+    final updatedImageMap = Map<String, List<String>>.from(
+      state.sessionImagePaths,
+    )..[event.sessionId] = event.reorderedPaths;
 
-    emit(state.copyWith(
-      sessions: updatedSessions,
-      sessionImagePaths: updatedImageMap,
-    ));
+    emit(
+      state.copyWith(
+        sessions: updatedSessions,
+        sessionImagePaths: updatedImageMap,
+      ),
+    );
 
     await scanRepository.editProcessingSession(updatedSession);
   }
@@ -289,8 +326,9 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
     ScanResourceChanged event,
     Emitter<ScanState> emit,
   ) {
-    final activeSession =
-        state.sessions.firstWhere((s) => s.id == event.sessionId);
+    final activeSession = state.sessions.firstWhere(
+      (s) => s.id == event.sessionId,
+    );
 
     if (event.isDraftPatient == true) {
       MappingPatient draftPatient;
@@ -298,11 +336,13 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
 
       if (activeSession.patient.mode == ImportMode.linkExisting &&
           activeSession.patient.existing != null) {
-        draftPatient = activeSession.patient.draft ??
+        draftPatient =
+            activeSession.patient.draft ??
             MappingPatient.fromFhirResource(activeSession.patient.existing!);
         newMode = ImportMode.linkExisting;
         ScanLogBuffer.instance.log(
-          '[${DateTime.now().toIso8601String().substring(11, 23)}][ScanAI] patient modified: ${event.propertyKey} changed, will create new patient');
+          '[${DateTime.now().toIso8601String().substring(11, 23)}][ScanAI] patient modified: ${event.propertyKey} changed, will create new patient',
+        );
       } else {
         draftPatient = activeSession.patient.draft ?? const MappingPatient();
         newMode = activeSession.patient.mode;
@@ -312,9 +352,9 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
         emit,
         sessionId: event.sessionId,
         patient: StagedPatient(
-          draft: draftPatient
-                  .copyWithMap({event.propertyKey: event.newValue})
-              as MappingPatient,
+          draft:
+              draftPatient.copyWithMap({event.propertyKey: event.newValue})
+                  as MappingPatient,
           existing: activeSession.patient.existing,
           mode: newMode,
         ),
@@ -326,24 +366,28 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
     if (event.isDraftDiagnosticReport == true) {
       MappingDiagnosticReport draftReport =
           activeSession.diagnosticReport?.draft ??
-              const MappingDiagnosticReport();
+          const MappingDiagnosticReport();
 
       updateSession(
         emit,
         sessionId: event.sessionId,
-        diagnosticReport: (activeSession.diagnosticReport ??
-                const StagedDiagnosticReport())
-            .copyWith(
-                draft: draftReport.copyWithMap(
-                        {event.propertyKey: event.newValue})
-                    as MappingDiagnosticReport),
+        diagnosticReport:
+            (activeSession.diagnosticReport ?? const StagedDiagnosticReport())
+                .copyWith(
+                  draft:
+                      draftReport.copyWithMap({
+                            event.propertyKey: event.newValue,
+                          })
+                          as MappingDiagnosticReport,
+                ),
       );
       return;
     }
 
     if (event.isDraftEncounter == true) {
       final existingEncounter = activeSession.encounter.existing;
-      MappingEncounter draftEncounter = activeSession.encounter.draft ??
+      MappingEncounter draftEncounter =
+          activeSession.encounter.draft ??
           (existingEncounter != null
               ? MappingEncounter.fromFhirResource(existingEncounter)
               : const MappingEncounter());
@@ -352,33 +396,35 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
         emit,
         sessionId: event.sessionId,
         encounter: activeSession.encounter.copyWith(
-            draft: draftEncounter
-                    .copyWithMap({event.propertyKey: event.newValue})
-                as MappingEncounter),
+          draft:
+              draftEncounter.copyWithMap({event.propertyKey: event.newValue})
+                  as MappingEncounter,
+        ),
       );
       return;
     }
 
-    MappingResource updatedResource =
-        activeSession.resources[event.index].copyWithMap({
-      event.propertyKey: event.newValue,
-    });
+    MappingResource updatedResource = activeSession.resources[event.index]
+        .copyWithMap({event.propertyKey: event.newValue});
 
     final newResources = [...activeSession.resources];
     newResources[event.index] = updatedResource;
 
-    updateSession(emit,
-        sessionId: event.sessionId,
-        resources: newResources,
-        updateDb: true);
+    updateSession(
+      emit,
+      sessionId: event.sessionId,
+      resources: newResources,
+      updateDb: true,
+    );
   }
 
   void onScanPatientReverted(
     ScanPatientReverted event,
     Emitter<ScanState> emit,
   ) {
-    final activeSession =
-        state.sessions.firstWhere((s) => s.id == event.sessionId);
+    final activeSession = state.sessions.firstWhere(
+      (s) => s.id == event.sessionId,
+    );
     if (activeSession.patient.existing == null) return;
 
     updateSession(
@@ -396,23 +442,24 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
     ScanResourceRemoved event,
     Emitter<ScanState> emit,
   ) {
-    final activeSession =
-        state.sessions.firstWhere((s) => s.id == event.sessionId);
+    final activeSession = state.sessions.firstWhere(
+      (s) => s.id == event.sessionId,
+    );
     final newResources = [...activeSession.resources];
     newResources.removeAt(event.index);
 
-    updateSession(emit,
-        sessionId: event.sessionId,
-        resources: newResources,
-        updateDb: true);
+    updateSession(
+      emit,
+      sessionId: event.sessionId,
+      resources: newResources,
+      updateDb: true,
+    );
   }
 
-  void onScanResourcesAdded(
-    ScanResourcesAdded event,
-    Emitter<ScanState> emit,
-  ) {
-    final activeSession =
-        state.sessions.firstWhere((s) => s.id == event.sessionId);
+  void onScanResourcesAdded(ScanResourcesAdded event, Emitter<ScanState> emit) {
+    final activeSession = state.sessions.firstWhere(
+      (s) => s.id == event.sessionId,
+    );
 
     final List<MappingResource> newResources = [];
 
@@ -453,33 +500,35 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
       final entries = <_PageEntry>[];
 
       for (int i = 0; i < paths.length; i++) {
-        final text =
-            await ocrProcessingHelper.processOcrForImages([paths[i]]);
+        final text = await ocrProcessingHelper.processOcrForImages([paths[i]]);
         final match = pagePattern.firstMatch(text);
 
         if (match != null) {
           final pageNum = int.tryParse(match.group(1)!);
           final totalPages = int.tryParse(match.group(2)!);
           if (pageNum != null && totalPages != null) {
-            entries.add(_PageEntry(
-              path: paths[i],
-              pageNumber: pageNum,
-              totalPages: totalPages,
-              originalIndex: i,
-            ));
+            entries.add(
+              _PageEntry(
+                path: paths[i],
+                pageNumber: pageNum,
+                totalPages: totalPages,
+                originalIndex: i,
+              ),
+            );
             continue;
           }
         }
-        entries.add(_PageEntry(
-          path: paths[i],
-          pageNumber: null,
-          totalPages: null,
-          originalIndex: i,
-        ));
+        entries.add(
+          _PageEntry(
+            path: paths[i],
+            pageNumber: null,
+            totalPages: null,
+            originalIndex: i,
+          ),
+        );
       }
 
-      final detected =
-          entries.where((e) => e.pageNumber != null).toList();
+      final detected = entries.where((e) => e.pageNumber != null).toList();
       if (detected.length < 2) return paths;
 
       final totals = detected.map((e) => e.totalPages).toSet();

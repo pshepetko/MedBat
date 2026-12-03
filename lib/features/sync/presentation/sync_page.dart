@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:medbat/core/theme/app_color.dart';
 import 'package:medbat/core/theme/app_insets.dart';
@@ -47,10 +46,7 @@ class _SyncPageState extends State<SyncPage> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text(
-            'Sync',
-            style: AppTextStyle.titleMedium,
-          ),
+          title: Text(context.l10n.syncTitle, style: AppTextStyle.titleMedium),
           backgroundColor: context.colorScheme.inversePrimary,
           centerTitle: false,
           leading: IconButton(
@@ -77,7 +73,7 @@ class _SyncPageState extends State<SyncPage> {
           return Padding(
             padding: const EdgeInsets.all(16.0),
             child: QRScannerWidget(
-              cancelButtonText: 'Cancel',
+              cancelButtonText: context.l10n.cancel,
               onQRCodeDetected: (qrData) {
                 context.read<SyncBloc>().add(SyncData(qrData: qrData));
               },
@@ -95,7 +91,7 @@ class _SyncPageState extends State<SyncPage> {
               onCancel: () {
                 context.read<SyncBloc>().add(const SyncCancel());
               },
-              cancelButtonText: 'Cancel',
+              cancelButtonText: context.l10n.cancel,
             ),
           );
         }
@@ -113,10 +109,16 @@ class _SyncPageState extends State<SyncPage> {
                   const SizedBox(height: 12),
                   if (state.errorMessage != null)
                     _buildResultCard(
-                        context, state.errorMessage!, AppColors.error)
+                      context,
+                      state.errorMessage!,
+                      AppColors.error,
+                    )
                   else if (state.successMessage != null)
                     _buildResultCard(
-                        context, state.successMessage!, AppColors.success),
+                      context,
+                      state.successMessage!,
+                      AppColors.success,
+                    ),
                   _buildQRActionButtons(context, state),
                 ],
               ),
@@ -139,14 +141,14 @@ class _SyncPageState extends State<SyncPage> {
         children: [
           Assets.images.syncScanIlustration.svg(width: 140),
           const SizedBox(height: Insets.small),
-          const Text(
-            'Scan QR Code',
+          Text(
+            context.l10n.scanQrCodeTitle,
             style: AppTextStyle.buttonMedium,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Scan a QR code from your Fasten server to establish a secure connection.',
+          Text(
+            context.l10n.scanQrCodeDescription,
             style: AppTextStyle.labelLarge,
             textAlign: TextAlign.center,
           ),
@@ -172,10 +174,7 @@ class _SyncPageState extends State<SyncPage> {
                 children: [
                   Assets.icons.qrCode.svg(width: 16),
                   const SizedBox(width: 8),
-                  Text(
-                    context.l10n.scanCode,
-                    style: AppTextStyle.buttonSmall,
-                  )
+                  Text(context.l10n.scanCode, style: AppTextStyle.buttonSmall),
                 ],
               ),
             ),
@@ -197,32 +196,38 @@ class _SyncPageState extends State<SyncPage> {
             decoration: InputDecoration(
               hintText: context.l10n.pasteSyncDataHint,
               hintStyle: AppTextStyle.labelLarge.copyWith(
-                  color: context.isDarkMode
-                      ? Colors.white
-                      : AppColors.textPrimary.withValues(alpha: 0.6)),
+                color: context.isDarkMode
+                    ? Colors.white
+                    : AppColors.textPrimary.withValues(alpha: 0.6),
+              ),
               disabledBorder: OutlineInputBorder(
                 borderSide: BorderSide(
-                    color: context.isDarkMode
-                        ? Colors.white
-                        : AppColors.textPrimary.withValues(alpha: 0.2)),
+                  color: context.isDarkMode
+                      ? Colors.white
+                      : AppColors.textPrimary.withValues(alpha: 0.2),
+                ),
                 borderRadius: BorderRadius.circular(8),
               ),
               enabledBorder: OutlineInputBorder(
                 borderSide: BorderSide(
-                    color: context.isDarkMode
-                        ? Colors.white
-                        : AppColors.textPrimary.withValues(alpha: 0.2)),
+                  color: context.isDarkMode
+                      ? Colors.white
+                      : AppColors.textPrimary.withValues(alpha: 0.2),
+                ),
                 borderRadius: BorderRadius.circular(8),
               ),
               focusedBorder: OutlineInputBorder(
                 borderSide: BorderSide(
-                    color: context.isDarkMode
-                        ? Colors.white
-                        : AppColors.textPrimary.withValues(alpha: 0.2)),
+                  color: context.isDarkMode
+                      ? Colors.white
+                      : AppColors.textPrimary.withValues(alpha: 0.2),
+                ),
                 borderRadius: BorderRadius.circular(8),
               ),
-              contentPadding:
-                  const EdgeInsets.symmetric(vertical: 9, horizontal: 12),
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: 9,
+                horizontal: 12,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -231,9 +236,9 @@ class _SyncPageState extends State<SyncPage> {
             child: OutlinedButton(
               onPressed: state.isLoading
                   ? null
-                  : () => context
-                      .read<SyncBloc>()
-                      .add(SyncData(qrData: _manualCodeController.text)),
+                  : () => context.read<SyncBloc>().add(
+                      SyncData(qrData: _manualCodeController.text),
+                    ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: context.isDarkMode
                     ? Colors.white
@@ -248,18 +253,19 @@ class _SyncPageState extends State<SyncPage> {
                   ? const SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                      ),
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(context.l10n.connect,
-                      style: AppTextStyle.buttonSmall
-                          .copyWith(color: context.colorScheme.primary)),
+                  : Text(
+                      context.l10n.connect,
+                      style: AppTextStyle.buttonSmall.copyWith(
+                        color: context.colorScheme.primary,
+                      ),
+                    ),
             ),
           ),
           const SizedBox(height: 12),
           if (state.errorMessage != null)
-            _buildResultCard(context, state.errorMessage!, AppColors.error)
+            _buildResultCard(context, state.errorMessage!, AppColors.error),
         ],
       ),
     );
@@ -274,17 +280,23 @@ class _SyncPageState extends State<SyncPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Server connection',
-              style: AppTextStyle.bodyMedium,
-            ),
+            Text(context.l10n.serverConnection, style: AppTextStyle.bodyMedium),
             const SizedBox(height: 8),
             _buildDetailRow(
-                context, 'Server', state.syncQrData!.serverBaseUrls.first),
-            _buildDetailRow(context, 'Expires',
-                state.syncQrData?.tokenMeta.formattedExpiration ?? ''),
-            _buildDetailRow(context, 'Last synced',
-                DateFormatUtils.getSincePretty(lastSyncTime))
+              context,
+              context.l10n.serverLabel,
+              state.syncQrData!.serverBaseUrls.first,
+            ),
+            _buildDetailRow(
+              context,
+              context.l10n.expiresLabel,
+              state.syncQrData?.tokenMeta.formattedExpiration ?? '',
+            ),
+            _buildDetailRow(
+              context,
+              context.l10n.lastSynced,
+              DateFormatUtils.getSincePretty(lastSyncTime, context.l10n),
+            ),
           ],
         ),
       ),
@@ -299,17 +311,9 @@ class _SyncPageState extends State<SyncPage> {
         children: [
           SizedBox(
             width: 100,
-            child: Text(
-              '$label:',
-              style: AppTextStyle.labelLarge,
-            ),
+            child: Text('$label:', style: AppTextStyle.labelLarge),
           ),
-          Expanded(
-            child: Text(
-              value,
-              style: AppTextStyle.labelLarge,
-            ),
-          ),
+          Expanded(child: Text(value, style: AppTextStyle.labelLarge)),
         ],
       ),
     );
@@ -324,11 +328,7 @@ class _SyncPageState extends State<SyncPage> {
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
             child: Row(
               children: [
-                Icon(
-                  Icons.error_outline,
-                  color: color,
-                  size: 16,
-                ),
+                Icon(Icons.error_outline, color: color, size: 16),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -369,7 +369,9 @@ class _SyncPageState extends State<SyncPage> {
                     )
                   : Assets.icons.renewSync.svg(width: 16),
               label: Text(
-                state.isLoading ? 'Syncing...' : 'Sync Data',
+                state.isLoading
+                    ? context.l10n.syncingEllipsis
+                    : context.l10n.syncData,
                 style: AppTextStyle.buttonSmall,
               ),
               style: ElevatedButton.styleFrom(
@@ -393,9 +395,12 @@ class _SyncPageState extends State<SyncPage> {
               context.read<SyncBloc>().add(const SyncScanNewPressed());
             },
             icon: Icon(Icons.refresh, color: context.colorScheme.primary),
-            label: Text(context.l10n.scanNewQRCode,
-                style: AppTextStyle.buttonSmall
-                    .copyWith(color: context.colorScheme.primary)),
+            label: Text(
+              context.l10n.scanNewQRCode,
+              style: AppTextStyle.buttonSmall.copyWith(
+                color: context.colorScheme.primary,
+              ),
+            ),
             style: OutlinedButton.styleFrom(
               foregroundColor: context.isDarkMode
                   ? Colors.white
@@ -430,8 +435,7 @@ class _SyncPageState extends State<SyncPage> {
           Future.delayed(const Duration(milliseconds: 400), () {
             try {
               context.read<SyncBloc>().add(const TriggerTutorial());
-            } catch (e) {
-            }
+            } catch (e) {}
           });
         }
       },

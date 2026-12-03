@@ -271,8 +271,7 @@ mixin IdCardScanMixin<T extends StatefulWidget> on State<T> {
       showScanQualityMessage(true);
     } else {
       setState(() {
-        scanMessage =
-            'Verify the details are correct. Retry scanning if needed.';
+        scanMessage = context.l10n.verifyScanDetails;
       });
     }
   }
@@ -281,8 +280,8 @@ mixin IdCardScanMixin<T extends StatefulWidget> on State<T> {
     if (!mounted) return;
     setState(() {
       scanMessage = partial
-          ? 'Some fields could not be read. Try a clearer photo.'
-          : 'Could not read the document. Retake with better lighting.';
+          ? context.l10n.scanSomeFieldsUnreadable
+          : context.l10n.scanDocumentUnreadable;
       scanCompleted = true;
     });
   }

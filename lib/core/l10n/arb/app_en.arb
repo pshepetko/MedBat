@@ -683,5 +683,1020 @@
     "aiCloudActiveTitle": "Cloud AI active",
     "aiCloudActiveDescription": "Documents will be processed in the cloud. A local model is not required.",
     "aiCloudModelLabel": "Cloud model",
-    "aiLocalSettingsCloudInfo": "Local performance settings are hidden while cloud AI is active."
+    "aiLocalSettingsCloudInfo": "Local performance settings are hidden while cloud AI is active.",
+    "showLess": "Show Less",
+    "importLabel": "Import",
+    "heartRate": "Heart Rate",
+    "bloodPressure": "Blood Pressure",
+    "temperature": "Temperature",
+    "bloodOxygen": "Blood Oxygen",
+    "respiratoryRate": "Respiratory Rate",
+    "weight": "Weight",
+    "height": "Height",
+    "bmi": "BMI",
+    "bloodGlucose": "Blood Glucose",
+    "systolicBloodPressure": "Systolic Blood Pressure",
+    "diastolicBloodPressure": "Diastolic Blood Pressure",
+    "allergies": "Allergies",
+    "medications": "Medications",
+    "healthIssues": "Health Issues",
+    "immunizations": "Immunizations",
+    "careTeam": "Care Team",
+    "clinicalNotes": "Clinical Notes",
+    "files": "Files",
+    "labResults": "Lab Results",
+    "facilities": "Facilities",
+    "healthGoals": "Health Goals",
+    "demographics": "Demographics",
+    "procedures": "Procedures",
+    "healthInsurance": "Health Insurance",
+    "noRecordsSelected": "No records selected",
+    "select": "Select",
+    "selectedRecordsCount": "{count, plural, =1{1 record selected} other{{count} records selected}}",
+    "@selectedRecordsCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "recordDetails": "Record Details",
+    "encounterDetails": "Encounter details",
+    "relatedResources": "Related resources",
+    "viewDocument": "View Document",
+    "basicInformation": "Basic Information",
+    "contactInformation": "Contact Information",
+    "additionalInformation": "Additional Information",
+    "status": "Status",
+    "dateOfBirth": "Date of Birth",
+    "birthSex": "Birth Sex",
+    "maritalStatus": "Marital Status",
+    "race": "Race",
+    "ethnicity": "Ethnicity",
+    "address": "Address",
+    "phone": "Phone",
+    "email": "Email",
+    "multipleBirth": "Multiple Birth",
+    "mothersMaidenName": "Mother's Maiden Name",
+    "birthPlace": "Birth Place",
+    "identifiers": "Identifiers",
+    "medicalRecordNumber": "Medical Record Number",
+    "driversLicenseNumber": "Driver's License Number",
+    "passportNumber": "Passport Number",
+    "generalPractitioner": "General Practitioner",
+    "managingOrganization": "Managing Organization",
+    "birthDate": "Birth Date",
+    "relationship": "Relationship",
+    "qualification": "Qualification",
+    "languages": "Languages",
+    "fax": "Fax",
+    "period": "Period",
+    "lastUpdated": "Last Updated",
+    "category": "Category",
+    "members": "Members",
+    "reason": "Reason",
+    "notes": "Notes",
+    "unknown": "Unknown",
+    "active": "Active",
+    "inactive": "Inactive",
+    "yes": "Yes",
+    "no": "No",
+    "birthOrder": "Yes (Birth order: {index})",
+    "@birthOrder": {
+        "placeholders": {
+            "index": {
+                "type": "int"
+            }
+        }
+    },
+    "adverseEvent": "Adverse Event",
+    "binary": "Binary",
+    "claim": "Claim",
+    "coverage": "Coverage",
+    "documentReference": "Document",
+    "encounter": "Encounter",
+    "explanationOfBenefit": "Explanation of Benefit",
+    "goal": "Goal",
+    "immunization": "Immunization",
+    "location": "Location",
+    "media": "Media",
+    "medication": "Medication",
+    "medicationAdministration": "Medication Administration",
+    "medicationDispense": "Medication Dispense",
+    "medicationRequest": "Medication Request",
+    "practitionerRole": "Practitioner Role",
+    "relatedPerson": "Related Person",
+    "serviceRequest": "Service Request",
+    "specimen": "Specimen",
+    "generalResource": "Resource",
+    "documentImportUnavailableWeb": "Document import is not available in the web version yet. Please use the mobile or desktop app.",
+    "imageImportUnavailableWeb": "Image import is not available in the web version yet. Please use the mobile or desktop app.",
+    "failedToImportDocuments": "Failed to import documents. Please try again.",
+    "failedToImportImages": "Failed to import images. Please try again.",
+    "selectRecordsBeforeSharing": "Select records\nbefore sharing",
+    "deleteResourceType": "Delete {type}",
+    "@deleteResourceType": {
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "deleteRelatedSuffix": "+ {count} related",
+    "@deleteRelatedSuffix": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "viewRelated": "View Related",
+    "hideRelated": "Hide Related",
+    "loadingRelatedResources": "Loading related resources...",
+    "noRelatedResourcesFound": "No related resources found",
+    "noRelatedResourcesFoundForEncounter": "No related resources found for this encounter",
+    "filters": "Filters",
+    "timeRange": "Time Range",
+    "applyFilters": "Apply filters",
+    "recordType": "Record type",
+    "selectedRange": "Selected Range",
+    "noRangeSelected": "No range selected",
+    "startDate": "Start",
+    "endDate": "End",
+    "day": "Day",
+    "month": "Month",
+    "year": "Year",
+    "clearDateRange": "Clear data range",
+    "dateFromPrefix": "From",
+    "dateUntilPrefix": "Until",
+    "dateLabel": "Date",
+    "endDateAfterStartDate": "End date must be after start date",
+    "mediaInfo": "Media Info",
+    "linkToEncounter": "Link to Encounter",
+    "noPdfDataAvailable": "No PDF data available",
+    "errorLoadingPdf": "Error loading PDF: {error}",
+    "@errorLoadingPdf": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "errorOnPage": "Error on page {page}: {error}",
+    "@errorOnPage": {
+        "placeholders": {
+            "page": {
+                "type": "String"
+            },
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "failedToLoadPdfDocument": "Failed to load PDF document",
+    "mediaInformation": "Media Information",
+    "titleLabel": "Title:",
+    "typeLabel": "Type:",
+    "fileSizeLabel": "File Size:",
+    "createdLabel": "Created:",
+    "resourceIdLabel": "Resource ID:",
+    "close": "Close",
+    "linkMediaToEncounterDescription": "Link this media resource to an encounter:",
+    "encounterIdLabel": "Encounter ID",
+    "encounterIdHint": "e.g., encounter-123",
+    "mediaLinkedToEncounterSuccessfully": "Media linked to encounter successfully",
+    "failedToLinkMedia": "Failed to link media: {error}",
+    "@failedToLinkMedia": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "link": "Link",
+    "webAttachUnavailable": "Attaching files is not available in the web version yet. Please use the mobile or desktop app.",
+    "couldNotReadSelectedFile": "Could not read the selected file. Please try again.",
+    "failedToAttachFile": "Failed to attach file. Please try again.",
+    "couldNotOpenFile": "Could not open file: {message}",
+    "@couldNotOpenFile": {
+        "placeholders": {
+            "message": {
+                "type": "String"
+            }
+        }
+    },
+    "errorOpeningFile": "Error opening file: {error}",
+    "@errorOpeningFile": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "failedToLoadImage": "Failed to load image",
+    "timeJustNow": "Just now",
+    "timeMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+    "@timeMinutesAgo": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "timeHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+    "@timeHoursAgo": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "timeDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+    "@timeDaysAgo": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "chooseRecordsForDashboard": "Choose the records you want to see on your dashboard.",
+    "selectAtLeastOneRecordType": "Select at least one record type to continue.",
+    "chooseVitalsForDashboard": "Choose the vitals you want to see on your dashboard.",
+    "selectAtLeastOneVital": "Select at least one vital sign to continue.",
+    "exportIpsPdf": "Export IPS (PDF)",
+    "addIpsToAppleWallet": "Add IPS to Apple Wallet",
+    "addIpsToGoogleWallet": "Add IPS to Google Wallet",
+    "gotIt": "Got it",
+    "userFallback": "User",
+    "sources": "Sources",
+    "allSources": "All Sources",
+    "uploadedOn": "Uploaded {date}",
+    "@uploadedOn": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "deleteSourceConfirm": "Are you sure you want to delete\n\"{name}\"?",
+    "@deleteSourceConfirm": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "notifications": "Notifications",
+    "noNotifications": "No notifications",
+    "processingDone": "Processing done",
+    "downloadingProgress": "Downloading... {progress}%",
+    "@downloadingProgress": {
+        "placeholders": {
+            "progress": {
+                "type": "String"
+            }
+        }
+    },
+    "cancelDownload": "Cancel Download",
+    "cancelDownloadConfirm": "Are you sure you want to cancel the AI Model download? You can restart it later.",
+    "continueLabel": "Continue",
+    "emergencyMedicalId": "Emergency Medical ID",
+    "emergencyPhone": "Emergency Phone",
+    "medicalConditions": "Medical Conditions",
+    "importFile": "Import file",
+    "importDocument": "Import Document",
+    "pickImageFromGallery": "Pick Image from Gallery",
+    "scanDocument": "Scan Document",
+    "activeImportSessions": "Active import sessions:",
+    "activeScanSessions": "Active scan sessions:",
+    "noImportsYet": "No imports yet",
+    "noScansYet": "No scans yet",
+    "importOrScanDocuments": "Import or scan documents to get started",
+    "scanOrImportDocuments": "Scan or import documents to get started",
+    "noReadableFilesSelected": "No readable files were selected.",
+    "openingScanner": "Opening scanner...",
+    "deleteResources": "Delete Resources",
+    "switchToDiagnosticReport": "Switch to Diagnostic Report",
+    "switchToEncounter": "Switch to Encounter",
+    "continueWithoutAiBackground": "Continue without AI (download in background)",
+    "continueUsingApp": "Continue using app",
+    "attachDocumentWithoutProcessing": "I want to attach the document without processing",
+    "downloadInBackgroundHint": "You can navigate away - download will continue in background.\nCheck notifications for progress.",
+    "documentPreview": "Document Preview",
+    "fileNotFound": "File not found",
+    "fileIsEmpty": "File is empty",
+    "filePathLabel": "Path: {path}",
+    "@filePathLabel": {
+        "placeholders": {
+            "path": {
+                "type": "String"
+            }
+        }
+    },
+    "previewDocument": "Preview document",
+    "summaryTitle": "Summary",
+    "totalPagesAvailable": "Total: {count} pages available for processing",
+    "@totalPagesAvailable": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "download": "Download",
+    "tapToSelect": "Tap to select",
+    "logsTitle": "Logs",
+    "fileLabel": "File",
+    "logsCopied": "Logs copied",
+    "waitingForLogs": "Waiting for logs...",
+    "cameraPermissionRequiredTitle": "Camera Permission Required",
+    "cameraPermissionRequiredMessage": "This app needs camera access to scan. Please grant permission to continue.",
+    "cameraPermissionDeniedTitle": "Camera Permission Denied",
+    "cameraPermissionDeniedMessage": "Camera permission has been permanently denied. Please enable it in Settings to use the scanner.",
+    "attachedDocumentsToEncounter": "Successfully attached {count} documents to the encounter.",
+    "@attachedDocumentsToEncounter": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "viewRecords": "View Records",
+    "errorTitle": "Error",
+    "somethingWentWrong": "Something went wrong",
+    "canceling": "Canceling...",
+    "waitingForAi": "Waiting for AI to finish...",
+    "deleteSessionTitle": "Delete Session",
+    "deleteSessionMessage": "Are you sure you want to delete this session?",
+    "delete": "Delete",
+    "create": "Create",
+    "currentPatientSource": "Current Patient & Source",
+    "patientSourceInformation": "Patient & Source Information",
+    "noPatientsAvailable": "No patients available",
+    "selectPatient": "Select patient",
+    "searchEncounters": "Search encounters...",
+    "noEncountersFound": "No encounters found",
+    "createEncounterFirstHint": "Create a new encounter first or select a different patient.",
+    "createEncounter": "Create Encounter",
+    "newEncounterWithName": "New encounter: {name}",
+    "@newEncounterWithName": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "encounterName": "Encounter name",
+    "pleaseEnterEncounterName": "Please enter an encounter name",
+    "enterEncounterName": "Enter encounter name",
+    "statusPending": "Pending",
+    "statusProcessingPatient": "Processing Patient",
+    "statusPatientExtracted": "Patient Extracted",
+    "statusDraft": "Draft",
+    "statusCancelled": "Cancelled",
+    "mediumConfidence": "Medium confidence",
+    "lowConfidence": "Low confidence",
+    "mappingOrganizationName": "Organization Name",
+    "mappingConditionName": "Condition Name",
+    "mappingOnsetDate": "Onset Date",
+    "mappingClinicalStatus": "Clinical Status",
+    "mappingMedicationName": "Medication Name",
+    "mappingDosage": "Dosage",
+    "mappingObservationName": "Observation name",
+    "mappingValue": "Value",
+    "mappingUnit": "Unit",
+    "mappingReferenceRange": "Reference Range",
+    "mappingReportName": "Report Name",
+    "mappingConclusion": "Conclusion",
+    "mappingIssuedDate": "Issued Date",
+    "mappingSubstance": "Substance",
+    "mappingManifestation": "Manifestation",
+    "mappingPractitionerName": "Practitioner Name",
+    "mappingSpecialty": "Specialty",
+    "mappingIdentifier": "Identifier",
+    "mappingProcedureName": "Procedure Name",
+    "mappingPerformedDate": "Performed Date",
+    "mappingStartDate": "Start Date",
+    "bloodPressurePanel": "Blood Pressure Panel",
+    "noPatientsAvailableYet": "No patients are available yet. Please create a patient first.",
+    "unableToLoadPatients": "Unable to load patients. Please try again.",
+    "chooseJsonFileWithFhir": "Please choose a .json file containing FHIR resources.",
+    "selectedFileNotFound": "The selected file could not be found.",
+    "selectedFileCouldNotBeRead": "The selected file could not be read.",
+    "selectedFileTooLarge": "The selected file is too large. The maximum size is 25 MB.",
+    "selectedFileNotUtf8": "The selected file is not valid UTF-8 text.",
+    "failedToReadSelectedFile": "Failed to read the selected file.",
+    "selectPatientBeforeImport": "Please select a patient before importing.",
+    "chooseJsonFileBeforeImport": "Please choose a .json file before importing.",
+    "importFailedCheckFile": "Import failed. Please check the file and try again.",
+    "importCompleted": "Import completed",
+    "importedResourcesForPatient": "{count, plural, =1{1 resource imported for {name}.} other{{count} resources imported for {name}.}}",
+    "@importedResourcesForPatient": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "skippedPatientResources": "{count, plural, =1{1 Patient resource from the file was linked to the selected patient instead of creating duplicates.} other{{count} Patient resources from the file were linked to the selected patient instead of creating duplicates.}}",
+    "@skippedPatientResources": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "importFhirFile": "Import FHIR file",
+    "chooseJsonFileHint": "Choose a .json file with FHIR resources and select the patient these resources belong to.",
+    "loadingPatients": "Loading patients...",
+    "openingFilePicker": "Opening file picker...",
+    "chooseJsonFile": "Choose .json file",
+    "chooseAnotherFile": "Choose another file",
+    "scanQrCodeTitle": "Scan QR Code",
+    "scanQrCodeDescription": "Scan a QR code from your Fasten server to establish a secure connection.",
+    "serverConnection": "Server connection",
+    "serverLabel": "Server",
+    "expiresLabel": "Expires",
+    "syncingEllipsis": "Syncing...",
+    "syncSuccessMessage": "Data was successfully synced!",
+    "syncErrorConnection": "Connection failed. Please check your network and try again.",
+    "syncErrorEndpoint": "Sync endpoint not found. Please check server configuration.",
+    "syncErrorAuth": "Authentication failed. Please check your token.",
+    "syncErrorFormat": "Invalid sync data format",
+    "syncErrorGeneric": "Data sync failed: {error}",
+    "@syncErrorGeneric": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "cameraAccessHttps": "Camera access requires HTTPS or localhost.",
+    "cameraPreviewInitFailed": "Unable to initialise the camera preview.",
+    "cameraNoFrames": "The camera did not start producing frames. Please try again.",
+    "cameraPreviewNotReady": "The camera preview is not ready yet. Please try again.",
+    "failedToCapturePhoto": "Failed to capture the photo. Please try again.",
+    "cameraAccessDeniedBrowser": "Camera access was denied. Allow camera access in your browser and try again.",
+    "noCameraFound": "No camera was found on this device.",
+    "cameraInUse": "The camera is already in use by another application.",
+    "unableToAccessCameraRetry": "Unable to access the camera. Please try again.",
+    "switchCamera": "Switch camera",
+    "takePhoto": "Take photo",
+    "failedToCreateEncounter": "Failed to create encounter: {error}",
+    "@failedToCreateEncounter": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "unknownPatient": "Unknown Patient",
+    "attachedDocuments": "Attached Documents",
+    "failedToAttachDocuments": "Failed to attach documents: {error}",
+    "@failedToAttachDocuments": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "scanNotSupported": "Document scanning is not supported on this platform.",
+    "failedToSavePdf": "Failed to save PDF",
+    "scannerError": "Scanner error: {message}",
+    "@scannerError": {
+        "placeholders": {
+            "message": {
+                "type": "String"
+            }
+        }
+    },
+    "unknownErrorOccurred": "Unknown error occurred",
+    "scanCancelled": "Document scanning was cancelled",
+    "scannerNotAvailable": "Document scanner is not available on this device",
+    "cameraPermissionRequired": "Camera permission is required. Please allow camera access when prompted.",
+    "cameraPermissionRequiredShort": "Camera permission is required. Please allow camera access.",
+    "unableToAccessCamera": "Unable to access camera. Please ensure your camera is working.",
+    "failedToScan": "Failed to scan. Please try again.",
+    "noImagesGenerated": "No images were generated from the scan. Please try scanning again.",
+    "cloudAiUnavailable": "Cloud AI is not available. Please sign in and enable cloud processing in settings.",
+    "noValidFilesFound": "No valid files found",
+    "noReadableFilesFound": "No readable files found",
+    "failedToImportDocument": "Failed to import document: {error}",
+    "@failedToImportDocument": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "patientInfoExtracted": "{source} patient info extracted",
+    "@patientInfoExtracted": {
+        "placeholders": {
+            "source": {
+                "type": "String"
+            }
+        }
+    },
+    "documentLabel": "Document",
+    "modelCheckError": "An error appeared while checking model existence",
+    "downloadingModel": "Downloading {name}",
+    "@downloadingModel": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "startingDownload": "Starting download...",
+    "modelReady": "{name} Ready",
+    "@modelReady": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "modelDownloaded": "{name} has been downloaded successfully.",
+    "@modelDownloaded": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "downloadFailed": "Download failed",
+    "downloadFailedTitle": "Download Failed",
+    "downloadFailedDescription": "AI model download failed. Please check your connection and try again.",
+    "downloadCancelled": "Download Cancelled",
+    "downloadInterrupted": "The download was interrupted. Please try again.",
+    "aiModelDownloadCancelled": "AI Model Download Cancelled",
+    "pageOfTotal": "{current} of {total}",
+    "@pageOfTotal": {
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "copy": "Copy",
+    "clear": "Clear",
+    "shareStatusReady": "Ready to share",
+    "shareStatusEnablePermissions": "Please enable permissions in Settings",
+    "shareStatusSelectionRequired": "Please select at least one record",
+    "shareStatusScanningDevices": "Scanning for devices...",
+    "shareStatusLookingForDevices": "Looking for nearby devices...",
+    "shareStatusPreparingRecords": "Preparing records...",
+    "shareStatusFailedPrepareFiles": "Failed to prepare files for sending",
+    "shareStatusConnectingTo": "Connecting to {name}...",
+    "@shareStatusConnectingTo": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "shareStatusTransferring": "Transferring {percent}%",
+    "@shareStatusTransferring": {
+        "placeholders": {
+            "percent": {
+                "type": "int"
+            }
+        }
+    },
+    "shareStatusMonitoringViewing": "Receiver is viewing records - monitoring session",
+    "shareStatusWaitingForAccept": "Records sent - waiting for receiver to accept",
+    "shareStatusTransferFailed": "Transfer failed",
+    "shareStatusTransferCancelled": "Transfer cancelled",
+    "shareStatusInvitationRejected": "Invitation rejected",
+    "shareStatusFailedParseData": "Failed to parse received data",
+    "shareStatusProcessingReceived": "Processing received records...",
+    "shareStatusFailedParseFile": "Failed to parse received file",
+    "shareStatusViewingRecordsFrom": "Viewing {count} records from {name}",
+    "@shareStatusViewingRecordsFrom": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "shareStatusViewingRecordsCount": "Viewing {count} records",
+    "@shareStatusViewingRecordsCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "shareStatusExitConfirm": "Are you sure you want to exit? Data will be deleted.",
+    "shareStatusDataDeleted": "Data has been securely deleted",
+    "shareStatusSessionExpired": "Session expired",
+    "shareStatusTerminatingRemote": "Terminating remote session...",
+    "shareStatusSessionTerminated": "Session terminated",
+    "shareStatusRemoteSessionTerminated": "Remote session terminated",
+    "shareStatusExtensionDeclined": "Extension request was declined",
+    "shareStatusReceiverDeclined": "Receiver declined invitation",
+    "shareStatusNoData": "No data available",
+    "shareIncomingHealthRecords": "Incoming Health Records",
+    "shareWantsToShareHealthRecords": "{deviceName} wants to share health records with you",
+    "@shareWantsToShareHealthRecords": {
+        "placeholders": {
+            "deviceName": {
+                "type": "String"
+            }
+        }
+    },
+    "sharePermissionExplanationIos": "To share records with nearby devices, MedBat needs access to:\n\n• Bluetooth - to discover and connect to nearby devices\n\nThis allows you to securely share health records with other devices nearby.",
+    "sharePermissionExplanationAndroid": "To share records with nearby devices, MedBat needs access to:\n\n• Bluetooth - to discover and connect to nearby devices\n• Location/Nearby Devices - required by Android to scan for Bluetooth and WiFi Direct devices\n\nYour location is never stored or transmitted.",
+    "sharePermissionDeniedMessage": "Please grant all permissions to share records with nearby devices.",
+    "sharePermissionPermanentlyDeniedMessage": "Some permissions were denied. Please enable them in Settings to use this feature.",
+    "shareProximity": "Share Proximity",
+    "shareProximityAdvertise": "Advertise to nearby devices",
+    "allow": "Allow",
+    "sendFeedback": "Send us your feedback",
+    "aiModelDownloadBackground": "Download continues in background",
+    "verifyScanDetails": "Verify the details are correct. Retry scanning if needed.",
+    "scanSomeFieldsUnreadable": "Some fields could not be read. Try a clearer photo.",
+    "scanDocumentUnreadable": "Could not read the document. Retake with better lighting.",
+    "aiModelAdvancedName": "Advanced Medical",
+    "aiModelStandardName": "Standard",
+    "aiModelAdvancedDescription": "Higher accuracy, larger download (~2.5 GB)",
+    "aiModelStandardDescription": "Fast and lightweight (~1.1 GB)",
+    "areYouSure": "Are you sure?",
+    "selectAtLeastOneItem": "Select at least one item to continue.",
+    "couldNotOpenPdf": "Could not open PDF: {message}",
+    "@couldNotOpenPdf": {
+        "placeholders": {
+            "message": {
+                "type": "String"
+            }
+        }
+    },
+    "errorOpeningPdf": "Error opening PDF: {error}",
+    "@errorOpeningPdf": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "notViewableFile": "This resource is not a viewable file",
+    "noFilePathFound": "No file path found",
+    "countryAustria": "Austria",
+    "countryFrance": "France",
+    "countryGermany": "Germany",
+    "countryItaly": "Italy",
+    "countryNetherlands": "Netherlands",
+    "countryPoland": "Poland",
+    "countryRomania": "Romania",
+    "countrySpain": "Spain",
+    "countrySweden": "Sweden",
+    "countrySwitzerland": "Switzerland",
+    "countryUnitedKingdom": "United Kingdom",
+    "countryUnitedStates": "United States",
+    "privacyEffectiveDateValue": "September 1, 2025",
+    "privacyCorePrincipleIntroBefore": "The most important thing to know is that we, the developers of ",
+    "privacyCorePrincipleIntroAfter": ", do not collect, store, or have access to any of your personal or health information. Our app operates entirely on your device.",
+    "privacyNoCloudProcessing": "✅ No Cloud Processing: All calculations, data organization, and other functions happen locally on your phone or tablet.",
+    "privacyNoDeveloperAccess": "✅ No Developer Access: We cannot see, access, or export your data. It is never sent to our servers.",
+    "privacyYouAreInControl": "✅ You Are in Control: Your information is stored securely within the app's private storage on your device, which only you can access.",
+    "privacyNotCollectIntroBefore": "To be perfectly clear, our app is intentionally built to avoid accessing your personal data. We ",
+    "privacyDoNot": "do not",
+    "privacyNotCollectIntroAfter": " collect, store, link, or process any information that can be tied to you.",
+    "privacyPersonalIdentifiers": "Personal Identifiers: We do not access or store your name, email address, phone number, contacts, or any other personal account information from your device.",
+    "privacyHealthInformation": "Health Information: Any health records, medical conditions, medications, or other data you import remain yours alone. We cannot access them.",
+    "privacyNoCrossReferencingBefore": "No Cross-Referencing: The app operates in isolation. It ",
+    "privacyDoesNot": "does not",
+    "privacyNoCrossReferencingAfter": " scan, index, or cross-reference your health data with any other personal information on your phone (like your contacts list, name, or phone number). Its only job is to organize the records you provide to it.",
+    "privacyUsageAnalytics": "Usage Analytics: We do not track how you use the app, which buttons you tap, or how long you spend on certain screens.",
+    "privacyOnlyDataProcessedBefore": "The only data processed by the app is the health information ",
+    "privacyYouChooseToImport": "you choose to import",
+    "privacyOnlyDataProcessedAfter": " into it. This can be done in the following ways:",
+    "privacyAddDocuments": "You can add health documents (such as PDFs of lab results or clinic summaries) directly into the app using standard mobile operating system features:",
+    "privacyScanningBullet": "Scanning: Using your device's camera to scan a physical document from within the app.",
+    "privacyShareActionBefore": "Share Action Sheet: Selecting a file from another app (like your email, photos, or file manager) and \"sharing\" it directly to ",
+    "privacyShareActionAfter": ".",
+    "privacyLocalProcessingBefore": "Once a document is imported, the app processes it locally on your device in the background. It structures the information according to the ",
+    "privacyLocalProcessingAfter": " standard to make it useful and organized. This entire process happens on your device; the document and the structured data never leave it.",
+    "privacyFastenIntroBefore": "Our app allows you to consolidate your health records by connecting to ",
+    "privacyFastenIntroAfter": ", a transparent, open-source platform.",
+    "privacyFastenOpenSource": "Open-Source and On-Premises: FastenHealth OnPrem is open-source software that you or a trusted entity controls. This provides an exceptional level of privacy.",
+    "privacyFastenDownloadBefore": "Direct-to-Device Download: When you authorize the connection, your health records are downloaded ",
+    "privacyFastenDownloadBold": "directly from your FastenHealth OnPrem instance to your device",
+    "privacyFastenDownloadAfter": ". Our app is only a conduit; your data never passes through our servers.",
+    "privacyDataUseIntro": "Since all your data resides on your device, it is only \"used\" by the app to help you organize and view your records. This includes:",
+    "privacyProcessBullet": "Processing and structuring imported or scanned documents.",
+    "privacyDisplayBullet": "Displaying your health records, lab results, and medication history to you.",
+    "privacyNoAdvertising": "We do not use your information for advertising, research, or any other purpose.",
+    "privacyStorageBullet": "Storage: All your data is stored in the app's secure, sandboxed storage on your device. It is as secure as your device itself. We strongly recommend you protect your device with a passcode, Face ID, or other biometric security.",
+    "privacySharingBullet": "Sharing: We do not and cannot share your data with anyone because we don't have it. If you choose to export or share your data from the app, you are in complete control of where it goes.",
+    "privacyDeletionBullet": "Deletion: You can delete your information at any time from within the app. Deleting the app from your device will also permanently delete all data it has stored.",
+    "privacyChildrensContent": "Our service is not directed to individuals under the age of 16, in accordance with the General Data Protection Regulation (GDPR) as applicable in Romania and across the EU. We do not knowingly collect personal information from children. If you become aware that a child has provided us with personal information, please contact us.",
+    "privacyChangesContent": "We may update this policy from time to time. If we make any material changes, we will notify you through the app or by other means so you can review the changes before they take effect.",
+    "privacyContactIntro": "If you have any questions or concerns about this Privacy Policy, please contact us at:",
+    "shareStatusWaitingForSender": "Waiting for sender...",
+    "shareStatusReceivingFrom": "Receiving records from {name}...",
+    "@shareStatusReceivingFrom": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "optionalFieldLabel": "{label} (optional)",
+    "@optionalFieldLabel": {
+        "placeholders": {
+            "label": {
+                "type": "String"
+            }
+        }
+    },
+    "fieldRangeAppliesTo": "Range Applies To",
+    "fieldServicePeriod": "Service Period",
+    "fieldEducationProvided": "Education Provided",
+    "fieldVisitType": "Visit Type",
+    "fieldEmergency": "Emergency",
+    "fieldContainerAdditive": "Container Additive",
+    "fieldFocalDevice": "Focal Device",
+    "fieldReceivedAtLab": "Received at Lab",
+    "fieldStatusDate": "Status Date",
+    "fieldDoseQuantity": "Dose Quantity",
+    "fieldAsserter": "Asserter",
+    "fieldUse": "Use",
+    "fieldFundingSource": "Funding Source",
+    "fieldAccessionNumber": "Accession Number",
+    "fieldStage": "Stage",
+    "fieldExpiration": "Expiration",
+    "fieldSupplies": "Supplies",
+    "fieldFormat": "Format",
+    "fieldFastingStatus": "Fasting Status",
+    "fieldDuration": "Duration",
+    "fieldPrepared": "Prepared",
+    "fieldEffective": "Effective",
+    "fieldReportedBy": "Reported By",
+    "fieldCourseOfTherapy": "Course of Therapy",
+    "fieldDischargeTo": "Discharge To",
+    "fieldParentSpecimen": "Parent Specimen",
+    "fieldInterpreter": "Interpreter",
+    "fieldIntent": "Intent",
+    "fieldProcedureCode": "Procedure Code",
+    "fieldContactPhone": "Contact Phone",
+    "fieldCriticality": "Criticality",
+    "fieldFollowUp": "Follow-up",
+    "fieldMode": "Mode",
+    "fieldReport": "Report",
+    "fieldSpecimenType": "Specimen Type",
+    "fieldOrderedBy": "Ordered By",
+    "fieldItemsUsed": "Items Used",
+    "fieldCustodian": "Custodian",
+    "fieldLifecycleStatus": "Lifecycle Status",
+    "fieldProvider": "Provider",
+    "fieldProgramEligibility": "Program Eligibility",
+    "fieldAvailabilityExceptions": "Availability Exceptions",
+    "fieldRelatedCondition": "Related Condition",
+    "fieldRefills": "Refills",
+    "fieldPrescribed": "Prescribed",
+    "fieldReactions": "Reactions",
+    "fieldView": "View",
+    "fieldSize": "Size",
+    "fieldAlsoKnownAs": "Also Known As",
+    "fieldDataAbsentReason": "Data Absent Reason",
+    "fieldCollectionPeriod": "Collection Period",
+    "fieldSubscriber": "Subscriber",
+    "fieldGPSCoordinates": "GPS Coordinates",
+    "fieldConclusionCode": "Conclusion Code",
+    "fieldSubpotent": "Subpotent",
+    "fieldComplicationDetails": "Complication Details",
+    "fieldExpirationDate": "Expiration Date",
+    "fieldDateGiven": "Date Given",
+    "fieldType": "Type",
+    "fieldContentType": "Content Type",
+    "fieldLastOccurrence": "Last Occurrence",
+    "fieldReasonForVisit": "Reason for Visit",
+    "fieldSpecimens": "Specimens",
+    "fieldDocumentStatus": "Document Status",
+    "fieldSeverity": "Severity",
+    "fieldRecorder": "Recorder",
+    "fieldHealthcareService": "Healthcare Service",
+    "fieldPanelComponents": "Panel Components",
+    "fieldDependent": "Dependent",
+    "fieldFacility": "Facility",
+    "fieldDimensions": "Dimensions",
+    "fieldDetected": "Detected",
+    "fieldReAdmission": "Re-admission",
+    "fieldPrimarySource": "Primary Source",
+    "fieldSubstitution": "Substitution",
+    "fieldVerifiedBy": "Verified By",
+    "fieldLotNumber": "Lot Number",
+    "fieldCollectedBy": "Collected By",
+    "fieldSubrogation": "Subrogation",
+    "fieldRangeNotes": "Range Notes",
+    "fieldEpisodeOfCare": "Episode of Care",
+    "fieldQuantity": "Quantity",
+    "fieldContainerType": "Container Type",
+    "fieldResultDate": "Result Date",
+    "fieldTarget": "Target",
+    "fieldAttachmentTitle": "Attachment Title",
+    "fieldWebsite": "Website",
+    "fieldBasedOn": "Based On",
+    "fieldReaction": "Reaction",
+    "fieldRelatedDocument": "Related Document",
+    "fieldRecorded": "Recorded",
+    "fieldDocumentID": "Document ID",
+    "fieldPerformerType": "Performer Type",
+    "fieldEndpoints": "Endpoints",
+    "fieldOutcome": "Outcome",
+    "fieldForm": "Form",
+    "fieldComplications": "Complications",
+    "fieldManufacturer": "Manufacturer",
+    "fieldAdministeredBy": "Administered By",
+    "fieldOperator": "Operator",
+    "fieldInsurer": "Insurer",
+    "fieldEncounterType": "Encounter Type",
+    "fieldDietPreference": "Diet Preference",
+    "fieldMemberID": "Member ID",
+    "fieldInstructions": "Instructions",
+    "fieldPlanName": "Plan Name",
+    "fieldRequester": "Requester",
+    "fieldPolicyHolder": "Policy Holder",
+    "fieldDatePerformed": "Date Performed",
+    "fieldPhysicalType": "Physical Type",
+    "fieldCollectionDuration": "Collection Duration",
+    "fieldSecurityClassification": "Security Classification",
+    "fieldAddresses": "Addresses",
+    "fieldGroupNumber": "Group Number",
+    "fieldCreated": "Created",
+    "fieldPerformedBy": "Performed By",
+    "fieldPrescribedBy": "Prescribed By",
+    "fieldSeriousness": "Seriousness",
+    "fieldContract": "Contract",
+    "fieldMethod": "Method",
+    "fieldContactPerson": "Contact Person",
+    "fieldCollectionMethod": "Collection Method",
+    "fieldContainerCapacity": "Container Capacity",
+    "fieldVerification": "Verification",
+    "fieldPracticeSetting": "Practice Setting",
+    "fieldModality": "Modality",
+    "fieldQuantityCollected": "Quantity Collected",
+    "fieldCostSharing": "Cost Sharing",
+    "fieldRequestedBy": "Requested By",
+    "fieldNetwork": "Network",
+    "fieldDose": "Dose",
+    "fieldNextDose": "Next Dose",
+    "fieldTestDate": "Test Date",
+    "fieldResults": "Results",
+    "fieldServiceType": "Service Type",
+    "fieldDiagnoses": "Diagnoses",
+    "fieldPartOf": "Part Of",
+    "fieldContainers": "Containers",
+    "fieldRelatedAppointment": "Related Appointment",
+    "fieldOccurrence": "Occurrence",
+    "fieldBeneficiary": "Beneficiary",
+    "fieldOnset": "Onset",
+    "fieldStatusReason": "Status Reason",
+    "fieldDaysSupply": "Days Supply",
+    "fieldDerivedFrom": "Derived From",
+    "fieldTimePeriod": "Time Period",
+    "fieldAvailabilityNotes": "Availability Notes",
+    "fieldInsuranceCompany": "Insurance Company",
+    "fieldAdmissionSource": "Admission Source",
+    "fieldAchievementStatus": "Achievement Status",
+    "fieldSetBy": "Set By",
+    "fieldPerformer": "Performer",
+    "fieldResolved": "Resolved",
+    "fieldSeries": "Series",
+    "fieldCoverageClass": "Coverage Class",
+    "fieldOutcomeMeasurements": "Outcome Measurements",
+    "fieldIngredients": "Ingredients",
+    "fieldRelationshipToSubscriber": "Relationship to Subscriber",
+    "fieldContactEmail": "Contact Email",
+    "fieldRole": "Role",
+    "fieldSite": "Site",
+    "fieldAlert": "⚠️ Alert",
+    "fieldVaccine": "Vaccine",
+    "fieldStrength": "Strength",
+    "fieldTotal": "Total",
+    "fieldDescription": "Description",
+    "fieldPlanType": "Plan Type",
+    "fieldContext": "Context",
+    "fieldHandedOver": "Handed Over",
+    "fieldOperationalStatus": "Operational Status",
+    "fieldBodySite": "Body Site",
+    "fieldEffectiveDates": "Effective Dates",
+    "fieldAuthenticatedBy": "Authenticated By",
+    "fieldAuthor": "Author",
+    "fieldCollectionDate": "Collection Date",
+    "fieldActuality": "Actuality",
+    "fieldProgressNotes": "Progress Notes",
+    "fieldSpecialArrangements": "Special Arrangements",
+    "fieldDischargeDisposition": "Discharge Disposition",
+    "fieldDisposition": "Disposition",
+    "fieldInformationSource": "Information Source",
+    "fieldOrder": "Order",
+    "fieldFacilityType": "Facility Type",
+    "fieldPriority": "Priority",
+    "fieldBillablePeriod": "Billable Period",
+    "fieldSpecimenQuantity": "Specimen Quantity",
+    "fieldStatusHistory": "Status History",
+    "fieldRoute": "Route",
+    "fieldDevice": "Device",
+    "fieldHealthcareFacility": "Healthcare Facility",
+    "sectionOrganizationDetails": "Organization Details",
+    "sectionProfessionalInformation": "Professional Information",
+    "sectionFacilityDetails": "Facility Details",
+    "sectionAllergyDetails": "Allergy Details",
+    "sectionDocumentDetails": "Document Details",
+    "sectionVisitDetails": "Visit Details",
+    "sectionLocationAndProvider": "Location & Provider",
+    "sectionVaccinationDetails": "Vaccination Details",
+    "sectionProcedureDetails": "Procedure Details",
+    "sectionHowToTake": "How to Take",
+    "sectionSpecimenDetails": "Specimen Details",
+    "sectionCollectionInformation": "Collection Information",
+    "sectionProcessingAndStorage": "Processing & Storage",
+    "sectionMedicationDetails": "Medication Details",
+    "sectionCoverageDetails": "Coverage Details",
+    "sectionResult": "Result",
+    "sectionGoalDetails": "Goal Details",
+    "statusCompleted": "Completed",
+    "statusFinal": "Final",
+    "statusEnteredInProgress": "Entered in progress",
+    "statusEnteredInError": "Entered in error",
+    "statusPreliminary": "Preliminary",
+    "statusRegistered": "Registered",
+    "statusPartial": "Partial",
+    "statusAmended": "Amended",
+    "statusCorrected": "Corrected",
+    "statusAppended": "Appended",
+    "statusStopped": "Stopped",
+    "statusOnHold": "On hold",
+    "statusFinished": "Finished",
+    "interpretationNormal": "Normal",
+    "interpretationHigh": "High",
+    "interpretationLow": "Low",
+    "interpretationAbnormal": "Abnormal",
+    "interpretationElevated": "Elevated",
+    "interpretationOptimal": "Optimal",
+    "interpretationCriticallyHigh": "Critically High",
+    "interpretationCriticallyLow": "Critically Low",
+    "interpretationCriticallyAbnormal": "Critically Abnormal",
+    "interpretationUncertain": "Uncertain",
+    "interpretationIntermediate": "Intermediate",
+    "interpretationResistant": "Resistant",
+    "interpretationSusceptible": "Susceptible",
+    "interpretationModeratelySusceptible": "Moderately Susceptible",
+    "interpretationVerySusceptible": "Very Susceptible",
+    "fieldProcessing": "Processing {index}",
+    "@fieldProcessing": {
+        "placeholders": {
+            "index": {
+                "type": "int"
+            }
+        }
+    },
+    "fromValue": "From {value}",
+    "@fromValue": {
+        "placeholders": {
+            "value": {
+                "type": "String"
+            }
+        }
+    },
+    "untilValue": "Until {value}",
+    "@untilValue": {
+        "placeholders": {
+            "value": {
+                "type": "String"
+            }
+        }
+    },
+    "notAvailable": "Not Available",
+    "unknownResource": "Unknown Resource",
+    "unknownOrganization": "Unknown Organization",
+    "medicalDocument": "Medical Document",
+    "scannedDocuments": "Scanned Documents",
+    "scannedDocumentsPages": "Scanned Documents ({count} pages)",
+    "@scannedDocumentsPages": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "pdfTitle": "PDF: {fileName}",
+    "@pdfTitle": {
+        "placeholders": {
+            "fileName": {
+                "type": "String"
+            }
+        }
+    }
 }

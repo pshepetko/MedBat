@@ -89,10 +89,8 @@ class _PreviewCardState extends State<PreviewCard> {
               Stack(
                 children: [
                   InkWell(
-                    onTap: () => _openFullScreenPreview(
-                      context,
-                      state.currentPageIndex,
-                    ),
+                    onTap: () =>
+                        _openFullScreenPreview(context, state.currentPageIndex),
                     borderRadius: BorderRadius.circular(12),
                     child: Card(
                       elevation: 2,
@@ -206,9 +204,7 @@ class _PageIndicator extends StatelessWidget {
 class _PreviewButton extends StatelessWidget {
   final VoidCallback onTap;
 
-  const _PreviewButton({
-    required this.onTap,
-  });
+  const _PreviewButton({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -232,14 +228,10 @@ class _PreviewButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.remove_red_eye,
-                color: Colors.white,
-                size: 16,
-              ),
+              const Icon(Icons.remove_red_eye, color: Colors.white, size: 16),
               const SizedBox(width: 8),
-              const Text(
-                'Preview document',
+              Text(
+                context.l10n.previewDocument,
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 14,
@@ -323,8 +315,11 @@ class _ImageWithRetryState extends State<_ImageWithRetry> {
               return const Center(child: CircularProgressIndicator());
             }
             return const Center(
-              child: Icon(Icons.image_not_supported_outlined,
-                  size: 40, color: Colors.grey),
+              child: Icon(
+                Icons.image_not_supported_outlined,
+                size: 40,
+                color: Colors.grey,
+              ),
             );
           },
         );

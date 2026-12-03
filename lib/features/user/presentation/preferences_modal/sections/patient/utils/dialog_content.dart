@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:medbat/core/config/constants/country_identifier.dart';
 import 'package:medbat/core/theme/app_color.dart';
 import 'package:medbat/core/theme/app_text_style.dart';
 import 'package:medbat/core/theme/app_insets.dart';
@@ -7,6 +6,8 @@ import 'package:medbat/features/records/domain/entity/patient/patient.dart';
 import 'date_field.dart';
 import 'form_fields.dart';
 import 'phone_input_field.dart';
+import 'country_names.dart';
+import 'package:phone_numbers_parser/phone_numbers_parser.dart';
 import 'package:medbat/core/utils/build_context_extension.dart';
 import 'package:medbat/gen/assets.gen.dart';
 
@@ -87,9 +88,12 @@ class DialogContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (!showNameField)
-            Text(patient.displayTitle,
-                style: AppTextStyle.bodyMedium
-                    .copyWith(fontWeight: FontWeight.w500)),
+            Text(
+              patient.displayTitle,
+              style: AppTextStyle.bodyMedium.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           if (!showNameField) const SizedBox(height: Insets.medium),
           if (showNameField && onCountryChanged != null) ...[
             _CountrySelector(
@@ -142,7 +146,9 @@ class DialogContent extends StatelessWidget {
               isSetupMode ? '' : (selectedIdentifier ?? ''),
               onIdentifierChanged,
               controller: identifierController,
-              hintText: isSetupMode ? '$identifierLabel (optional)' : null,
+              hintText: isSetupMode
+                  ? context.l10n.optionalFieldLabel(identifierLabel)
+                  : null,
             ),
             const SizedBox(height: Insets.normal),
           ],
@@ -190,20 +196,44 @@ class _CountrySelector extends StatelessWidget {
   final String? selectedCountryCode;
   final ValueChanged<String> onChanged;
 
-  static const _countries = <String, String>{
-    'AT': '🇦🇹 Austria',
-    'FR': '🇫🇷 France',
-    'DE': '🇩🇪 Germany',
-    'IT': '🇮🇹 Italy',
-    'NL': '🇳🇱 Netherlands',
-    'PL': '🇵🇱 Poland',
-    'RO': '🇷🇴 Romania',
-    'ES': '🇪🇸 Spain',
-    'SE': '🇸🇪 Sweden',
-    'CH': '🇨🇭 Switzerland',
-    'GB': '🇬🇧 United Kingdom',
-    'US': '🇺🇸 United States',
+  static const _countryFlags = <String, String>{
+    'AT': '🇦🇹',
+    'FR': '🇫🇷',
+    'DE': '🇩🇪',
+    'IT': '🇮🇹',
+    'NL': '🇳🇱',
+    'PL': '🇵🇱',
+    'RO': '🇷🇴',
+    'ES': '🇪🇸',
+    'SE': '🇸🇪',
+    'CH': '🇨🇭',
+    'GB': '🇬🇧',
+    'US': '🇺🇸',
   };
+
+  static const _countryCodes = [
+    'AT',
+    'FR',
+    'DE',
+    'IT',
+    'NL',
+    'PL',
+    'RO',
+    'ES',
+    'SE',
+    'CH',
+    'GB',
+    'US',
+  ];
+
+  String _countryLabel(BuildContext context, String code) {
+    final iso = IsoCode.values.firstWhere(
+      (value) => value.name == code,
+      orElse: () => IsoCode.US,
+    );
+    final flag = _countryFlags[code] ?? '';
+    return '$flag ${localizedCountryName(iso, context.l10n)}'.trim();
+  }
 
   const _CountrySelector({
     required this.selectedCountryCode,
@@ -212,8 +242,11 @@ class _CountrySelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currentLabel = _countries[selectedCountryCode] ?? _countries['US']!;
-    final countryItems = _countries.values.toList();
+    final selectedCode = selectedCountryCode ?? 'US';
+    final currentLabel = _countryLabel(context, selectedCode);
+    final countryItems = _countryCodes
+        .map((code) => _countryLabel(context, code))
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -224,10 +257,10 @@ class _CountrySelector extends StatelessWidget {
           currentLabel,
           countryItems,
           (value) {
-            final code = _countries.entries
-                .firstWhere((e) => e.value == value,
-                    orElse: () => const MapEntry('US', ''))
-                .key;
+            final code = _countryCodes.firstWhere(
+              (candidate) => _countryLabel(context, candidate) == value,
+              orElse: () => 'US',
+            );
             onChanged(code);
           },
         ),
@@ -269,9 +302,7 @@ class _ScanIdCardButton extends StatelessWidget {
             const SizedBox(width: Insets.small),
             Text(
               context.l10n.loading,
-              style: AppTextStyle.labelSmall.copyWith(
-                color: AppColors.primary,
-              ),
+              style: AppTextStyle.labelSmall.copyWith(color: AppColors.primary),
             ),
           ],
         ),
@@ -291,7 +322,10 @@ class _ScanIdCardButton extends StatelessWidget {
                   Assets.icons.information.svg(
                     width: 14,
                     height: 14,
-                    colorFilter: ColorFilter.mode(AppColors.warning, BlendMode.srcIn),
+                    colorFilter: ColorFilter.mode(
+                      AppColors.warning,
+                      BlendMode.srcIn,
+                    ),
                   ),
                   const SizedBox(width: 4),
                   Expanded(
@@ -316,7 +350,9 @@ class _ScanIdCardButton extends StatelessWidget {
                   label: Text(context.l10n.retry),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primary,
-                    side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
+                    side: BorderSide(
+                      color: AppColors.primary.withValues(alpha: 0.3),
+                    ),
                     padding: const EdgeInsets.symmetric(vertical: Insets.small),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -336,8 +372,12 @@ class _ScanIdCardButton extends StatelessWidget {
                     label: Text(context.l10n.retry),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
-                      side: BorderSide(color: AppColors.primary.withValues(alpha: 0.3)),
-                      padding: const EdgeInsets.symmetric(vertical: Insets.small),
+                      side: BorderSide(
+                        color: AppColors.primary.withValues(alpha: 0.3),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: Insets.small,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -361,12 +401,8 @@ class _ScanIdCardButton extends StatelessWidget {
         vertical: Insets.small,
         horizontal: Insets.small,
       ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
-      textStyle: AppTextStyle.labelSmall.copyWith(
-        fontWeight: FontWeight.w600,
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      textStyle: AppTextStyle.labelSmall.copyWith(fontWeight: FontWeight.w600),
     );
 
     return _buildContainer(

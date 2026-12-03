@@ -6,15 +6,13 @@ import 'package:medbat/core/utils/build_context_extension.dart';
 import 'package:medbat/core/widgets/dialogs/app_simple_dialog.dart';
 import 'package:medbat/features/scan/domain/entity/processing_session.dart';
 import 'package:medbat/features/scan/presentation/bloc/scan_bloc.dart';
+import 'package:medbat/features/scan/presentation/helpers/scan_localization.dart';
 import 'package:medbat/features/scan/presentation/widgets/custom_progress_indicator.dart';
 import 'package:medbat/gen/assets.gen.dart';
 import 'package:intl/intl.dart';
 
 class SessionList extends StatelessWidget {
-  const SessionList({
-    required this.sessions,
-    super.key,
-  });
+  const SessionList({required this.sessions, super.key});
 
   final List<ProcessingSession> sessions;
 
@@ -36,11 +34,13 @@ class SessionList extends StatelessWidget {
             return InkWell(
               onTap: isThisSessionDeleting
                   ? null
-                  : () => context.router
-                      .push(ProcessingRoute(sessionId: session.id)),
+                  : () => context.router.push(
+                      ProcessingRoute(sessionId: session.id),
+                    ),
               child: Padding(
                 padding: EdgeInsets.only(
-                    bottom: (index < sessions.length - 1) ? 16 : 0),
+                  bottom: (index < sessions.length - 1) ? 16 : 0,
+                ),
                 child: Opacity(
                   opacity: isThisSessionDeleting ? 0.6 : 1.0,
                   child: Card(
@@ -50,8 +50,8 @@ class SessionList extends StatelessWidget {
                         color: isThisSessionDeleting
                             ? context.colorScheme.error.withOpacity(0.5)
                             : session.isProcessing
-                                ? borderColor
-                                : context.theme.dividerColor,
+                            ? borderColor
+                            : context.theme.dividerColor,
                         width: session.isProcessing ? 2.0 : 1.0,
                       ),
                     ),
@@ -72,8 +72,10 @@ class SessionList extends StatelessWidget {
                                       children: [
                                         Text(
                                           isThisSessionDeleting
-                                              ? 'Canceling...'
-                                              : session.status.toString(),
+                                              ? context.l10n.canceling
+                                              : session.status.localizedLabel(
+                                                  context.l10n,
+                                                ),
                                           style: TextStyle(
                                             color: isThisSessionDeleting
                                                 ? context.colorScheme.error
@@ -83,13 +85,14 @@ class SessionList extends StatelessWidget {
                                         ),
                                         const SizedBox(height: 6),
                                         Text(
-                                          DateFormat('MMMM d, HH:mm:ss')
-                                              .format(session.createdAt!),
+                                          DateFormat.yMMMd().add_Hms().format(
+                                            session.createdAt!,
+                                          ),
                                         ),
                                         if (isThisSessionDeleting) ...[
                                           const SizedBox(height: 4),
                                           Text(
-                                            'Waiting for AI to finish...',
+                                            context.l10n.waitingForAi,
                                             style: TextStyle(
                                               fontSize: 12,
                                               color: context.colorScheme.error,
@@ -103,7 +106,9 @@ class SessionList extends StatelessWidget {
                                   if (!isThisSessionDeleting)
                                     IconButton(
                                       onPressed: () => _showDeleteConfirmation(
-                                          context, session),
+                                        context,
+                                        session,
+                                      ),
                                       icon: Assets.icons.close.svg(
                                         colorFilter: ColorFilter.mode(
                                           context.colorScheme.onSurface,
@@ -111,14 +116,17 @@ class SessionList extends StatelessWidget {
                                         ),
                                       ),
                                       visualDensity: const VisualDensity(
-                                          horizontal: -4, vertical: -4),
+                                        horizontal: -4,
+                                        vertical: -4,
+                                      ),
                                     ),
                                 ],
                               ),
                               if (session.isProcessing &&
                                   !isThisSessionDeleting)
                                 CustomProgressIndicator(
-                                    progress: session.progress),
+                                  progress: session.progress,
+                                ),
                             ],
                           ),
                         ),
@@ -126,8 +134,9 @@ class SessionList extends StatelessWidget {
                           Positioned.fill(
                             child: Container(
                               decoration: BoxDecoration(
-                                color: context.colorScheme.surface
-                                    .withOpacity(0.7),
+                                color: context.colorScheme.surface.withOpacity(
+                                  0.7,
+                                ),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Center(
@@ -155,16 +164,18 @@ class SessionList extends StatelessWidget {
   }
 
   void _showDeleteConfirmation(
-      BuildContext context, ProcessingSession session) {
+    BuildContext context,
+    ProcessingSession session,
+  ) {
     final scanBloc = context.read<ScanBloc>();
 
     AppSimpleDialog.showDestructiveConfirmation(
       context: context,
-      title: 'Delete Session',
-      message: 'Are you sure you want to delete this session?',
-      confirmText: 'Delete',
-      cancelText: 'Cancel',
-      warningText: 'This action cannot be undone.',
+      title: context.l10n.deleteSessionTitle,
+      message: context.l10n.deleteSessionMessage,
+      confirmText: context.l10n.delete,
+      cancelText: context.l10n.cancel,
+      warningText: context.l10n.actionCannotBeUndone,
       confirmButtonColor: context.colorScheme.error,
       onConfirm: () {
         scanBloc.add(ScanSessionCleared(session: session));

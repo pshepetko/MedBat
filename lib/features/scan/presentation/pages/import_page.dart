@@ -7,6 +7,7 @@ import 'package:medbat/core/di/injection.dart';
 import 'package:medbat/core/services/external_files_service.dart';
 import 'package:medbat/core/theme/app_text_style.dart';
 import 'package:medbat/core/utils/logger.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
 import 'package:medbat/features/scan/domain/entity/document_bytes_input.dart';
 import 'package:medbat/features/scan/domain/entity/processing_session.dart';
 import 'package:medbat/features/scan/presentation/helpers/local_file_access.dart';
@@ -70,7 +71,7 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-        title: 'Import',
+        title: context.l10n.importLabel,
         automaticallyImplyLeading: false,
         extraTopPadding: context.isTablet ? 16 : 0,
       ),
@@ -103,13 +104,13 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          "Active import sessions:",
+                        Text(
+                          context.l10n.activeImportSessions,
                           style: AppTextStyle.titleMedium,
                         ),
                         const SizedBox(height: 12),
-                        const Text(
-                          "Only one processing session can run at a time!",
+                        Text(
+                          context.l10n.onlyOneSessionAtTime,
                           style: AppTextStyle.bodySmall,
                         ),
                         const SizedBox(height: 24),
@@ -165,14 +166,14 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
           const SizedBox(height: 16),
           Assets.images.emptyScan.svg(),
           const SizedBox(height: 36),
-          const Text(
-            "No imports yet",
+          Text(
+            context.l10n.noImportsYet,
             style: AppTextStyle.titleMedium,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
-          const Text(
-            "Import or scan documents to get started",
+          Text(
+            context.l10n.importOrScanDocuments,
             style: AppTextStyle.bodyMedium,
             textAlign: TextAlign.center,
           ),
@@ -284,11 +285,13 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
           final bytes = file.bytes;
           if (bytes == null || bytes.isEmpty) continue;
 
-          payload.add(DocumentBytesInput(
-            name: file.name,
-            mimeType: _mimeTypeForFileName(file.name),
-            bytes: bytes,
-          ));
+          payload.add(
+            DocumentBytesInput(
+              name: file.name,
+              mimeType: _mimeTypeForFileName(file.name),
+              bytes: bytes,
+            ),
+          );
         }
 
         _handlePreparedWebPayload(payload);
@@ -308,7 +311,7 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
     } catch (e, stackTrace) {
       logger.e('Failed to import documents', e, stackTrace);
       if (context.mounted) {
-        _showMessage(context, 'Failed to import documents. Please try again.');
+        _showMessage(context, context.l10n.failedToImportDocuments);
       }
     }
   }
@@ -334,11 +337,13 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
             final bytes = await image.readAsBytes();
             if (bytes.isEmpty) continue;
 
-            payload.add(DocumentBytesInput(
-              name: image.name,
-              mimeType: _resolveMimeType(image.mimeType, image.name),
-              bytes: bytes,
-            ));
+            payload.add(
+              DocumentBytesInput(
+                name: image.name,
+                mimeType: _resolveMimeType(image.mimeType, image.name),
+                bytes: bytes,
+              ),
+            );
           } catch (e, stackTrace) {
             logger.w(
               'Failed to read selected image ${image.name}',
@@ -352,8 +357,9 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
         return;
       }
 
-      final validPaths =
-          await existingFilePaths(images.map((image) => image.path));
+      final validPaths = await existingFilePaths(
+        images.map((image) => image.path),
+      );
 
       if (validPaths.isNotEmpty && context.mounted) {
         context.read<ScanBloc>().add(DocumentImported(filePaths: validPaths));
@@ -361,7 +367,7 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
     } catch (e, stackTrace) {
       logger.e('Failed to import images', e, stackTrace);
       if (context.mounted) {
-        _showMessage(context, 'Failed to import images. Please try again.');
+        _showMessage(context, context.l10n.failedToImportImages);
       }
     }
   }
@@ -370,12 +376,14 @@ class _ImportViewState extends State<ImportView> with DocumentHandler {
     if (!mounted) return;
 
     if (payload.isEmpty) {
-      _showMessage(context, 'No readable files were selected.');
+      _showMessage(context, context.l10n.noReadableFilesSelected);
       return;
     }
 
     final summary = payload
-        .map((file) => '${file.name} (${file.mimeType}, ${file.bytes.length} B)')
+        .map(
+          (file) => '${file.name} (${file.mimeType}, ${file.bytes.length} B)',
+        )
         .join(', ');
     logger.i('Dispatching web import payload: $summary');
     context.read<ScanBloc>().add(DocumentBytesImported(documents: payload));

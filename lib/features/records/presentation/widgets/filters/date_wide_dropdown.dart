@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:medbat/core/theme/app_color.dart';
 import 'package:medbat/core/theme/app_insets.dart';
 import 'package:medbat/core/theme/app_text_style.dart';
@@ -7,6 +8,7 @@ import 'date_range_filter_model.dart';
 
 class DateWideDropdown extends StatefulWidget {
   final String label;
+  final DateFieldKind kind;
   final int? value;
   final List<DateDropdownItem> items;
   final ValueChanged<int?>? onChanged;
@@ -19,6 +21,7 @@ class DateWideDropdown extends StatefulWidget {
   const DateWideDropdown({
     super.key,
     required this.label,
+    required this.kind,
     required this.value,
     required this.items,
     required this.onChanged,
@@ -76,14 +79,14 @@ class _DateWideDropdownState extends State<DateWideDropdown> {
 
     final menuContent = StatefulBuilder(
       builder: (context, setOverlayState) {
-        final content = widget.label == 'Year'
+        final content = widget.kind == DateFieldKind.year
             ? _buildYearPicker(setOverlayState)
-            : widget.label == 'Day'
+            : widget.kind == DateFieldKind.day
                 ? _buildDayCalendar()
                 : _buildMonthGrid();
 
         // Calculate menu height based on type
-        final menuHeight = widget.label == 'Day' ? 340.0 : 260.0;
+        final menuHeight = widget.kind == DateFieldKind.day ? 340.0 : 260.0;
 
         double? top;
         double? bottom;
@@ -294,7 +297,14 @@ class _DateWideDropdownState extends State<DateWideDropdown> {
     final daysInMonth = DateTime(year, monthValue + 1, 0).day;
     final startWeekday = firstDayOfMonth.weekday % 7;
 
-    final dayNames = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    final weekdayFormatter = DateFormat('EEEEE', Intl.defaultLocale);
+    final firstSunday = DateTime(2023, 1, 1);
+    final dayNames = List.generate(
+      7,
+      (index) => weekdayFormatter.format(
+        firstSunday.add(Duration(days: index)),
+      ),
+    );
 
     const double cellHeight = 36;
     // 6 rows max + header + gaps + padding

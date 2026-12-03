@@ -1501,4 +1501,2300 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get aiLocalSettingsCloudInfo =>
       'Локальні параметри продуктивності приховані, поки активний хмарний ШІ.';
+
+  @override
+  String get showLess => 'Показати менше';
+
+  @override
+  String get importLabel => 'Імпорт';
+
+  @override
+  String get heartRate => 'Пульс';
+
+  @override
+  String get bloodPressure => 'Кров\'яний тиск';
+
+  @override
+  String get temperature => 'Температура';
+
+  @override
+  String get bloodOxygen => 'Кисень у крові';
+
+  @override
+  String get respiratoryRate => 'Частота дихання';
+
+  @override
+  String get weight => 'Вага';
+
+  @override
+  String get height => 'Зріст';
+
+  @override
+  String get bmi => 'ІМТ';
+
+  @override
+  String get bloodGlucose => 'Глюкоза крові';
+
+  @override
+  String get systolicBloodPressure => 'Систолічний тиск';
+
+  @override
+  String get diastolicBloodPressure => 'Діастолічний тиск';
+
+  @override
+  String get allergies => 'Алергії';
+
+  @override
+  String get medications => 'Ліки';
+
+  @override
+  String get healthIssues => 'Стан здоров\'я';
+
+  @override
+  String get immunizations => 'Щеплення';
+
+  @override
+  String get careTeam => 'Команда лікарів';
+
+  @override
+  String get clinicalNotes => 'Клінічні нотатки';
+
+  @override
+  String get files => 'Файли';
+
+  @override
+  String get labResults => 'Результати аналізів';
+
+  @override
+  String get facilities => 'Заклади';
+
+  @override
+  String get healthGoals => 'Цілі здоров\'я';
+
+  @override
+  String get demographics => 'Демографічні дані';
+
+  @override
+  String get procedures => 'Процедури';
+
+  @override
+  String get healthInsurance => 'Медичне страхування';
+
+  @override
+  String get noRecordsSelected => 'Записи не вибрано';
+
+  @override
+  String get select => 'Вибрати';
+
+  @override
+  String selectedRecordsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Вибрано $count записів',
+      many: 'Вибрано $count записів',
+      few: 'Вибрано $count записи',
+      one: 'Вибрано 1 запис',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordDetails => 'Деталі запису';
+
+  @override
+  String get encounterDetails => 'Деталі візиту';
+
+  @override
+  String get relatedResources => 'Пов\'язані ресурси';
+
+  @override
+  String get viewDocument => 'Переглянути документ';
+
+  @override
+  String get basicInformation => 'Основна інформація';
+
+  @override
+  String get contactInformation => 'Контактна інформація';
+
+  @override
+  String get additionalInformation => 'Додаткова інформація';
+
+  @override
+  String get status => 'Статус';
+
+  @override
+  String get dateOfBirth => 'Дата народження';
+
+  @override
+  String get birthSex => 'Стать при народженні';
+
+  @override
+  String get maritalStatus => 'Сімейний стан';
+
+  @override
+  String get race => 'Раса';
+
+  @override
+  String get ethnicity => 'Етнічна приналежність';
+
+  @override
+  String get address => 'Адреса';
+
+  @override
+  String get phone => 'Телефон';
+
+  @override
+  String get email => 'Електронна пошта';
+
+  @override
+  String get multipleBirth => 'Багатоплідна вагітність';
+
+  @override
+  String get mothersMaidenName => 'Дівоче прізвище матері';
+
+  @override
+  String get birthPlace => 'Місце народження';
+
+  @override
+  String get identifiers => 'Ідентифікатори';
+
+  @override
+  String get medicalRecordNumber => 'Номер медичної картки';
+
+  @override
+  String get driversLicenseNumber => 'Номер водійського посвідчення';
+
+  @override
+  String get passportNumber => 'Номер паспорта';
+
+  @override
+  String get generalPractitioner => 'Сімейний лікар';
+
+  @override
+  String get managingOrganization => 'Організація-управитель';
+
+  @override
+  String get birthDate => 'Дата народження';
+
+  @override
+  String get relationship => 'Відносини';
+
+  @override
+  String get qualification => 'Кваліфікація';
+
+  @override
+  String get languages => 'Мови';
+
+  @override
+  String get fax => 'Факс';
+
+  @override
+  String get period => 'Період';
+
+  @override
+  String get lastUpdated => 'Останнє оновлення';
+
+  @override
+  String get category => 'Категорія';
+
+  @override
+  String get members => 'Учасники';
+
+  @override
+  String get reason => 'Причина';
+
+  @override
+  String get notes => 'Нотатки';
+
+  @override
+  String get unknown => 'Невідомо';
+
+  @override
+  String get active => 'Активний';
+
+  @override
+  String get inactive => 'Неактивний';
+
+  @override
+  String get yes => 'Так';
+
+  @override
+  String get no => 'Ні';
+
+  @override
+  String birthOrder(int index) {
+    return 'Так (порядок народження: $index)';
+  }
+
+  @override
+  String get adverseEvent => 'Небажана подія';
+
+  @override
+  String get binary => 'Двійковий файл';
+
+  @override
+  String get claim => 'Претензія';
+
+  @override
+  String get coverage => 'Покриття';
+
+  @override
+  String get documentReference => 'Документ';
+
+  @override
+  String get encounter => 'Візит';
+
+  @override
+  String get explanationOfBenefit => 'Пояснення виплат';
+
+  @override
+  String get goal => 'Ціль';
+
+  @override
+  String get immunization => 'Щеплення';
+
+  @override
+  String get location => 'Місце';
+
+  @override
+  String get media => 'Медіа';
+
+  @override
+  String get medication => 'Ліки';
+
+  @override
+  String get medicationAdministration => 'Введення ліків';
+
+  @override
+  String get medicationDispense => 'Видача ліків';
+
+  @override
+  String get medicationRequest => 'Призначення ліків';
+
+  @override
+  String get practitionerRole => 'Роль лікаря';
+
+  @override
+  String get relatedPerson => 'Пов\'язана особа';
+
+  @override
+  String get serviceRequest => 'Запит на послугу';
+
+  @override
+  String get specimen => 'Зразок';
+
+  @override
+  String get generalResource => 'Ресурс';
+
+  @override
+  String get documentImportUnavailableWeb =>
+      'Імпорт документів поки недоступний у вебверсії. Скористайтеся мобільним або настільним застосунком.';
+
+  @override
+  String get imageImportUnavailableWeb =>
+      'Імпорт зображень поки недоступний у вебверсії. Скористайтеся мобільним або настільним застосунком.';
+
+  @override
+  String get failedToImportDocuments =>
+      'Не вдалося імпортувати документи. Спробуйте ще раз.';
+
+  @override
+  String get failedToImportImages =>
+      'Не вдалося імпортувати зображення. Спробуйте ще раз.';
+
+  @override
+  String get selectRecordsBeforeSharing => 'Виберіть записи\nперед надсиланням';
+
+  @override
+  String deleteResourceType(String type) {
+    return 'Видалити: $type';
+  }
+
+  @override
+  String deleteRelatedSuffix(int count) {
+    return '+ $count пов\'язаних';
+  }
+
+  @override
+  String get viewRelated => 'Показати пов\'язані';
+
+  @override
+  String get hideRelated => 'Приховати пов\'язані';
+
+  @override
+  String get loadingRelatedResources => 'Завантаження пов\'язаних ресурсів...';
+
+  @override
+  String get noRelatedResourcesFound => 'Пов\'язаних ресурсів не знайдено';
+
+  @override
+  String get noRelatedResourcesFoundForEncounter =>
+      'Для цього візиту не знайдено пов\'язаних ресурсів';
+
+  @override
+  String get filters => 'Фільтри';
+
+  @override
+  String get timeRange => 'Діапазон часу';
+
+  @override
+  String get applyFilters => 'Застосувати фільтри';
+
+  @override
+  String get recordType => 'Тип запису';
+
+  @override
+  String get selectedRange => 'Вибраний діапазон';
+
+  @override
+  String get noRangeSelected => 'Діапазон не вибрано';
+
+  @override
+  String get startDate => 'Початок';
+
+  @override
+  String get endDate => 'Кінець';
+
+  @override
+  String get day => 'День';
+
+  @override
+  String get month => 'Місяць';
+
+  @override
+  String get year => 'Рік';
+
+  @override
+  String get clearDateRange => 'Очистити діапазон дат';
+
+  @override
+  String get dateFromPrefix => 'Від';
+
+  @override
+  String get dateUntilPrefix => 'До';
+
+  @override
+  String get dateLabel => 'Дата';
+
+  @override
+  String get endDateAfterStartDate =>
+      'Кінцева дата має бути пізніше початкової';
+
+  @override
+  String get mediaInfo => 'Інформація про медіа';
+
+  @override
+  String get linkToEncounter => 'Прив\'язати до візиту';
+
+  @override
+  String get noPdfDataAvailable => 'Дані PDF недоступні';
+
+  @override
+  String errorLoadingPdf(String error) {
+    return 'Помилка завантаження PDF: $error';
+  }
+
+  @override
+  String errorOnPage(String page, String error) {
+    return 'Помилка на сторінці $page: $error';
+  }
+
+  @override
+  String get failedToLoadPdfDocument => 'Не вдалося завантажити PDF-документ';
+
+  @override
+  String get mediaInformation => 'Інформація про медіа';
+
+  @override
+  String get titleLabel => 'Назва:';
+
+  @override
+  String get typeLabel => 'Тип:';
+
+  @override
+  String get fileSizeLabel => 'Розмір файлу:';
+
+  @override
+  String get createdLabel => 'Створено:';
+
+  @override
+  String get resourceIdLabel => 'Ідентифікатор ресурсу:';
+
+  @override
+  String get close => 'Закрити';
+
+  @override
+  String get linkMediaToEncounterDescription =>
+      'Прив\'яжіть цей медіаресурс до візиту:';
+
+  @override
+  String get encounterIdLabel => 'Ідентифікатор візиту';
+
+  @override
+  String get encounterIdHint => 'напр., encounter-123';
+
+  @override
+  String get mediaLinkedToEncounterSuccessfully =>
+      'Медіа успішно прив\'язано до візиту';
+
+  @override
+  String failedToLinkMedia(String error) {
+    return 'Не вдалося прив\'язати медіа: $error';
+  }
+
+  @override
+  String get link => 'Прив\'язати';
+
+  @override
+  String get webAttachUnavailable =>
+      'Прикріплення файлів поки недоступне у вебверсії. Скористайтеся мобільним або настільним застосунком.';
+
+  @override
+  String get couldNotReadSelectedFile =>
+      'Не вдалося прочитати вибраний файл. Спробуйте ще раз.';
+
+  @override
+  String get failedToAttachFile =>
+      'Не вдалося прикріпити файл. Спробуйте ще раз.';
+
+  @override
+  String couldNotOpenFile(String message) {
+    return 'Не вдалося відкрити файл: $message';
+  }
+
+  @override
+  String errorOpeningFile(String error) {
+    return 'Помилка відкриття файлу: $error';
+  }
+
+  @override
+  String get failedToLoadImage => 'Не вдалося завантажити зображення';
+
+  @override
+  String get timeJustNow => 'Щойно';
+
+  @override
+  String timeMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count хвилин тому',
+      one: '1 хвилину тому',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count годин тому',
+      one: '1 годину тому',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count днів тому',
+      one: '1 день тому',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chooseRecordsForDashboard =>
+      'Виберіть записи, які хочете бачити на своїй панелі.';
+
+  @override
+  String get selectAtLeastOneRecordType =>
+      'Виберіть принаймні один тип запису, щоб продовжити.';
+
+  @override
+  String get chooseVitalsForDashboard =>
+      'Виберіть показники здоров\'я, які хочете бачити на своїй панелі.';
+
+  @override
+  String get selectAtLeastOneVital =>
+      'Виберіть принаймні один показник здоров\'я, щоб продовжити.';
+
+  @override
+  String get exportIpsPdf => 'Експортувати IPS (PDF)';
+
+  @override
+  String get addIpsToAppleWallet => 'Додати IPS до Apple Wallet';
+
+  @override
+  String get addIpsToGoogleWallet => 'Додати IPS до Google Wallet';
+
+  @override
+  String get gotIt => 'Зрозуміло';
+
+  @override
+  String get userFallback => 'Користувач';
+
+  @override
+  String get sources => 'Джерела';
+
+  @override
+  String get allSources => 'Усі джерела';
+
+  @override
+  String uploadedOn(String date) {
+    return 'Завантажено $date';
+  }
+
+  @override
+  String deleteSourceConfirm(String name) {
+    return 'Ви впевнені, що хочете видалити\n«$name»?';
+  }
+
+  @override
+  String get notifications => 'Сповіщення';
+
+  @override
+  String get noNotifications => 'Немає сповіщень';
+
+  @override
+  String get processingDone => 'Обробку завершено';
+
+  @override
+  String downloadingProgress(String progress) {
+    return 'Завантаження... $progress%';
+  }
+
+  @override
+  String get cancelDownload => 'Скасувати завантаження';
+
+  @override
+  String get cancelDownloadConfirm =>
+      'Ви впевнені, що хочете скасувати завантаження AI-моделі? Ви можете відновити його пізніше.';
+
+  @override
+  String get continueLabel => 'Продовжити';
+
+  @override
+  String get emergencyMedicalId => 'Екстрена медична картка';
+
+  @override
+  String get emergencyPhone => 'Екстрений телефон';
+
+  @override
+  String get medicalConditions => 'Медичні стани';
+
+  @override
+  String get importFile => 'Імпортувати файл';
+
+  @override
+  String get importDocument => 'Імпортувати документ';
+
+  @override
+  String get pickImageFromGallery => 'Вибрати зображення з галереї';
+
+  @override
+  String get scanDocument => 'Сканувати документ';
+
+  @override
+  String get activeImportSessions => 'Активні сесії імпорту:';
+
+  @override
+  String get activeScanSessions => 'Активні сесії сканування:';
+
+  @override
+  String get noImportsYet => 'Ще немає імпортів';
+
+  @override
+  String get noScansYet => 'Ще немає сканувань';
+
+  @override
+  String get importOrScanDocuments =>
+      'Імпортуйте або скануйте документи, щоб почати';
+
+  @override
+  String get scanOrImportDocuments =>
+      'Скануйте або імпортуйте документи, щоб почати';
+
+  @override
+  String get noReadableFilesSelected =>
+      'Не вибрано жодного читабельного файлу.';
+
+  @override
+  String get openingScanner => 'Відкриття сканера...';
+
+  @override
+  String get deleteResources => 'Видалити ресурси';
+
+  @override
+  String get switchToDiagnosticReport => 'Перемкнути на діагностичний звіт';
+
+  @override
+  String get switchToEncounter => 'Перемкнути на візит';
+
+  @override
+  String get continueWithoutAiBackground =>
+      'Продовжити без AI (завантаження у фоні)';
+
+  @override
+  String get continueUsingApp => 'Продовжити користування застосунком';
+
+  @override
+  String get attachDocumentWithoutProcessing =>
+      'Я хочу прикріпити документ без обробки';
+
+  @override
+  String get downloadInBackgroundHint =>
+      'Можна перейти на інший екран — завантаження продовжиться у фоні.\nПеревіряйте прогрес у сповіщеннях.';
+
+  @override
+  String get documentPreview => 'Перегляд документа';
+
+  @override
+  String get fileNotFound => 'Файл не знайдено';
+
+  @override
+  String get fileIsEmpty => 'Файл порожній';
+
+  @override
+  String filePathLabel(String path) {
+    return 'Шлях: $path';
+  }
+
+  @override
+  String get previewDocument => 'Переглянути документ';
+
+  @override
+  String get summaryTitle => 'Підсумок';
+
+  @override
+  String totalPagesAvailable(int count) {
+    return 'Усього: доступно $count сторінок для обробки';
+  }
+
+  @override
+  String get download => 'Завантажити';
+
+  @override
+  String get tapToSelect => 'Торкніться, щоб вибрати';
+
+  @override
+  String get logsTitle => 'Журнали';
+
+  @override
+  String get fileLabel => 'Файл';
+
+  @override
+  String get logsCopied => 'Журнали скопійовано';
+
+  @override
+  String get waitingForLogs => 'Очікування журналів...';
+
+  @override
+  String get cameraPermissionRequiredTitle => 'Потрібен дозвіл на камеру';
+
+  @override
+  String get cameraPermissionRequiredMessage =>
+      'Застосунку потрібен доступ до камери для сканування. Надайте дозвіл, щоб продовжити.';
+
+  @override
+  String get cameraPermissionDeniedTitle => 'Доступ до камери заборонено';
+
+  @override
+  String get cameraPermissionDeniedMessage =>
+      'Доступ до камери остаточно заборонено. Увімкніть його в налаштуваннях, щоб користуватися сканером.';
+
+  @override
+  String attachedDocumentsToEncounter(int count) {
+    return 'Успішно прикріплено документів до візиту: $count.';
+  }
+
+  @override
+  String get viewRecords => 'Переглянути записи';
+
+  @override
+  String get errorTitle => 'Помилка';
+
+  @override
+  String get somethingWentWrong => 'Щось пішло не так';
+
+  @override
+  String get canceling => 'Скасування...';
+
+  @override
+  String get waitingForAi => 'Очікування завершення AI...';
+
+  @override
+  String get deleteSessionTitle => 'Видалити сесію';
+
+  @override
+  String get deleteSessionMessage =>
+      'Ви впевнені, що хочете видалити цю сесію?';
+
+  @override
+  String get delete => 'Видалити';
+
+  @override
+  String get create => 'Створити';
+
+  @override
+  String get currentPatientSource => 'Поточний пацієнт і джерело';
+
+  @override
+  String get patientSourceInformation => 'Інформація про пацієнта та джерело';
+
+  @override
+  String get noPatientsAvailable => 'Немає доступних пацієнтів';
+
+  @override
+  String get selectPatient => 'Вибрати пацієнта';
+
+  @override
+  String get searchEncounters => 'Пошук візитів...';
+
+  @override
+  String get noEncountersFound => 'Візитів не знайдено';
+
+  @override
+  String get createEncounterFirstHint =>
+      'Спочатку створіть новий візит або виберіть іншого пацієнта.';
+
+  @override
+  String get createEncounter => 'Створити візит';
+
+  @override
+  String newEncounterWithName(String name) {
+    return 'Новий візит: $name';
+  }
+
+  @override
+  String get encounterName => 'Назва візиту';
+
+  @override
+  String get pleaseEnterEncounterName => 'Введіть назву візиту';
+
+  @override
+  String get enterEncounterName => 'Введіть назву візиту';
+
+  @override
+  String get statusPending => 'Очікує';
+
+  @override
+  String get statusProcessingPatient => 'Обробка пацієнта';
+
+  @override
+  String get statusPatientExtracted => 'Пацієнта вилучено';
+
+  @override
+  String get statusDraft => 'Чернетка';
+
+  @override
+  String get statusCancelled => 'Скасовано';
+
+  @override
+  String get mediumConfidence => 'Середня впевненість';
+
+  @override
+  String get lowConfidence => 'Низька впевненість';
+
+  @override
+  String get mappingOrganizationName => 'Назва організації';
+
+  @override
+  String get mappingConditionName => 'Назва стану';
+
+  @override
+  String get mappingOnsetDate => 'Дата початку';
+
+  @override
+  String get mappingClinicalStatus => 'Клінічний статус';
+
+  @override
+  String get mappingMedicationName => 'Назва ліків';
+
+  @override
+  String get mappingDosage => 'Дозування';
+
+  @override
+  String get mappingObservationName => 'Назва спостереження';
+
+  @override
+  String get mappingValue => 'Значення';
+
+  @override
+  String get mappingUnit => 'Одиниця';
+
+  @override
+  String get mappingReferenceRange => 'Референсний діапазон';
+
+  @override
+  String get mappingReportName => 'Назва звіту';
+
+  @override
+  String get mappingConclusion => 'Висновок';
+
+  @override
+  String get mappingIssuedDate => 'Дата видачі';
+
+  @override
+  String get mappingSubstance => 'Речовина';
+
+  @override
+  String get mappingManifestation => 'Прояв';
+
+  @override
+  String get mappingPractitionerName => 'Ім\'я лікаря';
+
+  @override
+  String get mappingSpecialty => 'Спеціальність';
+
+  @override
+  String get mappingIdentifier => 'Ідентифікатор';
+
+  @override
+  String get mappingProcedureName => 'Назва процедури';
+
+  @override
+  String get mappingPerformedDate => 'Дата виконання';
+
+  @override
+  String get mappingStartDate => 'Дата початку';
+
+  @override
+  String get bloodPressurePanel => 'Панель артеріального тиску';
+
+  @override
+  String get noPatientsAvailableYet =>
+      'Ще немає доступних пацієнтів. Спочатку створіть пацієнта.';
+
+  @override
+  String get unableToLoadPatients =>
+      'Не вдалося завантажити пацієнтів. Спробуйте ще раз.';
+
+  @override
+  String get chooseJsonFileWithFhir => 'Виберіть файл .json із ресурсами FHIR.';
+
+  @override
+  String get selectedFileNotFound => 'Не вдалося знайти вибраний файл.';
+
+  @override
+  String get selectedFileCouldNotBeRead =>
+      'Не вдалося прочитати вибраний файл.';
+
+  @override
+  String get selectedFileTooLarge =>
+      'Вибраний файл завеликий. Максимальний розмір — 25 МБ.';
+
+  @override
+  String get selectedFileNotUtf8 =>
+      'Вибраний файл не є коректним текстом UTF-8.';
+
+  @override
+  String get failedToReadSelectedFile => 'Не вдалося прочитати вибраний файл.';
+
+  @override
+  String get selectPatientBeforeImport => 'Виберіть пацієнта перед імпортом.';
+
+  @override
+  String get chooseJsonFileBeforeImport =>
+      'Виберіть файл .json перед імпортом.';
+
+  @override
+  String get importFailedCheckFile =>
+      'Не вдалося імпортувати. Перевірте файл і спробуйте ще раз.';
+
+  @override
+  String get importCompleted => 'Імпорт завершено';
+
+  @override
+  String importedResourcesForPatient(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Імпортовано $count ресурсів для $name.',
+      one: 'Імпортовано 1 ресурс для $name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skippedPatientResources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count ресурсів Patient із файлу прив\'язано до вибраного пацієнта замість створення дублікатів.',
+      one:
+          '1 ресурс Patient із файлу прив\'язано до вибраного пацієнта замість створення дубліката.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importFhirFile => 'Імпортувати файл FHIR';
+
+  @override
+  String get chooseJsonFileHint =>
+      'Виберіть файл .json із ресурсами FHIR і пацієнта, якому належать ці ресурси.';
+
+  @override
+  String get loadingPatients => 'Завантаження пацієнтів...';
+
+  @override
+  String get openingFilePicker => 'Відкриття вибору файлів...';
+
+  @override
+  String get chooseJsonFile => 'Вибрати файл .json';
+
+  @override
+  String get chooseAnotherFile => 'Вибрати інший файл';
+
+  @override
+  String get scanQrCodeTitle => 'Сканувати QR-код';
+
+  @override
+  String get scanQrCodeDescription =>
+      'Скануйте QR-код із сервера Fasten, щоб встановити захищене з\'єднання.';
+
+  @override
+  String get serverConnection => 'Підключення до сервера';
+
+  @override
+  String get serverLabel => 'Сервер';
+
+  @override
+  String get expiresLabel => 'Спливає';
+
+  @override
+  String get syncingEllipsis => 'Синхронізація...';
+
+  @override
+  String get syncSuccessMessage => 'Дані успішно синхронізовано!';
+
+  @override
+  String get syncErrorConnection =>
+      'Не вдалося підключитися. Перевірте мережу та спробуйте ще раз.';
+
+  @override
+  String get syncErrorEndpoint =>
+      'Кінцеву точку синхронізації не знайдено. Перевірте конфігурацію сервера.';
+
+  @override
+  String get syncErrorAuth => 'Помилка автентифікації. Перевірте токен.';
+
+  @override
+  String get syncErrorFormat => 'Невірний формат даних синхронізації';
+
+  @override
+  String syncErrorGeneric(String error) {
+    return 'Помилка синхронізації даних: $error';
+  }
+
+  @override
+  String get cameraAccessHttps =>
+      'Доступ до камери потребує HTTPS або localhost.';
+
+  @override
+  String get cameraPreviewInitFailed =>
+      'Не вдалося ініціалізувати попередній перегляд камери.';
+
+  @override
+  String get cameraNoFrames =>
+      'Камера не почала передавати кадри. Спробуйте ще раз.';
+
+  @override
+  String get cameraPreviewNotReady =>
+      'Попередній перегляд камери ще не готовий. Спробуйте ще раз.';
+
+  @override
+  String get failedToCapturePhoto =>
+      'Не вдалося зробити фото. Спробуйте ще раз.';
+
+  @override
+  String get cameraAccessDeniedBrowser =>
+      'Доступ до камери заборонено. Дозвольте доступ у браузері та спробуйте ще раз.';
+
+  @override
+  String get noCameraFound => 'На цьому пристрої камеру не знайдено.';
+
+  @override
+  String get cameraInUse => 'Камера вже використовується іншим застосунком.';
+
+  @override
+  String get unableToAccessCameraRetry =>
+      'Не вдалося отримати доступ до камери. Спробуйте ще раз.';
+
+  @override
+  String get switchCamera => 'Перемкнути камеру';
+
+  @override
+  String get takePhoto => 'Зробити фото';
+
+  @override
+  String failedToCreateEncounter(String error) {
+    return 'Не вдалося створити візит: $error';
+  }
+
+  @override
+  String get unknownPatient => 'Невідомий пацієнт';
+
+  @override
+  String get attachedDocuments => 'Прикріплені документи';
+
+  @override
+  String failedToAttachDocuments(String error) {
+    return 'Не вдалося прикріпити документи: $error';
+  }
+
+  @override
+  String get scanNotSupported =>
+      'Сканування документів не підтримується на цій платформі.';
+
+  @override
+  String get failedToSavePdf => 'Не вдалося зберегти PDF';
+
+  @override
+  String scannerError(String message) {
+    return 'Помилка сканера: $message';
+  }
+
+  @override
+  String get unknownErrorOccurred => 'Сталася невідома помилка';
+
+  @override
+  String get scanCancelled => 'Сканування документа скасовано';
+
+  @override
+  String get scannerNotAvailable =>
+      'Сканер документів недоступний на цьому пристрої';
+
+  @override
+  String get cameraPermissionRequired =>
+      'Потрібен дозвіл на камеру. Надайте доступ до камери у запиті.';
+
+  @override
+  String get cameraPermissionRequiredShort =>
+      'Потрібен дозвіл на камеру. Надайте доступ до камери.';
+
+  @override
+  String get unableToAccessCamera =>
+      'Не вдалося отримати доступ до камери. Переконайтеся, що камера працює.';
+
+  @override
+  String get failedToScan => 'Не вдалося відсканувати. Спробуйте ще раз.';
+
+  @override
+  String get noImagesGenerated =>
+      'Під час сканування не створено зображень. Спробуйте відсканувати ще раз.';
+
+  @override
+  String get cloudAiUnavailable =>
+      'Хмарний AI недоступний. Увійдіть і ввімкніть хмарну обробку в налаштуваннях.';
+
+  @override
+  String get noValidFilesFound => 'Не знайдено валідних файлів';
+
+  @override
+  String get noReadableFilesFound => 'Не знайдено читабельних файлів';
+
+  @override
+  String failedToImportDocument(String error) {
+    return 'Не вдалося імпортувати документ: $error';
+  }
+
+  @override
+  String patientInfoExtracted(String source) {
+    return 'Дані пацієнта ($source) вилучено';
+  }
+
+  @override
+  String get documentLabel => 'Документ';
+
+  @override
+  String get modelCheckError =>
+      'Під час перевірки наявності моделі сталася помилка';
+
+  @override
+  String downloadingModel(String name) {
+    return 'Завантаження $name';
+  }
+
+  @override
+  String get startingDownload => 'Початок завантаження...';
+
+  @override
+  String modelReady(String name) {
+    return '$name готово';
+  }
+
+  @override
+  String modelDownloaded(String name) {
+    return '$name успішно завантажено.';
+  }
+
+  @override
+  String get downloadFailed => 'Помилка завантаження';
+
+  @override
+  String get downloadFailedTitle => 'Не вдалося завантажити';
+
+  @override
+  String get downloadFailedDescription =>
+      'Не вдалося завантажити AI-модель. Перевірте з\'єднання та спробуйте ще раз.';
+
+  @override
+  String get downloadCancelled => 'Завантаження скасовано';
+
+  @override
+  String get downloadInterrupted => 'Завантаження перервано. Спробуйте ще раз.';
+
+  @override
+  String get aiModelDownloadCancelled => 'Завантаження AI-моделі скасовано';
+
+  @override
+  String pageOfTotal(int current, int total) {
+    return '$current з $total';
+  }
+
+  @override
+  String get copy => 'Копіювати';
+
+  @override
+  String get clear => 'Очистити';
+
+  @override
+  String get shareStatusReady => 'Готово до надсилання';
+
+  @override
+  String get shareStatusEnablePermissions =>
+      'Увімкніть дозволи в налаштуваннях';
+
+  @override
+  String get shareStatusSelectionRequired => 'Виберіть принаймні один запис';
+
+  @override
+  String get shareStatusScanningDevices => 'Пошук пристроїв...';
+
+  @override
+  String get shareStatusLookingForDevices => 'Пошук пристроїв поблизу...';
+
+  @override
+  String get shareStatusPreparingRecords => 'Підготовка записів...';
+
+  @override
+  String get shareStatusFailedPrepareFiles =>
+      'Не вдалося підготувати файли до надсилання';
+
+  @override
+  String shareStatusConnectingTo(String name) {
+    return 'Підключення до $name...';
+  }
+
+  @override
+  String shareStatusTransferring(int percent) {
+    return 'Передача $percent%';
+  }
+
+  @override
+  String get shareStatusMonitoringViewing =>
+      'Отримувач переглядає записи — сеанс monitored';
+
+  @override
+  String get shareStatusWaitingForAccept =>
+      'Записи надіслано — очікування підтвердження отримувача';
+
+  @override
+  String get shareStatusTransferFailed => 'Помилка передачі';
+
+  @override
+  String get shareStatusTransferCancelled => 'Передачу скасовано';
+
+  @override
+  String get shareStatusInvitationRejected => 'Запрошення відхилено';
+
+  @override
+  String get shareStatusFailedParseData => 'Не вдалося обробити отримані дані';
+
+  @override
+  String get shareStatusProcessingReceived => 'Обробка отриманих записів...';
+
+  @override
+  String get shareStatusFailedParseFile => 'Не вдалося обробити отриманий файл';
+
+  @override
+  String shareStatusViewingRecordsFrom(int count, String name) {
+    return 'Перегляд записів ($count) від $name';
+  }
+
+  @override
+  String shareStatusViewingRecordsCount(int count) {
+    return 'Перегляд записів: $count';
+  }
+
+  @override
+  String get shareStatusExitConfirm =>
+      'Ви впевнені, що хочете вийти? Дані буде видалено.';
+
+  @override
+  String get shareStatusDataDeleted => 'Дані безпечно видалено';
+
+  @override
+  String get shareStatusSessionExpired => 'Сеанс завершився';
+
+  @override
+  String get shareStatusTerminatingRemote => 'Завершення віддаленого сеансу...';
+
+  @override
+  String get shareStatusSessionTerminated => 'Сеанс завершено';
+
+  @override
+  String get shareStatusRemoteSessionTerminated => 'Віддалений сеанс завершено';
+
+  @override
+  String get shareStatusExtensionDeclined => 'Запит на продовження відхилено';
+
+  @override
+  String get shareStatusReceiverDeclined => 'Отримувач відхилив запрошення';
+
+  @override
+  String get shareStatusNoData => 'Немає доступних даних';
+
+  @override
+  String get shareIncomingHealthRecords => 'Вхідні медичні записи';
+
+  @override
+  String shareWantsToShareHealthRecords(String deviceName) {
+    return '$deviceName хоче поділитися з вами медичними записами';
+  }
+
+  @override
+  String get sharePermissionExplanationIos =>
+      'Щоб ділитися записами з пристроями поблизу, MedBat потрібен доступ до:\n\n• Bluetooth — для виявлення та підключення до пристроїв поблизу\n\nЦе дає змогу безпечно ділитися медичними записами з іншими пристроями поблизу.';
+
+  @override
+  String get sharePermissionExplanationAndroid =>
+      'Щоб ділитися записами з пристроями поблизу, MedBat потрібен доступ до:\n\n• Bluetooth — для виявлення та підключення до пристроїв поблизу\n• Геолокація/пристрої поблизу — потрібно Android для пошуку Bluetooth- і WiFi Direct-пристроїв\n\nВаше місцезнаходження ніколи не зберігається й не передається.';
+
+  @override
+  String get sharePermissionDeniedMessage =>
+      'Надайте всі дозволи, щоб ділитися записами з пристроями поблизу.';
+
+  @override
+  String get sharePermissionPermanentlyDeniedMessage =>
+      'Деякі дозволи відхилено. Увімкніть їх у налаштуваннях, щоб користуватися цією функцією.';
+
+  @override
+  String get shareProximity => 'Спільний доступ поблизу';
+
+  @override
+  String get shareProximityAdvertise => 'Рекламувати для пристроїв поблизу';
+
+  @override
+  String get allow => 'Дозволити';
+
+  @override
+  String get sendFeedback => 'Надішліть нам відгук';
+
+  @override
+  String get aiModelDownloadBackground => 'Завантаження продовжується у фоні';
+
+  @override
+  String get verifyScanDetails =>
+      'Перевірте правильність даних. За потреби повторіть сканування.';
+
+  @override
+  String get scanSomeFieldsUnreadable =>
+      'Деякі поля не вдалося прочитати. Спробуйте чіткіше фото.';
+
+  @override
+  String get scanDocumentUnreadable =>
+      'Не вдалося прочитати документ. Перефотографуйте з кращим освітленням.';
+
+  @override
+  String get aiModelAdvancedName => 'Розширена медична';
+
+  @override
+  String get aiModelStandardName => 'Стандартна';
+
+  @override
+  String get aiModelAdvancedDescription =>
+      'Вища точність, більше завантаження (~2,5 ГБ)';
+
+  @override
+  String get aiModelStandardDescription => 'Швидка й легка (~1,1 ГБ)';
+
+  @override
+  String get areYouSure => 'Ви впевнені?';
+
+  @override
+  String get selectAtLeastOneItem =>
+      'Виберіть принаймні один елемент, щоб продовжити.';
+
+  @override
+  String couldNotOpenPdf(String message) {
+    return 'Не вдалося відкрити PDF: $message';
+  }
+
+  @override
+  String errorOpeningPdf(String error) {
+    return 'Помилка відкриття PDF: $error';
+  }
+
+  @override
+  String get notViewableFile => 'Цей ресурс не є переглядовим файлом';
+
+  @override
+  String get noFilePathFound => 'Не знайдено шлях до файлу';
+
+  @override
+  String get countryAustria => 'Австрія';
+
+  @override
+  String get countryFrance => 'Франція';
+
+  @override
+  String get countryGermany => 'Німеччина';
+
+  @override
+  String get countryItaly => 'Італія';
+
+  @override
+  String get countryNetherlands => 'Нідерланди';
+
+  @override
+  String get countryPoland => 'Польща';
+
+  @override
+  String get countryRomania => 'Румунія';
+
+  @override
+  String get countrySpain => 'Іспанія';
+
+  @override
+  String get countrySweden => 'Швеція';
+
+  @override
+  String get countrySwitzerland => 'Швейцарія';
+
+  @override
+  String get countryUnitedKingdom => 'Велика Британія';
+
+  @override
+  String get countryUnitedStates => 'США';
+
+  @override
+  String get privacyEffectiveDateValue => '1 вересня 2025 р.';
+
+  @override
+  String get privacyCorePrincipleIntroBefore =>
+      'Найважливіше, що варто знати: ми, розробники ';
+
+  @override
+  String get privacyCorePrincipleIntroAfter =>
+      ', не збираємо, не зберігаємо та не маємо доступу до вашої особистої чи медичної інформації. Наш застосунок повністю працює на вашому пристрої.';
+
+  @override
+  String get privacyNoCloudProcessing =>
+      '✅ Без хмарної обробки: усі обчислення, впорядкування даних та інші функції виконуються локально на вашому телефоні чи планшеті.';
+
+  @override
+  String get privacyNoDeveloperAccess =>
+      '✅ Без доступу розробників: ми не можемо бачити, отримувати доступ або експортувати ваші дані. Вони ніколи не надсилаються на наші сервери.';
+
+  @override
+  String get privacyYouAreInControl =>
+      '✅ Ви контролюєте: ваша інформація зберігається в захищеному приватному сховищі застосунку на вашому пристрої, доступ до якого маєте лише ви.';
+
+  @override
+  String get privacyNotCollectIntroBefore =>
+      'Щоб було цілком зрозуміло: наш застосунок навмисно створений так, щоб не отримувати доступ до ваших особистих даних. Ми ';
+
+  @override
+  String get privacyDoNot => 'не ';
+
+  @override
+  String get privacyNotCollectIntroAfter =>
+      ' збираємо, не зберігаємо, не пов’язуємо та не обробляємо жодної інформації, яку можна пов’язати з вами.';
+
+  @override
+  String get privacyPersonalIdentifiers =>
+      'Особисті ідентифікатори: ми не отримуємо доступ і не зберігаємо ваше ім’я, електронну пошту, номер телефону, контакти чи будь-яку іншу інформацію про особистий обліковий запис з вашого пристрою.';
+
+  @override
+  String get privacyHealthInformation =>
+      'Медична інформація: будь-які медичні записи, стани, ліки чи інші дані, які ви імпортуєте, належать лише вам. Ми не маємо до них доступу.';
+
+  @override
+  String get privacyNoCrossReferencingBefore =>
+      'Без перехресних посилань: застосунок працює ізольовано. Він ';
+
+  @override
+  String get privacyDoesNot => 'не ';
+
+  @override
+  String get privacyNoCrossReferencingAfter =>
+      ' сканує, індексує чи зіставляє ваші медичні дані з будь-якою іншою особистою інформацією на телефоні (наприклад, контактами, ім’ям чи номером телефону). Його єдина задача — упорядковувати надані вами записи.';
+
+  @override
+  String get privacyUsageAnalytics =>
+      'Аналітика використання: ми не відстежуємо, як ви користуєтеся застосунком, які кнопки натискаєте чи скільки часу проводите на певних екранах.';
+
+  @override
+  String get privacyOnlyDataProcessedBefore =>
+      'Єдині дані, які обробляє застосунок, — це медична інформація, ';
+
+  @override
+  String get privacyYouChooseToImport => 'яку ви вирішите імпортувати';
+
+  @override
+  String get privacyOnlyDataProcessedAfter =>
+      ' до неї. Це можна зробити такими способами:';
+
+  @override
+  String get privacyAddDocuments =>
+      'Ви можете додавати медичні документи (наприклад, PDF-файли результатів аналізів або виписок) безпосередньо в застосунок за допомогою стандартних функцій мобільної ОС:';
+
+  @override
+  String get privacyScanningBullet =>
+      'Сканування: використання камери пристрою для сканування фізичного документа в застосунку.';
+
+  @override
+  String get privacyShareActionBefore =>
+      'Меню «Поділитися»: вибір файлу з іншого застосунку (наприклад, пошти, фото чи файлового менеджера) і «надсилання» його безпосередньо до ';
+
+  @override
+  String get privacyShareActionAfter => '.';
+
+  @override
+  String get privacyLocalProcessingBefore =>
+      'Після імпорту документа застосунок обробляє його локально на вашому пристрої у фоновому режимі. Він структурує інформацію відповідно до ';
+
+  @override
+  String get privacyLocalProcessingAfter =>
+      ' стандарту, щоб зробити її корисною та впорядкованою. Увесь процес відбувається на вашому пристрої; документ і структуровані дані ніколи його не залишають.';
+
+  @override
+  String get privacyFastenIntroBefore =>
+      'Наш застосунок дає змогу об’єднати медичні записи, підключившись до ';
+
+  @override
+  String get privacyFastenIntroAfter =>
+      ', прозорої платформи з відкритим кодом.';
+
+  @override
+  String get privacyFastenOpenSource =>
+      'Відкритий код і локальне розгортання: FastenHealth OnPrem — це програмне забезпечення з відкритим кодом, яке контролюєте ви або довірена особа. Це забезпечує винятковий рівень приватності.';
+
+  @override
+  String get privacyFastenDownloadBefore =>
+      'Завантаження безпосередньо на пристрій: коли ви авторизуєте підключення, ваші медичні записи завантажуються ';
+
+  @override
+  String get privacyFastenDownloadBold =>
+      'безпосередньо з вашого екземпляра FastenHealth OnPrem на ваш пристрій';
+
+  @override
+  String get privacyFastenDownloadAfter =>
+      '. Наш застосунок — лише посередник; ваші дані ніколи не проходять через наші сервери.';
+
+  @override
+  String get privacyDataUseIntro =>
+      'Оскільки всі ваші дані зберігаються на пристрої, застосунок «використовує» їх лише для допомоги в упорядкуванні та перегляді записів. Це включає:';
+
+  @override
+  String get privacyProcessBullet =>
+      'Обробка та структурування імпортованих або сканованих документів.';
+
+  @override
+  String get privacyDisplayBullet =>
+      'Відображення ваших медичних записів, результатів аналізів та історії ліків.';
+
+  @override
+  String get privacyNoAdvertising =>
+      'Ми не використовуємо вашу інформацію для реклами, досліджень чи будь-яких інших цілей.';
+
+  @override
+  String get privacyStorageBullet =>
+      'Зберігання: усі ваші дані зберігаються в захищеному ізольованому сховищі застосунку на вашому пристрої. Вони настільки захищені, наскільки захищений сам пристрій. Ми наполегливо рекомендуємо захистити пристрій кодом доступу, Face ID або іншою біометрією.';
+
+  @override
+  String get privacySharingBullet =>
+      'Поширення: ми не поширюємо і не можемо поширювати ваші дані, бо не маємо їх. Якщо ви вирішите експортувати чи поширити дані із застосунку, ви повністю контролюєте, куди вони потраплять.';
+
+  @override
+  String get privacyDeletionBullet =>
+      'Видалення: ви можете видалити свою інформацію будь-коли із застосунку. Видалення застосунку з пристрою також назавжди видалить усі збережені ним дані.';
+
+  @override
+  String get privacyChildrensContent =>
+      'Наш сервіс не призначений для осіб віком до 16 років відповідно до Загального регламенту захисту даних (GDPR), що застосовується в Румунії та на території ЄС. Ми свідомо не збираємо особисту інформацію дітей. Якщо вам стало відомо, що дитина надала нам особисту інформацію, зв’яжіться з нами.';
+
+  @override
+  String get privacyChangesContent =>
+      'Ми можемо час від часу оновлювати цю політику. Якщо ми внесемо суттєві зміни, ми повідомимо вас через застосунок або іншим способом, щоб ви могли ознайомитися зі змінами до їх набрання чинності.';
+
+  @override
+  String get privacyContactIntro =>
+      'Якщо у вас є запитання або занепокоєння щодо цієї Політики конфіденційності, зв’яжіться з нами за адресою:';
+
+  @override
+  String get shareStatusWaitingForSender => 'Очікування відправника...';
+
+  @override
+  String shareStatusReceivingFrom(String name) {
+    return 'Отримання записів від $name...';
+  }
+
+  @override
+  String optionalFieldLabel(String label) {
+    return '$label (необов’язково)';
+  }
+
+  @override
+  String get fieldRangeAppliesTo => 'Діапазон застосовується до';
+
+  @override
+  String get fieldServicePeriod => 'Період обслуговування';
+
+  @override
+  String get fieldEducationProvided => 'Надано навчання';
+
+  @override
+  String get fieldVisitType => 'Тип візиту';
+
+  @override
+  String get fieldEmergency => 'Невідкладний випадок';
+
+  @override
+  String get fieldContainerAdditive => 'Добавка контейнера';
+
+  @override
+  String get fieldFocalDevice => 'Цільовий пристрій';
+
+  @override
+  String get fieldReceivedAtLab => 'Отримано в лабораторії';
+
+  @override
+  String get fieldStatusDate => 'Дата статусу';
+
+  @override
+  String get fieldDoseQuantity => 'Кількість дози';
+
+  @override
+  String get fieldAsserter => 'Той, хто засвідчив';
+
+  @override
+  String get fieldUse => 'Використання';
+
+  @override
+  String get fieldFundingSource => 'Джерело фінансування';
+
+  @override
+  String get fieldAccessionNumber => 'Номер зразка';
+
+  @override
+  String get fieldStage => 'Стадія';
+
+  @override
+  String get fieldExpiration => 'Термін дії';
+
+  @override
+  String get fieldSupplies => 'Витратні матеріали';
+
+  @override
+  String get fieldFormat => 'Формат';
+
+  @override
+  String get fieldFastingStatus => 'Стан натщесерце';
+
+  @override
+  String get fieldDuration => 'Тривалість';
+
+  @override
+  String get fieldPrepared => 'Підготовлено';
+
+  @override
+  String get fieldEffective => 'Діє з';
+
+  @override
+  String get fieldReportedBy => 'Повідомлено';
+
+  @override
+  String get fieldCourseOfTherapy => 'Курс терапії';
+
+  @override
+  String get fieldDischargeTo => 'Виписано до';
+
+  @override
+  String get fieldParentSpecimen => 'Батьківський зразок';
+
+  @override
+  String get fieldInterpreter => 'Перекладач';
+
+  @override
+  String get fieldIntent => 'Намір';
+
+  @override
+  String get fieldProcedureCode => 'Код процедури';
+
+  @override
+  String get fieldContactPhone => 'Контактний телефон';
+
+  @override
+  String get fieldCriticality => 'Критичність';
+
+  @override
+  String get fieldFollowUp => 'Подальше спостереження';
+
+  @override
+  String get fieldMode => 'Режим';
+
+  @override
+  String get fieldReport => 'Звіт';
+
+  @override
+  String get fieldSpecimenType => 'Тип зразка';
+
+  @override
+  String get fieldOrderedBy => 'Замовлено';
+
+  @override
+  String get fieldItemsUsed => 'Використані предмети';
+
+  @override
+  String get fieldCustodian => 'Розпорядник';
+
+  @override
+  String get fieldLifecycleStatus => 'Статус життєвого циклу';
+
+  @override
+  String get fieldProvider => 'Постачальник';
+
+  @override
+  String get fieldProgramEligibility => 'Право на програму';
+
+  @override
+  String get fieldAvailabilityExceptions => 'Винятки доступності';
+
+  @override
+  String get fieldRelatedCondition => 'Пов\'язаний стан';
+
+  @override
+  String get fieldRefills => 'Повтори';
+
+  @override
+  String get fieldPrescribed => 'Призначено';
+
+  @override
+  String get fieldReactions => 'Реакції';
+
+  @override
+  String get fieldView => 'Вигляд';
+
+  @override
+  String get fieldSize => 'Розмір';
+
+  @override
+  String get fieldAlsoKnownAs => 'Також відомий як';
+
+  @override
+  String get fieldDataAbsentReason => 'Причина відсутності даних';
+
+  @override
+  String get fieldCollectionPeriod => 'Період збору';
+
+  @override
+  String get fieldSubscriber => 'Абонент';
+
+  @override
+  String get fieldGPSCoordinates => 'GPS-координати';
+
+  @override
+  String get fieldConclusionCode => 'Код висновку';
+
+  @override
+  String get fieldSubpotent => 'Знижена ефективність';
+
+  @override
+  String get fieldComplicationDetails => 'Деталі ускладнення';
+
+  @override
+  String get fieldExpirationDate => 'Дата завершення';
+
+  @override
+  String get fieldDateGiven => 'Дата введення';
+
+  @override
+  String get fieldType => 'Тип';
+
+  @override
+  String get fieldContentType => 'Тип вмісту';
+
+  @override
+  String get fieldLastOccurrence => 'Останній випадок';
+
+  @override
+  String get fieldReasonForVisit => 'Причина візиту';
+
+  @override
+  String get fieldSpecimens => 'Зразки';
+
+  @override
+  String get fieldDocumentStatus => 'Статус документа';
+
+  @override
+  String get fieldSeverity => 'Ступінь тяжкості';
+
+  @override
+  String get fieldRecorder => 'Той, хто записав';
+
+  @override
+  String get fieldHealthcareService => 'Медична послуга';
+
+  @override
+  String get fieldPanelComponents => 'Компоненти панелі';
+
+  @override
+  String get fieldDependent => 'Утриманець';
+
+  @override
+  String get fieldFacility => 'Заклад';
+
+  @override
+  String get fieldDimensions => 'Розміри';
+
+  @override
+  String get fieldDetected => 'Виявлено';
+
+  @override
+  String get fieldReAdmission => 'Повторна госпіталізація';
+
+  @override
+  String get fieldPrimarySource => 'Першоджерело';
+
+  @override
+  String get fieldSubstitution => 'Заміна';
+
+  @override
+  String get fieldVerifiedBy => 'Перевірено';
+
+  @override
+  String get fieldLotNumber => 'Номер партії';
+
+  @override
+  String get fieldCollectedBy => 'Ким зібрано';
+
+  @override
+  String get fieldSubrogation => 'Суброгація';
+
+  @override
+  String get fieldRangeNotes => 'Примітки до діапазону';
+
+  @override
+  String get fieldEpisodeOfCare => 'Епізод догляду';
+
+  @override
+  String get fieldQuantity => 'Кількість';
+
+  @override
+  String get fieldContainerType => 'Тип контейнера';
+
+  @override
+  String get fieldResultDate => 'Дата результату';
+
+  @override
+  String get fieldTarget => 'Ціль';
+
+  @override
+  String get fieldAttachmentTitle => 'Назва вкладення';
+
+  @override
+  String get fieldWebsite => 'Вебсайт';
+
+  @override
+  String get fieldBasedOn => 'На основі';
+
+  @override
+  String get fieldReaction => 'Реакція';
+
+  @override
+  String get fieldRelatedDocument => 'Пов\'язаний документ';
+
+  @override
+  String get fieldRecorded => 'Записано';
+
+  @override
+  String get fieldDocumentID => 'ID документа';
+
+  @override
+  String get fieldPerformerType => 'Тип виконавця';
+
+  @override
+  String get fieldEndpoints => 'Кінцеві точки';
+
+  @override
+  String get fieldOutcome => 'Результат';
+
+  @override
+  String get fieldForm => 'Форма';
+
+  @override
+  String get fieldComplications => 'Ускладнення';
+
+  @override
+  String get fieldManufacturer => 'Виробник';
+
+  @override
+  String get fieldAdministeredBy => 'Ким введено';
+
+  @override
+  String get fieldOperator => 'Оператор';
+
+  @override
+  String get fieldInsurer => 'Страховик';
+
+  @override
+  String get fieldEncounterType => 'Тип візиту';
+
+  @override
+  String get fieldDietPreference => 'Харчові вподобання';
+
+  @override
+  String get fieldMemberID => 'ID члена';
+
+  @override
+  String get fieldInstructions => 'Інструкції';
+
+  @override
+  String get fieldPlanName => 'Назва плану';
+
+  @override
+  String get fieldRequester => 'Запитувач';
+
+  @override
+  String get fieldPolicyHolder => 'Страхувальник';
+
+  @override
+  String get fieldDatePerformed => 'Дата виконання';
+
+  @override
+  String get fieldPhysicalType => 'Фізичний тип';
+
+  @override
+  String get fieldCollectionDuration => 'Тривалість збору';
+
+  @override
+  String get fieldSecurityClassification => 'Класифікація безпеки';
+
+  @override
+  String get fieldAddresses => 'Адреси';
+
+  @override
+  String get fieldGroupNumber => 'Номер групи';
+
+  @override
+  String get fieldCreated => 'Створено';
+
+  @override
+  String get fieldPerformedBy => 'Виконано';
+
+  @override
+  String get fieldPrescribedBy => 'Призначено';
+
+  @override
+  String get fieldSeriousness => 'Серйозність';
+
+  @override
+  String get fieldContract => 'Договір';
+
+  @override
+  String get fieldMethod => 'Метод';
+
+  @override
+  String get fieldContactPerson => 'Контактна особа';
+
+  @override
+  String get fieldCollectionMethod => 'Метод збору';
+
+  @override
+  String get fieldContainerCapacity => 'Ємність контейнера';
+
+  @override
+  String get fieldVerification => 'Верифікація';
+
+  @override
+  String get fieldPracticeSetting => 'Умови практики';
+
+  @override
+  String get fieldModality => 'Модальність';
+
+  @override
+  String get fieldQuantityCollected => 'Зібрана кількість';
+
+  @override
+  String get fieldCostSharing => 'Розподіл витрат';
+
+  @override
+  String get fieldRequestedBy => 'Запитано';
+
+  @override
+  String get fieldNetwork => 'Мережа';
+
+  @override
+  String get fieldDose => 'Доза';
+
+  @override
+  String get fieldNextDose => 'Наступна доза';
+
+  @override
+  String get fieldTestDate => 'Дата тесту';
+
+  @override
+  String get fieldResults => 'Результати';
+
+  @override
+  String get fieldServiceType => 'Тип послуги';
+
+  @override
+  String get fieldDiagnoses => 'Діагнози';
+
+  @override
+  String get fieldPartOf => 'Частина';
+
+  @override
+  String get fieldContainers => 'Контейнери';
+
+  @override
+  String get fieldRelatedAppointment => 'Пов\'язаний прийом';
+
+  @override
+  String get fieldOccurrence => 'Випадок';
+
+  @override
+  String get fieldBeneficiary => 'Отримувач';
+
+  @override
+  String get fieldOnset => 'Початок';
+
+  @override
+  String get fieldStatusReason => 'Причина статусу';
+
+  @override
+  String get fieldDaysSupply => 'Запас на дні';
+
+  @override
+  String get fieldDerivedFrom => 'Походить з';
+
+  @override
+  String get fieldTimePeriod => 'Період часу';
+
+  @override
+  String get fieldAvailabilityNotes => 'Примітки щодо доступності';
+
+  @override
+  String get fieldInsuranceCompany => 'Страхова компанія';
+
+  @override
+  String get fieldAdmissionSource => 'Джерело госпіталізації';
+
+  @override
+  String get fieldAchievementStatus => 'Статус досягнення';
+
+  @override
+  String get fieldSetBy => 'Встановлено';
+
+  @override
+  String get fieldPerformer => 'Виконавець';
+
+  @override
+  String get fieldResolved => 'Вирішено';
+
+  @override
+  String get fieldSeries => 'Серія';
+
+  @override
+  String get fieldCoverageClass => 'Клас страхування';
+
+  @override
+  String get fieldOutcomeMeasurements => 'Показники результату';
+
+  @override
+  String get fieldIngredients => 'Інгредієнти';
+
+  @override
+  String get fieldRelationshipToSubscriber => 'Відношення до страхувальника';
+
+  @override
+  String get fieldContactEmail => 'Контактний email';
+
+  @override
+  String get fieldRole => 'Роль';
+
+  @override
+  String get fieldSite => 'Ділянка';
+
+  @override
+  String get fieldAlert => 'Попередження';
+
+  @override
+  String get fieldVaccine => 'Вакцина';
+
+  @override
+  String get fieldStrength => 'Концентрація';
+
+  @override
+  String get fieldTotal => 'Разом';
+
+  @override
+  String get fieldDescription => 'Опис';
+
+  @override
+  String get fieldPlanType => 'Тип плану';
+
+  @override
+  String get fieldContext => 'Контекст';
+
+  @override
+  String get fieldHandedOver => 'Передано';
+
+  @override
+  String get fieldOperationalStatus => 'Операційний статус';
+
+  @override
+  String get fieldBodySite => 'Ділянка тіла';
+
+  @override
+  String get fieldEffectiveDates => 'Дати дії';
+
+  @override
+  String get fieldAuthenticatedBy => 'Автентифіковано';
+
+  @override
+  String get fieldAuthor => 'Автор';
+
+  @override
+  String get fieldCollectionDate => 'Дата збору';
+
+  @override
+  String get fieldActuality => 'Фактичність';
+
+  @override
+  String get fieldProgressNotes => 'Нотатки про прогрес';
+
+  @override
+  String get fieldSpecialArrangements => 'Особливі умови';
+
+  @override
+  String get fieldDischargeDisposition => 'Обставини виписки';
+
+  @override
+  String get fieldDisposition => 'Розпорядження';
+
+  @override
+  String get fieldInformationSource => 'Джерело інформації';
+
+  @override
+  String get fieldOrder => 'Замовлення';
+
+  @override
+  String get fieldFacilityType => 'Тип закладу';
+
+  @override
+  String get fieldPriority => 'Пріоритет';
+
+  @override
+  String get fieldBillablePeriod => 'Період оплати';
+
+  @override
+  String get fieldSpecimenQuantity => 'Кількість зразка';
+
+  @override
+  String get fieldStatusHistory => 'Історія статусів';
+
+  @override
+  String get fieldRoute => 'Шлях введення';
+
+  @override
+  String get fieldDevice => 'Пристрій';
+
+  @override
+  String get fieldHealthcareFacility => 'Медичний заклад';
+
+  @override
+  String get sectionOrganizationDetails => 'Дані організації';
+
+  @override
+  String get sectionProfessionalInformation => 'Професійна інформація';
+
+  @override
+  String get sectionFacilityDetails => 'Дані закладу';
+
+  @override
+  String get sectionAllergyDetails => 'Дані алергії';
+
+  @override
+  String get sectionDocumentDetails => 'Дані документа';
+
+  @override
+  String get sectionVisitDetails => 'Дані візиту';
+
+  @override
+  String get sectionLocationAndProvider => 'Локація та постачальник';
+
+  @override
+  String get sectionVaccinationDetails => 'Дані вакцинації';
+
+  @override
+  String get sectionProcedureDetails => 'Дані процедури';
+
+  @override
+  String get sectionHowToTake => 'Як приймати';
+
+  @override
+  String get sectionSpecimenDetails => 'Дані зразка';
+
+  @override
+  String get sectionCollectionInformation => 'Інформація про збір';
+
+  @override
+  String get sectionProcessingAndStorage => 'Обробка та зберігання';
+
+  @override
+  String get sectionMedicationDetails => 'Дані ліків';
+
+  @override
+  String get sectionCoverageDetails => 'Дані страхування';
+
+  @override
+  String get sectionResult => 'Результат';
+
+  @override
+  String get sectionGoalDetails => 'Дані цілі';
+
+  @override
+  String get statusCompleted => 'Завершено';
+
+  @override
+  String get statusFinal => 'Остаточний';
+
+  @override
+  String get statusEnteredInProgress => 'Введено, виконується';
+
+  @override
+  String get statusEnteredInError => 'Помилково введено';
+
+  @override
+  String get statusPreliminary => 'Попередній';
+
+  @override
+  String get statusRegistered => 'Зареєстровано';
+
+  @override
+  String get statusPartial => 'Частковий';
+
+  @override
+  String get statusAmended => 'Виправлено';
+
+  @override
+  String get statusCorrected => 'Скориговано';
+
+  @override
+  String get statusAppended => 'Доповнено';
+
+  @override
+  String get statusStopped => 'Зупинено';
+
+  @override
+  String get statusOnHold => 'Призупинено';
+
+  @override
+  String get statusFinished => 'Завершено';
+
+  @override
+  String get interpretationNormal => 'Норма';
+
+  @override
+  String get interpretationHigh => 'Високий';
+
+  @override
+  String get interpretationLow => 'Низький';
+
+  @override
+  String get interpretationAbnormal => 'Аномальний';
+
+  @override
+  String get interpretationElevated => 'Підвищений';
+
+  @override
+  String get interpretationOptimal => 'Оптимальний';
+
+  @override
+  String get interpretationCriticallyHigh => 'Критично високий';
+
+  @override
+  String get interpretationCriticallyLow => 'Критично низький';
+
+  @override
+  String get interpretationCriticallyAbnormal => 'Критично аномальний';
+
+  @override
+  String get interpretationUncertain => 'Невизначений';
+
+  @override
+  String get interpretationIntermediate => 'Проміжний';
+
+  @override
+  String get interpretationResistant => 'Резистентний';
+
+  @override
+  String get interpretationSusceptible => 'Чутливий';
+
+  @override
+  String get interpretationModeratelySusceptible => 'Помірно чутливий';
+
+  @override
+  String get interpretationVerySusceptible => 'Дуже чутливий';
+
+  @override
+  String fieldProcessing(int index) {
+    return 'Обробка $index';
+  }
+
+  @override
+  String fromValue(String value) {
+    return 'Від $value';
+  }
+
+  @override
+  String untilValue(String value) {
+    return 'До $value';
+  }
+
+  @override
+  String get notAvailable => 'Недоступно';
+
+  @override
+  String get unknownResource => 'Невідомий ресурс';
+
+  @override
+  String get unknownOrganization => 'Невідома організація';
+
+  @override
+  String get medicalDocument => 'Медичний документ';
+
+  @override
+  String get scannedDocuments => 'Скановані документи';
+
+  @override
+  String scannedDocumentsPages(int count) {
+    return 'Скановані документи ($count стор.)';
+  }
+
+  @override
+  String pdfTitle(String fileName) {
+    return 'PDF: $fileName';
+  }
 }

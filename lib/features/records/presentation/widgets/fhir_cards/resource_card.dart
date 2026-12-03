@@ -179,7 +179,9 @@ class _ResourceCardState extends State<ResourceCard> {
                         )
                       else
                         Text(
-                          _isExpanded ? 'Hide Related' : 'View Related',
+                          _isExpanded
+                              ? context.l10n.hideRelated
+                              : context.l10n.viewRelated,
                           style: AppTextStyle.bodySmall,
                         ),
                       if (!isLoadingRelated) ...[
@@ -255,7 +257,9 @@ class _ResourceCardState extends State<ResourceCard> {
               child: Row(
                 children: [
                   Text(
-                    _isExpanded ? 'Hide Related' : 'View Related',
+                    _isExpanded
+                        ? context.l10n.hideRelated
+                        : context.l10n.viewRelated,
                     style: AppTextStyle.bodySmall,
                   ),
                   const SizedBox(width: Insets.extraSmall),
@@ -364,7 +368,7 @@ class _ResourceCardState extends State<ResourceCard> {
                     ),
                     const SizedBox(height: Insets.small),
                     Text(
-                      'No related resources found',
+                      context.l10n.noRelatedResourcesFound,
                       style: AppTextStyle.labelLarge.copyWith(
                         color: context.colorScheme.onSurface.withOpacity(0.6),
                       ),
@@ -390,7 +394,7 @@ class _ResourceCardState extends State<ResourceCard> {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             child: Text(
-                              "${resource.fhirType.display}: ${resource.title}",
+                              "${resource.fhirType.localizedDisplay(context.l10n)}: ${resource.title}",
                               style: AppTextStyle.bodySmall.copyWith(
                                 color: context.colorScheme.onSurface,
                               ),
@@ -439,7 +443,7 @@ class _ResourceCardState extends State<ResourceCard> {
                       ),
                       const SizedBox(height: Insets.small),
                       Text(
-                        'Loading related resources...',
+                        context.l10n.loadingRelatedResources,
                         style: AppTextStyle.labelLarge.copyWith(
                           color: context.colorScheme.onSurface,
                         ),
@@ -467,7 +471,7 @@ class _ResourceCardState extends State<ResourceCard> {
                     ),
                     const SizedBox(height: Insets.small),
                     Text(
-                      'No related resources found for this encounter',
+                      context.l10n.noRelatedResourcesFoundForEncounter,
                       style: AppTextStyle.labelLarge.copyWith(
                         color: context.colorScheme.onSurface.withOpacity(0.6),
                       ),
@@ -493,7 +497,7 @@ class _ResourceCardState extends State<ResourceCard> {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           child: Text(
-                            "${resource.fhirType.display}: ${resource.title}",
+                            "${resource.fhirType.localizedDisplay(context.l10n)}: ${resource.title}",
                             style: AppTextStyle.bodySmall.copyWith(
                               color: context.colorScheme.onSurface,
                             ),

@@ -7,6 +7,7 @@ import 'package:medbat/features/records/presentation/bloc/records_bloc.dart';
 import 'package:medbat/features/wallet_pass/domain/repository/wallet_pass_repository.dart';
 import 'package:medbat/features/wallet_pass/presentation/bloc/wallet_pass_bloc.dart';
 import 'package:medbat/core/theme/app_text_style.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
 import 'package:medbat/gen/assets.gen.dart';
 
 Future<void> showShareOptionsMenu(
@@ -41,7 +42,7 @@ Future<void> showShareOptionsMenu(
               ),
             ),
             const SizedBox(width: 12),
-            Text('Export IPS (PDF)', style: AppTextStyle.menuItem),
+            Text(context.l10n.exportIpsPdf, style: AppTextStyle.menuItem),
           ],
         ),
       ),
@@ -60,7 +61,8 @@ Future<void> showShareOptionsMenu(
                 ),
               ),
               const SizedBox(width: 12),
-              Text('Add IPS to Apple Wallet', style: AppTextStyle.menuItem),
+              Text(context.l10n.addIpsToAppleWallet,
+                  style: AppTextStyle.menuItem),
             ],
           ),
         ),
@@ -79,7 +81,8 @@ Future<void> showShareOptionsMenu(
                 ),
               ),
               const SizedBox(width: 12),
-              Text('Add IPS to Google Wallet', style: AppTextStyle.menuItem),
+              Text(context.l10n.addIpsToGoogleWallet,
+                  style: AppTextStyle.menuItem),
             ],
           ),
         ),

@@ -56,14 +56,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingRecordsContent =>
-      '• Scan documents with your phone\'s camera\n• Upload PDFs, images, or lab files directly\n• Import records by sharing directly with <link>MedBat</link> from any app in your smartphone.\n• Scan the QR Code of <link>Fasten Health OnPrem</link> and get all your US healthcare systems records to your wallet.';
+      '• Escanea documentos con la cámara de tu teléfono\n• Sube PDFs, imágenes o archivos de laboratorio directamente\n• Importa registros compartiéndolos directamente con <link>MedBat</link> desde cualquier aplicación de tu smartphone.\n• Escanea el código QR de <link>Fasten Health OnPrem</link> y obtén todos los registros de tus sistemas sanitarios de EE. UU. en tu billetera.';
 
   @override
   String get onboardingRecordsBottom =>
-      'Everything is organized securely on your device.';
+      'Todo se organiza de forma segura en tu dispositivo.';
 
   @override
-  String get onboardingRequestIntegration => 'Request an integration';
+  String get onboardingRequestIntegration => 'Solicitar una integración';
 
   @override
   String get onboardingScanButton => 'Escanear';
@@ -353,11 +353,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorSavingPatientData => 'Error al guardar datos del paciente';
 
   @override
-  String get walletHolder => 'Wallet Holder';
+  String get walletHolder => 'Titular de la billetera';
 
   @override
   String get walletHolderDescription =>
-      'This patient is the primary owner of this health wallet';
+      'Este paciente es el propietario principal de esta billetera de salud';
 
   @override
   String get getStarted => 'Empezar';
@@ -690,7 +690,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los datos de demostración se han cargado exitosamente. Serás redirigido a la página de inicio.';
 
   @override
-  String get documentScanTitle => 'Scan';
+  String get documentScanTitle => 'Escanear';
 
   @override
   String get onboardingAiModelTitle => 'Habilitar Modelo de IA';
@@ -1506,4 +1506,2314 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aiLocalSettingsCloudInfo =>
       'Local performance settings are hidden while cloud AI is active.';
+
+  @override
+  String get showLess => 'Mostrar menos';
+
+  @override
+  String get importLabel => 'Importar';
+
+  @override
+  String get heartRate => 'Frecuencia cardíaca';
+
+  @override
+  String get bloodPressure => 'Presión arterial';
+
+  @override
+  String get temperature => 'Temperatura';
+
+  @override
+  String get bloodOxygen => 'Oxígeno en sangre';
+
+  @override
+  String get respiratoryRate => 'Frecuencia respiratoria';
+
+  @override
+  String get weight => 'Peso';
+
+  @override
+  String get height => 'Altura';
+
+  @override
+  String get bmi => 'IMC';
+
+  @override
+  String get bloodGlucose => 'Glucosa en sangre';
+
+  @override
+  String get systolicBloodPressure => 'Presión arterial sistólica';
+
+  @override
+  String get diastolicBloodPressure => 'Presión arterial diastólica';
+
+  @override
+  String get allergies => 'Alergias';
+
+  @override
+  String get medications => 'Medicamentos';
+
+  @override
+  String get healthIssues => 'Problemas de salud';
+
+  @override
+  String get immunizations => 'Vacunas';
+
+  @override
+  String get careTeam => 'Equipo de atención';
+
+  @override
+  String get clinicalNotes => 'Notas clínicas';
+
+  @override
+  String get files => 'Archivos';
+
+  @override
+  String get labResults => 'Resultados de laboratorio';
+
+  @override
+  String get facilities => 'Centros';
+
+  @override
+  String get healthGoals => 'Objetivos de salud';
+
+  @override
+  String get demographics => 'Datos demográficos';
+
+  @override
+  String get procedures => 'Procedimientos';
+
+  @override
+  String get healthInsurance => 'Seguro médico';
+
+  @override
+  String get noRecordsSelected => 'No hay registros seleccionados';
+
+  @override
+  String get select => 'Seleccionar';
+
+  @override
+  String selectedRecordsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros seleccionados',
+      one: '1 registro seleccionado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordDetails => 'Detalles del registro';
+
+  @override
+  String get encounterDetails => 'Detalles del encuentro';
+
+  @override
+  String get relatedResources => 'Recursos relacionados';
+
+  @override
+  String get viewDocument => 'Ver documento';
+
+  @override
+  String get basicInformation => 'Información básica';
+
+  @override
+  String get contactInformation => 'Información de contacto';
+
+  @override
+  String get additionalInformation => 'Información adicional';
+
+  @override
+  String get status => 'Estado';
+
+  @override
+  String get dateOfBirth => 'Fecha de nacimiento';
+
+  @override
+  String get birthSex => 'Sexo al nacer';
+
+  @override
+  String get maritalStatus => 'Estado civil';
+
+  @override
+  String get race => 'Raza';
+
+  @override
+  String get ethnicity => 'Etnia';
+
+  @override
+  String get address => 'Dirección';
+
+  @override
+  String get phone => 'Teléfono';
+
+  @override
+  String get email => 'Correo electrónico';
+
+  @override
+  String get multipleBirth => 'Nacimiento múltiple';
+
+  @override
+  String get mothersMaidenName => 'Apellido de soltera de la madre';
+
+  @override
+  String get birthPlace => 'Lugar de nacimiento';
+
+  @override
+  String get identifiers => 'Identificadores';
+
+  @override
+  String get medicalRecordNumber => 'Número de historial médico';
+
+  @override
+  String get driversLicenseNumber => 'Número de licencia de conducir';
+
+  @override
+  String get passportNumber => 'Número de pasaporte';
+
+  @override
+  String get generalPractitioner => 'Médico de cabecera';
+
+  @override
+  String get managingOrganization => 'Organización gestora';
+
+  @override
+  String get birthDate => 'Fecha de nacimiento';
+
+  @override
+  String get relationship => 'Relación';
+
+  @override
+  String get qualification => 'Cualificación';
+
+  @override
+  String get languages => 'Idiomas';
+
+  @override
+  String get fax => 'Fax';
+
+  @override
+  String get period => 'Período';
+
+  @override
+  String get lastUpdated => 'Última actualización';
+
+  @override
+  String get category => 'Categoría';
+
+  @override
+  String get members => 'Miembros';
+
+  @override
+  String get reason => 'Motivo';
+
+  @override
+  String get notes => 'Notas';
+
+  @override
+  String get unknown => 'Desconocido';
+
+  @override
+  String get active => 'Activo';
+
+  @override
+  String get inactive => 'Inactivo';
+
+  @override
+  String get yes => 'Sí';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String birthOrder(int index) {
+    return 'Sí (orden de nacimiento: $index)';
+  }
+
+  @override
+  String get adverseEvent => 'Evento adverso';
+
+  @override
+  String get binary => 'Binario';
+
+  @override
+  String get claim => 'Reclamación';
+
+  @override
+  String get coverage => 'Cobertura';
+
+  @override
+  String get documentReference => 'Documento';
+
+  @override
+  String get encounter => 'Encuentro';
+
+  @override
+  String get explanationOfBenefit => 'Explicación de beneficios';
+
+  @override
+  String get goal => 'Objetivo';
+
+  @override
+  String get immunization => 'Vacunación';
+
+  @override
+  String get location => 'Ubicación';
+
+  @override
+  String get media => 'Multimedia';
+
+  @override
+  String get medication => 'Medicamento';
+
+  @override
+  String get medicationAdministration => 'Administración de medicamentos';
+
+  @override
+  String get medicationDispense => 'Dispensación de medicamentos';
+
+  @override
+  String get medicationRequest => 'Solicitud de medicamentos';
+
+  @override
+  String get practitionerRole => 'Rol del profesional';
+
+  @override
+  String get relatedPerson => 'Persona relacionada';
+
+  @override
+  String get serviceRequest => 'Solicitud de servicio';
+
+  @override
+  String get specimen => 'Muestra';
+
+  @override
+  String get generalResource => 'Recurso';
+
+  @override
+  String get documentImportUnavailableWeb =>
+      'La importación de documentos aún no está disponible en la versión web. Utilice la aplicación móvil o de escritorio.';
+
+  @override
+  String get imageImportUnavailableWeb =>
+      'La importación de imágenes aún no está disponible en la versión web. Utilice la aplicación móvil o de escritorio.';
+
+  @override
+  String get failedToImportDocuments =>
+      'No se pudieron importar los documentos. Inténtelo de nuevo.';
+
+  @override
+  String get failedToImportImages =>
+      'No se pudieron importar las imágenes. Inténtelo de nuevo.';
+
+  @override
+  String get selectRecordsBeforeSharing =>
+      'Seleccione registros\nantes de compartir';
+
+  @override
+  String deleteResourceType(String type) {
+    return 'Eliminar $type';
+  }
+
+  @override
+  String deleteRelatedSuffix(int count) {
+    return '+ $count relacionados';
+  }
+
+  @override
+  String get viewRelated => 'Ver relacionados';
+
+  @override
+  String get hideRelated => 'Ocultar relacionados';
+
+  @override
+  String get loadingRelatedResources => 'Cargando recursos relacionados...';
+
+  @override
+  String get noRelatedResourcesFound =>
+      'No se encontraron recursos relacionados';
+
+  @override
+  String get noRelatedResourcesFoundForEncounter =>
+      'No se encontraron recursos relacionados para esta visita';
+
+  @override
+  String get filters => 'Filtros';
+
+  @override
+  String get timeRange => 'Rango de tiempo';
+
+  @override
+  String get applyFilters => 'Aplicar filtros';
+
+  @override
+  String get recordType => 'Tipo de registro';
+
+  @override
+  String get selectedRange => 'Rango seleccionado';
+
+  @override
+  String get noRangeSelected => 'Ningún rango seleccionado';
+
+  @override
+  String get startDate => 'Inicio';
+
+  @override
+  String get endDate => 'Fin';
+
+  @override
+  String get day => 'Día';
+
+  @override
+  String get month => 'Mes';
+
+  @override
+  String get year => 'Año';
+
+  @override
+  String get clearDateRange => 'Borrar rango de fechas';
+
+  @override
+  String get dateFromPrefix => 'Desde';
+
+  @override
+  String get dateUntilPrefix => 'Hasta';
+
+  @override
+  String get dateLabel => 'Fecha';
+
+  @override
+  String get endDateAfterStartDate =>
+      'La fecha de fin debe ser posterior a la fecha de inicio';
+
+  @override
+  String get mediaInfo => 'Información multimedia';
+
+  @override
+  String get linkToEncounter => 'Vincular a la visita';
+
+  @override
+  String get noPdfDataAvailable => 'No hay datos PDF disponibles';
+
+  @override
+  String errorLoadingPdf(String error) {
+    return 'Error al cargar el PDF: $error';
+  }
+
+  @override
+  String errorOnPage(String page, String error) {
+    return 'Error en la página $page: $error';
+  }
+
+  @override
+  String get failedToLoadPdfDocument => 'No se pudo cargar el documento PDF';
+
+  @override
+  String get mediaInformation => 'Información multimedia';
+
+  @override
+  String get titleLabel => 'Título:';
+
+  @override
+  String get typeLabel => 'Tipo:';
+
+  @override
+  String get fileSizeLabel => 'Tamaño del archivo:';
+
+  @override
+  String get createdLabel => 'Creado:';
+
+  @override
+  String get resourceIdLabel => 'ID del recurso:';
+
+  @override
+  String get close => 'Cerrar';
+
+  @override
+  String get linkMediaToEncounterDescription =>
+      'Vincule este recurso multimedia a una visita:';
+
+  @override
+  String get encounterIdLabel => 'ID de la visita';
+
+  @override
+  String get encounterIdHint => 'p. ej., encounter-123';
+
+  @override
+  String get mediaLinkedToEncounterSuccessfully =>
+      'Multimedia vinculada a la visita correctamente';
+
+  @override
+  String failedToLinkMedia(String error) {
+    return 'No se pudo vincular la multimedia: $error';
+  }
+
+  @override
+  String get link => 'Vincular';
+
+  @override
+  String get webAttachUnavailable =>
+      'Adjuntar archivos aún no está disponible en la versión web. Utilice la aplicación móvil o de escritorio.';
+
+  @override
+  String get couldNotReadSelectedFile =>
+      'No se pudo leer el archivo seleccionado. Inténtelo de nuevo.';
+
+  @override
+  String get failedToAttachFile =>
+      'No se pudo adjuntar el archivo. Inténtelo de nuevo.';
+
+  @override
+  String couldNotOpenFile(String message) {
+    return 'No se pudo abrir el archivo: $message';
+  }
+
+  @override
+  String errorOpeningFile(String error) {
+    return 'Error al abrir el archivo: $error';
+  }
+
+  @override
+  String get failedToLoadImage => 'No se pudo cargar la imagen';
+
+  @override
+  String get timeJustNow => 'Ahora mismo';
+
+  @override
+  String timeMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hace $count minutos',
+      one: 'Hace 1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hace $count horas',
+      one: 'Hace 1 hora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hace $count días',
+      one: 'Hace 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chooseRecordsForDashboard =>
+      'Elija los registros que desea ver en su panel.';
+
+  @override
+  String get selectAtLeastOneRecordType =>
+      'Seleccione al menos un tipo de registro para continuar.';
+
+  @override
+  String get chooseVitalsForDashboard =>
+      'Elija los signos vitales que desea ver en su panel.';
+
+  @override
+  String get selectAtLeastOneVital =>
+      'Seleccione al menos un signo vital para continuar.';
+
+  @override
+  String get exportIpsPdf => 'Exportar IPS (PDF)';
+
+  @override
+  String get addIpsToAppleWallet => 'Añadir IPS a Apple Wallet';
+
+  @override
+  String get addIpsToGoogleWallet => 'Añadir IPS a Google Wallet';
+
+  @override
+  String get gotIt => 'Entendido';
+
+  @override
+  String get userFallback => 'Usuario';
+
+  @override
+  String get sources => 'Fuentes';
+
+  @override
+  String get allSources => 'Todas las fuentes';
+
+  @override
+  String uploadedOn(String date) {
+    return 'Subido el $date';
+  }
+
+  @override
+  String deleteSourceConfirm(String name) {
+    return '¿Seguro que desea eliminar\n«$name»?';
+  }
+
+  @override
+  String get notifications => 'Notificaciones';
+
+  @override
+  String get noNotifications => 'No hay notificaciones';
+
+  @override
+  String get processingDone => 'Procesamiento completado';
+
+  @override
+  String downloadingProgress(String progress) {
+    return 'Descargando... $progress%';
+  }
+
+  @override
+  String get cancelDownload => 'Cancelar descarga';
+
+  @override
+  String get cancelDownloadConfirm =>
+      '¿Seguro que desea cancelar la descarga del modelo de IA? Puede reiniciarla más tarde.';
+
+  @override
+  String get continueLabel => 'Continuar';
+
+  @override
+  String get emergencyMedicalId => 'ID médica de emergencia';
+
+  @override
+  String get emergencyPhone => 'Teléfono de emergencia';
+
+  @override
+  String get medicalConditions => 'Afecciones médicas';
+
+  @override
+  String get importFile => 'Importar archivo';
+
+  @override
+  String get importDocument => 'Importar documento';
+
+  @override
+  String get pickImageFromGallery => 'Elegir imagen de la galería';
+
+  @override
+  String get scanDocument => 'Escanear documento';
+
+  @override
+  String get activeImportSessions => 'Sesiones de importación activas:';
+
+  @override
+  String get activeScanSessions => 'Sesiones de escaneo activas:';
+
+  @override
+  String get noImportsYet => 'Aún no hay importaciones';
+
+  @override
+  String get noScansYet => 'Aún no hay escaneos';
+
+  @override
+  String get importOrScanDocuments =>
+      'Importa o escanea documentos para empezar';
+
+  @override
+  String get scanOrImportDocuments =>
+      'Escanea o importa documentos para empezar';
+
+  @override
+  String get noReadableFilesSelected =>
+      'No se seleccionaron archivos legibles.';
+
+  @override
+  String get openingScanner => 'Abriendo escáner...';
+
+  @override
+  String get deleteResources => 'Eliminar recursos';
+
+  @override
+  String get switchToDiagnosticReport => 'Cambiar a informe de diagnóstico';
+
+  @override
+  String get switchToEncounter => 'Cambiar a encuentro';
+
+  @override
+  String get continueWithoutAiBackground =>
+      'Continuar sin IA (descarga en segundo plano)';
+
+  @override
+  String get continueUsingApp => 'Seguir usando la app';
+
+  @override
+  String get attachDocumentWithoutProcessing =>
+      'Quiero adjuntar el documento sin procesarlo';
+
+  @override
+  String get downloadInBackgroundHint =>
+      'Puedes salir: la descarga continuará en segundo plano.\nConsulta el progreso en las notificaciones.';
+
+  @override
+  String get documentPreview => 'Vista previa del documento';
+
+  @override
+  String get fileNotFound => 'Archivo no encontrado';
+
+  @override
+  String get fileIsEmpty => 'El archivo está vacío';
+
+  @override
+  String filePathLabel(String path) {
+    return 'Ruta: $path';
+  }
+
+  @override
+  String get previewDocument => 'Vista previa del documento';
+
+  @override
+  String get summaryTitle => 'Resumen';
+
+  @override
+  String totalPagesAvailable(int count) {
+    return 'Total: $count páginas disponibles para procesar';
+  }
+
+  @override
+  String get download => 'Descargar';
+
+  @override
+  String get tapToSelect => 'Toca para seleccionar';
+
+  @override
+  String get logsTitle => 'Registros';
+
+  @override
+  String get fileLabel => 'Archivo';
+
+  @override
+  String get logsCopied => 'Registros copiados';
+
+  @override
+  String get waitingForLogs => 'Esperando registros...';
+
+  @override
+  String get cameraPermissionRequiredTitle => 'Se requiere permiso de cámara';
+
+  @override
+  String get cameraPermissionRequiredMessage =>
+      'Esta app necesita acceso a la cámara para escanear. Concede el permiso para continuar.';
+
+  @override
+  String get cameraPermissionDeniedTitle => 'Permiso de cámara denegado';
+
+  @override
+  String get cameraPermissionDeniedMessage =>
+      'El permiso de cámara se ha denegado permanentemente. Actívalo en Ajustes para usar el escáner.';
+
+  @override
+  String attachedDocumentsToEncounter(int count) {
+    return '$count documentos adjuntados correctamente al encuentro.';
+  }
+
+  @override
+  String get viewRecords => 'Ver registros';
+
+  @override
+  String get errorTitle => 'Error';
+
+  @override
+  String get somethingWentWrong => 'Algo salió mal';
+
+  @override
+  String get canceling => 'Cancelando...';
+
+  @override
+  String get waitingForAi => 'Esperando a que la IA termine...';
+
+  @override
+  String get deleteSessionTitle => 'Eliminar sesión';
+
+  @override
+  String get deleteSessionMessage =>
+      '¿Seguro que quieres eliminar esta sesión?';
+
+  @override
+  String get delete => 'Eliminar';
+
+  @override
+  String get create => 'Crear';
+
+  @override
+  String get currentPatientSource => 'Paciente y fuente actuales';
+
+  @override
+  String get patientSourceInformation => 'Información del paciente y la fuente';
+
+  @override
+  String get noPatientsAvailable => 'No hay pacientes disponibles';
+
+  @override
+  String get selectPatient => 'Seleccionar paciente';
+
+  @override
+  String get searchEncounters => 'Buscar encuentros...';
+
+  @override
+  String get noEncountersFound => 'No se encontraron encuentros';
+
+  @override
+  String get createEncounterFirstHint =>
+      'Crea primero un nuevo encuentro o selecciona otro paciente.';
+
+  @override
+  String get createEncounter => 'Crear encuentro';
+
+  @override
+  String newEncounterWithName(String name) {
+    return 'Nuevo encuentro: $name';
+  }
+
+  @override
+  String get encounterName => 'Nombre del encuentro';
+
+  @override
+  String get pleaseEnterEncounterName =>
+      'Introduce un nombre para el encuentro';
+
+  @override
+  String get enterEncounterName => 'Introduce el nombre del encuentro';
+
+  @override
+  String get statusPending => 'Pendiente';
+
+  @override
+  String get statusProcessingPatient => 'Procesando paciente';
+
+  @override
+  String get statusPatientExtracted => 'Paciente extraído';
+
+  @override
+  String get statusDraft => 'Borrador';
+
+  @override
+  String get statusCancelled => 'Cancelado';
+
+  @override
+  String get mediumConfidence => 'Confianza media';
+
+  @override
+  String get lowConfidence => 'Confianza baja';
+
+  @override
+  String get mappingOrganizationName => 'Nombre de la organización';
+
+  @override
+  String get mappingConditionName => 'Nombre de la afección';
+
+  @override
+  String get mappingOnsetDate => 'Fecha de inicio';
+
+  @override
+  String get mappingClinicalStatus => 'Estado clínico';
+
+  @override
+  String get mappingMedicationName => 'Nombre del medicamento';
+
+  @override
+  String get mappingDosage => 'Dosis';
+
+  @override
+  String get mappingObservationName => 'Nombre de la observación';
+
+  @override
+  String get mappingValue => 'Valor';
+
+  @override
+  String get mappingUnit => 'Unidad';
+
+  @override
+  String get mappingReferenceRange => 'Rango de referencia';
+
+  @override
+  String get mappingReportName => 'Nombre del informe';
+
+  @override
+  String get mappingConclusion => 'Conclusión';
+
+  @override
+  String get mappingIssuedDate => 'Fecha de emisión';
+
+  @override
+  String get mappingSubstance => 'Sustancia';
+
+  @override
+  String get mappingManifestation => 'Manifestación';
+
+  @override
+  String get mappingPractitionerName => 'Nombre del profesional';
+
+  @override
+  String get mappingSpecialty => 'Especialidad';
+
+  @override
+  String get mappingIdentifier => 'Identificador';
+
+  @override
+  String get mappingProcedureName => 'Nombre del procedimiento';
+
+  @override
+  String get mappingPerformedDate => 'Fecha de realización';
+
+  @override
+  String get mappingStartDate => 'Fecha de inicio';
+
+  @override
+  String get bloodPressurePanel => 'Panel de presión arterial';
+
+  @override
+  String get noPatientsAvailableYet =>
+      'Aún no hay pacientes disponibles. Crea primero un paciente.';
+
+  @override
+  String get unableToLoadPatients =>
+      'No se pudieron cargar los pacientes. Inténtalo de nuevo.';
+
+  @override
+  String get chooseJsonFileWithFhir =>
+      'Elige un archivo .json con recursos FHIR.';
+
+  @override
+  String get selectedFileNotFound =>
+      'No se pudo encontrar el archivo seleccionado.';
+
+  @override
+  String get selectedFileCouldNotBeRead =>
+      'No se pudo leer el archivo seleccionado.';
+
+  @override
+  String get selectedFileTooLarge =>
+      'El archivo seleccionado es demasiado grande. El tamaño máximo es de 25 MB.';
+
+  @override
+  String get selectedFileNotUtf8 =>
+      'El archivo seleccionado no es texto UTF-8 válido.';
+
+  @override
+  String get failedToReadSelectedFile =>
+      'No se pudo leer el archivo seleccionado.';
+
+  @override
+  String get selectPatientBeforeImport =>
+      'Selecciona un paciente antes de importar.';
+
+  @override
+  String get chooseJsonFileBeforeImport =>
+      'Elige un archivo .json antes de importar.';
+
+  @override
+  String get importFailedCheckFile =>
+      'Error al importar. Revisa el archivo e inténtalo de nuevo.';
+
+  @override
+  String get importCompleted => 'Importación completada';
+
+  @override
+  String importedResourcesForPatient(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count recursos importados para $name.',
+      one: '1 recurso importado para $name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skippedPatientResources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count recursos de paciente del archivo se vincularon al paciente seleccionado en lugar de crear duplicados.',
+      one:
+          '1 recurso de paciente del archivo se vinculó al paciente seleccionado en lugar de crear duplicados.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importFhirFile => 'Importar archivo FHIR';
+
+  @override
+  String get chooseJsonFileHint =>
+      'Elige un archivo .json con recursos FHIR y selecciona el paciente al que pertenecen.';
+
+  @override
+  String get loadingPatients => 'Cargando pacientes...';
+
+  @override
+  String get openingFilePicker => 'Abriendo selector de archivos...';
+
+  @override
+  String get chooseJsonFile => 'Elegir archivo .json';
+
+  @override
+  String get chooseAnotherFile => 'Elegir otro archivo';
+
+  @override
+  String get scanQrCodeTitle => 'Escanear código QR';
+
+  @override
+  String get scanQrCodeDescription =>
+      'Escanea un código QR de tu servidor Fasten para establecer una conexión segura.';
+
+  @override
+  String get serverConnection => 'Conexión con el servidor';
+
+  @override
+  String get serverLabel => 'Servidor';
+
+  @override
+  String get expiresLabel => 'Caduca';
+
+  @override
+  String get syncingEllipsis => 'Sincronizando...';
+
+  @override
+  String get syncSuccessMessage => '¡Los datos se sincronizaron correctamente!';
+
+  @override
+  String get syncErrorConnection =>
+      'Error de conexión. Comprueba tu red e inténtalo de nuevo.';
+
+  @override
+  String get syncErrorEndpoint =>
+      'No se encontró el endpoint de sincronización. Revisa la configuración del servidor.';
+
+  @override
+  String get syncErrorAuth => 'Error de autenticación. Comprueba tu token.';
+
+  @override
+  String get syncErrorFormat => 'Formato de datos de sincronización no válido';
+
+  @override
+  String syncErrorGeneric(String error) {
+    return 'Error al sincronizar datos: $error';
+  }
+
+  @override
+  String get cameraAccessHttps =>
+      'El acceso a la cámara requiere HTTPS o localhost.';
+
+  @override
+  String get cameraPreviewInitFailed =>
+      'No se pudo inicializar la vista previa de la cámara.';
+
+  @override
+  String get cameraNoFrames =>
+      'La cámara no empezó a producir imágenes. Inténtalo de nuevo.';
+
+  @override
+  String get cameraPreviewNotReady =>
+      'La vista previa de la cámara aún no está lista. Inténtalo de nuevo.';
+
+  @override
+  String get failedToCapturePhoto =>
+      'No se pudo capturar la foto. Inténtalo de nuevo.';
+
+  @override
+  String get cameraAccessDeniedBrowser =>
+      'Se denegó el acceso a la cámara. Permite el acceso en tu navegador e inténtalo de nuevo.';
+
+  @override
+  String get noCameraFound =>
+      'No se encontró ninguna cámara en este dispositivo.';
+
+  @override
+  String get cameraInUse =>
+      'La cámara ya está siendo usada por otra aplicación.';
+
+  @override
+  String get unableToAccessCameraRetry =>
+      'No se pudo acceder a la cámara. Inténtalo de nuevo.';
+
+  @override
+  String get switchCamera => 'Cambiar cámara';
+
+  @override
+  String get takePhoto => 'Tomar foto';
+
+  @override
+  String failedToCreateEncounter(String error) {
+    return 'No se pudo crear el encuentro: $error';
+  }
+
+  @override
+  String get unknownPatient => 'Paciente desconocido';
+
+  @override
+  String get attachedDocuments => 'Documentos adjuntos';
+
+  @override
+  String failedToAttachDocuments(String error) {
+    return 'No se pudieron adjuntar los documentos: $error';
+  }
+
+  @override
+  String get scanNotSupported =>
+      'El escaneo de documentos no es compatible con esta plataforma.';
+
+  @override
+  String get failedToSavePdf => 'No se pudo guardar el PDF';
+
+  @override
+  String scannerError(String message) {
+    return 'Error del escáner: $message';
+  }
+
+  @override
+  String get unknownErrorOccurred => 'Se produjo un error desconocido';
+
+  @override
+  String get scanCancelled => 'Se canceló el escaneo del documento';
+
+  @override
+  String get scannerNotAvailable =>
+      'El escáner de documentos no está disponible en este dispositivo';
+
+  @override
+  String get cameraPermissionRequired =>
+      'Se requiere permiso de cámara. Permite el acceso cuando se solicite.';
+
+  @override
+  String get cameraPermissionRequiredShort =>
+      'Se requiere permiso de cámara. Permite el acceso.';
+
+  @override
+  String get unableToAccessCamera =>
+      'No se pudo acceder a la cámara. Asegúrate de que funcione.';
+
+  @override
+  String get failedToScan => 'Error al escanear. Inténtalo de nuevo.';
+
+  @override
+  String get noImagesGenerated =>
+      'No se generaron imágenes del escaneo. Inténtalo de nuevo.';
+
+  @override
+  String get cloudAiUnavailable =>
+      'La IA en la nube no está disponible. Inicia sesión y activa el procesamiento en la nube en Ajustes.';
+
+  @override
+  String get noValidFilesFound => 'No se encontraron archivos válidos';
+
+  @override
+  String get noReadableFilesFound => 'No se encontraron archivos legibles';
+
+  @override
+  String failedToImportDocument(String error) {
+    return 'No se pudo importar el documento: $error';
+  }
+
+  @override
+  String patientInfoExtracted(String source) {
+    return 'Información del paciente ($source) extraída';
+  }
+
+  @override
+  String get documentLabel => 'Documento';
+
+  @override
+  String get modelCheckError =>
+      'Se produjo un error al comprobar la existencia del modelo';
+
+  @override
+  String downloadingModel(String name) {
+    return 'Descargando $name';
+  }
+
+  @override
+  String get startingDownload => 'Iniciando descarga...';
+
+  @override
+  String modelReady(String name) {
+    return '$name listo';
+  }
+
+  @override
+  String modelDownloaded(String name) {
+    return '$name se ha descargado correctamente.';
+  }
+
+  @override
+  String get downloadFailed => 'Error de descarga';
+
+  @override
+  String get downloadFailedTitle => 'Descarga fallida';
+
+  @override
+  String get downloadFailedDescription =>
+      'Error al descargar el modelo de IA. Comprueba tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get downloadCancelled => 'Descarga cancelada';
+
+  @override
+  String get downloadInterrupted =>
+      'La descarga se interrumpió. Inténtalo de nuevo.';
+
+  @override
+  String get aiModelDownloadCancelled => 'Descarga del modelo de IA cancelada';
+
+  @override
+  String pageOfTotal(int current, int total) {
+    return '$current de $total';
+  }
+
+  @override
+  String get copy => 'Copiar';
+
+  @override
+  String get clear => 'Borrar';
+
+  @override
+  String get shareStatusReady => 'Listo para compartir';
+
+  @override
+  String get shareStatusEnablePermissions => 'Activa los permisos en Ajustes';
+
+  @override
+  String get shareStatusSelectionRequired => 'Selecciona al menos un registro';
+
+  @override
+  String get shareStatusScanningDevices => 'Buscando dispositivos...';
+
+  @override
+  String get shareStatusLookingForDevices =>
+      'Buscando dispositivos cercanos...';
+
+  @override
+  String get shareStatusPreparingRecords => 'Preparando registros...';
+
+  @override
+  String get shareStatusFailedPrepareFiles =>
+      'No se pudieron preparar los archivos para enviar';
+
+  @override
+  String shareStatusConnectingTo(String name) {
+    return 'Conectando con $name...';
+  }
+
+  @override
+  String shareStatusTransferring(int percent) {
+    return 'Transfiriendo $percent%';
+  }
+
+  @override
+  String get shareStatusMonitoringViewing =>
+      'El receptor está viendo los registros: sesión supervisada';
+
+  @override
+  String get shareStatusWaitingForAccept =>
+      'Registros enviados: esperando que el receptor acepte';
+
+  @override
+  String get shareStatusTransferFailed => 'Error de transferencia';
+
+  @override
+  String get shareStatusTransferCancelled => 'Transferencia cancelada';
+
+  @override
+  String get shareStatusInvitationRejected => 'Invitación rechazada';
+
+  @override
+  String get shareStatusFailedParseData =>
+      'No se pudieron procesar los datos recibidos';
+
+  @override
+  String get shareStatusProcessingReceived =>
+      'Procesando registros recibidos...';
+
+  @override
+  String get shareStatusFailedParseFile =>
+      'No se pudo procesar el archivo recibido';
+
+  @override
+  String shareStatusViewingRecordsFrom(int count, String name) {
+    return 'Viendo $count registros de $name';
+  }
+
+  @override
+  String shareStatusViewingRecordsCount(int count) {
+    return 'Viendo $count registros';
+  }
+
+  @override
+  String get shareStatusExitConfirm =>
+      '¿Seguro que quieres salir? Los datos se eliminarán.';
+
+  @override
+  String get shareStatusDataDeleted =>
+      'Los datos se han eliminado de forma segura';
+
+  @override
+  String get shareStatusSessionExpired => 'Sesión expirada';
+
+  @override
+  String get shareStatusTerminatingRemote => 'Finalizando la sesión remota...';
+
+  @override
+  String get shareStatusSessionTerminated => 'Sesión finalizada';
+
+  @override
+  String get shareStatusRemoteSessionTerminated => 'Sesión remota finalizada';
+
+  @override
+  String get shareStatusExtensionDeclined =>
+      'La solicitud de extensión fue rechazada';
+
+  @override
+  String get shareStatusReceiverDeclined => 'El receptor rechazó la invitación';
+
+  @override
+  String get shareStatusNoData => 'No hay datos disponibles';
+
+  @override
+  String get shareIncomingHealthRecords => 'Registros de salud entrantes';
+
+  @override
+  String shareWantsToShareHealthRecords(String deviceName) {
+    return '$deviceName quiere compartir registros de salud contigo';
+  }
+
+  @override
+  String get sharePermissionExplanationIos =>
+      'Para compartir registros con dispositivos cercanos, MedBat necesita acceso a:\n\n• Bluetooth: para descubrir y conectar con dispositivos cercanos\n\nEsto te permite compartir registros de salud de forma segura con otros dispositivos cercanos.';
+
+  @override
+  String get sharePermissionExplanationAndroid =>
+      'Para compartir registros con dispositivos cercanos, MedBat necesita acceso a:\n\n• Bluetooth: para descubrir y conectar con dispositivos cercanos\n• Ubicación/Dispositivos cercanos: requerido por Android para buscar dispositivos Bluetooth y WiFi Direct\n\nTu ubicación nunca se almacena ni se transmite.';
+
+  @override
+  String get sharePermissionDeniedMessage =>
+      'Concede todos los permisos para compartir registros con dispositivos cercanos.';
+
+  @override
+  String get sharePermissionPermanentlyDeniedMessage =>
+      'Se denegaron algunos permisos. Actívalos en Ajustes para usar esta función.';
+
+  @override
+  String get shareProximity => 'Compartir por proximidad';
+
+  @override
+  String get shareProximityAdvertise => 'Anunciarse a dispositivos cercanos';
+
+  @override
+  String get allow => 'Permitir';
+
+  @override
+  String get sendFeedback => 'Envíanos tus comentarios';
+
+  @override
+  String get aiModelDownloadBackground =>
+      'La descarga continúa en segundo plano';
+
+  @override
+  String get verifyScanDetails =>
+      'Verifica que los datos sean correctos. Vuelve a escanear si es necesario.';
+
+  @override
+  String get scanSomeFieldsUnreadable =>
+      'No se pudieron leer algunos campos. Prueba con una foto más clara.';
+
+  @override
+  String get scanDocumentUnreadable =>
+      'No se pudo leer el documento. Vuelve a tomarlo con mejor iluminación.';
+
+  @override
+  String get aiModelAdvancedName => 'Médica avanzada';
+
+  @override
+  String get aiModelStandardName => 'Estándar';
+
+  @override
+  String get aiModelAdvancedDescription =>
+      'Mayor precisión, descarga más grande (~2,5 GB)';
+
+  @override
+  String get aiModelStandardDescription => 'Rápida y ligera (~1,1 GB)';
+
+  @override
+  String get areYouSure => '¿Estás seguro?';
+
+  @override
+  String get selectAtLeastOneItem =>
+      'Selecciona al menos un elemento para continuar.';
+
+  @override
+  String couldNotOpenPdf(String message) {
+    return 'No se pudo abrir el PDF: $message';
+  }
+
+  @override
+  String errorOpeningPdf(String error) {
+    return 'Error al abrir el PDF: $error';
+  }
+
+  @override
+  String get notViewableFile => 'Este recurso no es un archivo visible';
+
+  @override
+  String get noFilePathFound => 'No se encontró la ruta del archivo';
+
+  @override
+  String get countryAustria => 'Austria';
+
+  @override
+  String get countryFrance => 'Francia';
+
+  @override
+  String get countryGermany => 'Alemania';
+
+  @override
+  String get countryItaly => 'Italia';
+
+  @override
+  String get countryNetherlands => 'Países Bajos';
+
+  @override
+  String get countryPoland => 'Polonia';
+
+  @override
+  String get countryRomania => 'Rumanía';
+
+  @override
+  String get countrySpain => 'España';
+
+  @override
+  String get countrySweden => 'Suecia';
+
+  @override
+  String get countrySwitzerland => 'Suiza';
+
+  @override
+  String get countryUnitedKingdom => 'Reino Unido';
+
+  @override
+  String get countryUnitedStates => 'Estados Unidos';
+
+  @override
+  String get privacyEffectiveDateValue => '1 de septiembre de 2025';
+
+  @override
+  String get privacyCorePrincipleIntroBefore =>
+      'Lo más importante que debes saber es que nosotros, los desarrolladores de ';
+
+  @override
+  String get privacyCorePrincipleIntroAfter =>
+      ', no recopilamos, almacenamos ni tenemos acceso a tu información personal o de salud. Nuestra app funciona íntegramente en tu dispositivo.';
+
+  @override
+  String get privacyNoCloudProcessing =>
+      '✅ Sin procesamiento en la nube: todos los cálculos, la organización de datos y otras funciones se realizan localmente en tu teléfono o tableta.';
+
+  @override
+  String get privacyNoDeveloperAccess =>
+      '✅ Sin acceso de desarrolladores: no podemos ver, acceder ni exportar tus datos. Nunca se envían a nuestros servidores.';
+
+  @override
+  String get privacyYouAreInControl =>
+      '✅ Tú tienes el control: tu información se guarda de forma segura en el almacenamiento privado de la app en tu dispositivo, al que solo tú puedes acceder.';
+
+  @override
+  String get privacyNotCollectIntroBefore =>
+      'Para que quede claro, nuestra app está diseñada intencionadamente para no acceder a tus datos personales. ';
+
+  @override
+  String get privacyDoNot => 'no ';
+
+  @override
+  String get privacyNotCollectIntroAfter =>
+      ' recopilamos, almacenamos, vinculamos ni procesamos información que pueda asociarse contigo.';
+
+  @override
+  String get privacyPersonalIdentifiers =>
+      'Identificadores personales: no accedemos ni almacenamos tu nombre, correo electrónico, número de teléfono, contactos ni ninguna otra información de cuenta personal de tu dispositivo.';
+
+  @override
+  String get privacyHealthInformation =>
+      'Información de salud: los registros de salud, afecciones, medicamentos u otros datos que importes son solo tuyos. No podemos acceder a ellos.';
+
+  @override
+  String get privacyNoCrossReferencingBefore =>
+      'Sin referencias cruzadas: la app funciona de forma aislada. No ';
+
+  @override
+  String get privacyDoesNot => 'no ';
+
+  @override
+  String get privacyNoCrossReferencingAfter =>
+      ' escanea, indexa ni cruza tus datos de salud con otra información personal de tu teléfono (como la lista de contactos, tu nombre o número de teléfono). Su única función es organizar los registros que le proporcionas.';
+
+  @override
+  String get privacyUsageAnalytics =>
+      'Análisis de uso: no rastreamos cómo usas la app, qué botones pulsas ni cuánto tiempo pasas en determinadas pantallas.';
+
+  @override
+  String get privacyOnlyDataProcessedBefore =>
+      'Los únicos datos que procesa la app son la información de salud ';
+
+  @override
+  String get privacyYouChooseToImport => 'que elijas importar';
+
+  @override
+  String get privacyOnlyDataProcessedAfter =>
+      ' en ella. Puedes hacerlo de las siguientes formas:';
+
+  @override
+  String get privacyAddDocuments =>
+      'Puedes añadir documentos de salud (como PDF de resultados de laboratorio o resúmenes de clínicas) directamente a la app usando las funciones estándar del sistema operativo móvil:';
+
+  @override
+  String get privacyScanningBullet =>
+      'Escaneo: usar la cámara de tu dispositivo para escanear un documento físico desde la app.';
+
+  @override
+  String get privacyShareActionBefore =>
+      'Compartir: seleccionar un archivo de otra app (como tu correo, fotos o gestor de archivos) y \"compartirlo\" directamente con ';
+
+  @override
+  String get privacyShareActionAfter => '.';
+
+  @override
+  String get privacyLocalProcessingBefore =>
+      'Una vez importado un documento, la app lo procesa localmente en tu dispositivo en segundo plano. Estructura la información según el ';
+
+  @override
+  String get privacyLocalProcessingAfter =>
+      ' estándar para que sea útil y esté organizada. Todo este proceso ocurre en tu dispositivo; el documento y los datos estructurados nunca lo abandonan.';
+
+  @override
+  String get privacyFastenIntroBefore =>
+      'Nuestra app te permite consolidar tus registros de salud conectándote a ';
+
+  @override
+  String get privacyFastenIntroAfter =>
+      ', una plataforma transparente de código abierto.';
+
+  @override
+  String get privacyFastenOpenSource =>
+      'Código abierto y local: FastenHealth OnPrem es software de código abierto que tú o una entidad de confianza controláis. Esto ofrece un nivel excepcional de privacidad.';
+
+  @override
+  String get privacyFastenDownloadBefore =>
+      'Descarga directa al dispositivo: cuando autorizas la conexión, tus registros de salud se descargan ';
+
+  @override
+  String get privacyFastenDownloadBold =>
+      'directamente desde tu instancia de FastenHealth OnPrem a tu dispositivo';
+
+  @override
+  String get privacyFastenDownloadAfter =>
+      '. Nuestra app es solo un conducto; tus datos nunca pasan por nuestros servidores.';
+
+  @override
+  String get privacyDataUseIntro =>
+      'Como todos tus datos residen en tu dispositivo, la app solo los \"usa\" para ayudarte a organizar y ver tus registros. Esto incluye:';
+
+  @override
+  String get privacyProcessBullet =>
+      'Procesar y estructurar documentos importados o escaneados.';
+
+  @override
+  String get privacyDisplayBullet =>
+      'Mostrar tus registros de salud, resultados de laboratorio e historial de medicamentos.';
+
+  @override
+  String get privacyNoAdvertising =>
+      'No usamos tu información para publicidad, investigación ni ningún otro propósito.';
+
+  @override
+  String get privacyStorageBullet =>
+      'Almacenamiento: todos tus datos se guardan en el almacenamiento seguro y aislado de la app en tu dispositivo. Están tan seguros como tu propio dispositivo. Recomendamos encarecidamente proteger tu dispositivo con un código, Face ID u otra seguridad biométrica.';
+
+  @override
+  String get privacySharingBullet =>
+      'Compartir: no compartimos ni podemos compartir tus datos con nadie porque no los tenemos. Si decides exportar o compartir tus datos desde la app, controlas por completo adónde van.';
+
+  @override
+  String get privacyDeletionBullet =>
+      'Eliminación: puedes eliminar tu información en cualquier momento desde la app. Eliminar la app de tu dispositivo también borrará permanentemente todos los datos que haya almacenado.';
+
+  @override
+  String get privacyChildrensContent =>
+      'Nuestro servicio no está dirigido a personas menores de 16 años, de acuerdo con el Reglamento General de Protección de Datos (RGPD) aplicable en Rumanía y en la UE. No recopilamos conscientemente información personal de menores. Si sabes que un menor nos ha proporcionado información personal, contáctanos.';
+
+  @override
+  String get privacyChangesContent =>
+      'Podemos actualizar esta política de vez en cuando. Si hacemos cambios importantes, te lo notificaremos a través de la app o por otros medios para que puedas revisarlos antes de que entren en vigor.';
+
+  @override
+  String get privacyContactIntro =>
+      'Si tienes alguna pregunta o inquietud sobre esta Política de privacidad, contáctanos en:';
+
+  @override
+  String get shareStatusWaitingForSender => 'Esperando al remitente...';
+
+  @override
+  String shareStatusReceivingFrom(String name) {
+    return 'Recibiendo registros de $name...';
+  }
+
+  @override
+  String optionalFieldLabel(String label) {
+    return '$label (opcional)';
+  }
+
+  @override
+  String get fieldRangeAppliesTo => 'Rango aplicable a';
+
+  @override
+  String get fieldServicePeriod => 'Período de servicio';
+
+  @override
+  String get fieldEducationProvided => 'Educación proporcionada';
+
+  @override
+  String get fieldVisitType => 'Tipo de visita';
+
+  @override
+  String get fieldEmergency => 'Emergencia';
+
+  @override
+  String get fieldContainerAdditive => 'Aditivo del contenedor';
+
+  @override
+  String get fieldFocalDevice => 'Dispositivo focal';
+
+  @override
+  String get fieldReceivedAtLab => 'Recibido en laboratorio';
+
+  @override
+  String get fieldStatusDate => 'Fecha del estado';
+
+  @override
+  String get fieldDoseQuantity => 'Cantidad de dosis';
+
+  @override
+  String get fieldAsserter => 'Confirmado por';
+
+  @override
+  String get fieldUse => 'Uso';
+
+  @override
+  String get fieldFundingSource => 'Fuente de financiación';
+
+  @override
+  String get fieldAccessionNumber => 'Número de acceso';
+
+  @override
+  String get fieldStage => 'Estadio';
+
+  @override
+  String get fieldExpiration => 'Caducidad';
+
+  @override
+  String get fieldSupplies => 'Suministros';
+
+  @override
+  String get fieldFormat => 'Formato';
+
+  @override
+  String get fieldFastingStatus => 'Estado de ayuno';
+
+  @override
+  String get fieldDuration => 'Duración';
+
+  @override
+  String get fieldPrepared => 'Preparado';
+
+  @override
+  String get fieldEffective => 'Eficaz';
+
+  @override
+  String get fieldReportedBy => 'Informado por';
+
+  @override
+  String get fieldCourseOfTherapy => 'Curso de terapia';
+
+  @override
+  String get fieldDischargeTo => 'Alta a';
+
+  @override
+  String get fieldParentSpecimen => 'Muestra original';
+
+  @override
+  String get fieldInterpreter => 'Intérprete';
+
+  @override
+  String get fieldIntent => 'Intención';
+
+  @override
+  String get fieldProcedureCode => 'Código de procedimiento';
+
+  @override
+  String get fieldContactPhone => 'Teléfono de contacto';
+
+  @override
+  String get fieldCriticality => 'Criticidad';
+
+  @override
+  String get fieldFollowUp => 'Seguimiento';
+
+  @override
+  String get fieldMode => 'Modo';
+
+  @override
+  String get fieldReport => 'Informe';
+
+  @override
+  String get fieldSpecimenType => 'Tipo de muestra';
+
+  @override
+  String get fieldOrderedBy => 'Solicitado por';
+
+  @override
+  String get fieldItemsUsed => 'Artículos utilizados';
+
+  @override
+  String get fieldCustodian => 'Custodio';
+
+  @override
+  String get fieldLifecycleStatus => 'Estado del ciclo de vida';
+
+  @override
+  String get fieldProvider => 'Proveedor';
+
+  @override
+  String get fieldProgramEligibility => 'Elegibilidad para el programa';
+
+  @override
+  String get fieldAvailabilityExceptions => 'Excepciones de disponibilidad';
+
+  @override
+  String get fieldRelatedCondition => 'Condición relacionada';
+
+  @override
+  String get fieldRefills => 'Recargas';
+
+  @override
+  String get fieldPrescribed => 'Prescrito';
+
+  @override
+  String get fieldReactions => 'Reacciones';
+
+  @override
+  String get fieldView => 'Vista';
+
+  @override
+  String get fieldSize => 'Tamaño';
+
+  @override
+  String get fieldAlsoKnownAs => 'También conocido como';
+
+  @override
+  String get fieldDataAbsentReason => 'Motivo de ausencia de datos';
+
+  @override
+  String get fieldCollectionPeriod => 'Período de recogida';
+
+  @override
+  String get fieldSubscriber => 'Suscriptor';
+
+  @override
+  String get fieldGPSCoordinates => 'Coordenadas GPS';
+
+  @override
+  String get fieldConclusionCode => 'Código de conclusión';
+
+  @override
+  String get fieldSubpotent => 'Subpotente';
+
+  @override
+  String get fieldComplicationDetails => 'Detalles de la complicación';
+
+  @override
+  String get fieldExpirationDate => 'Fecha de caducidad';
+
+  @override
+  String get fieldDateGiven => 'Fecha de administración';
+
+  @override
+  String get fieldType => 'Tipo';
+
+  @override
+  String get fieldContentType => 'Tipo de contenido';
+
+  @override
+  String get fieldLastOccurrence => 'Última aparición';
+
+  @override
+  String get fieldReasonForVisit => 'Motivo de la visita';
+
+  @override
+  String get fieldSpecimens => 'Muestras';
+
+  @override
+  String get fieldDocumentStatus => 'Estado del documento';
+
+  @override
+  String get fieldSeverity => 'Gravedad';
+
+  @override
+  String get fieldRecorder => 'Registrador';
+
+  @override
+  String get fieldHealthcareService => 'Servicio sanitario';
+
+  @override
+  String get fieldPanelComponents => 'Componentes del panel';
+
+  @override
+  String get fieldDependent => 'Dependiente';
+
+  @override
+  String get fieldFacility => 'Instalación';
+
+  @override
+  String get fieldDimensions => 'Dimensiones';
+
+  @override
+  String get fieldDetected => 'Detectado';
+
+  @override
+  String get fieldReAdmission => 'Reingreso';
+
+  @override
+  String get fieldPrimarySource => 'Fuente primaria';
+
+  @override
+  String get fieldSubstitution => 'Sustitución';
+
+  @override
+  String get fieldVerifiedBy => 'Verificado por';
+
+  @override
+  String get fieldLotNumber => 'Número de lote';
+
+  @override
+  String get fieldCollectedBy => 'Recogido por';
+
+  @override
+  String get fieldSubrogation => 'Subrogación';
+
+  @override
+  String get fieldRangeNotes => 'Notas del rango';
+
+  @override
+  String get fieldEpisodeOfCare => 'Episodio de atención';
+
+  @override
+  String get fieldQuantity => 'Cantidad';
+
+  @override
+  String get fieldContainerType => 'Tipo de contenedor';
+
+  @override
+  String get fieldResultDate => 'Fecha del resultado';
+
+  @override
+  String get fieldTarget => 'Objetivo';
+
+  @override
+  String get fieldAttachmentTitle => 'Título del adjunto';
+
+  @override
+  String get fieldWebsite => 'Sitio web';
+
+  @override
+  String get fieldBasedOn => 'Basado en';
+
+  @override
+  String get fieldReaction => 'Reacción';
+
+  @override
+  String get fieldRelatedDocument => 'Documento relacionado';
+
+  @override
+  String get fieldRecorded => 'Registrado';
+
+  @override
+  String get fieldDocumentID => 'ID del documento';
+
+  @override
+  String get fieldPerformerType => 'Tipo de realizador';
+
+  @override
+  String get fieldEndpoints => 'Puntos finales';
+
+  @override
+  String get fieldOutcome => 'Resultado';
+
+  @override
+  String get fieldForm => 'Forma';
+
+  @override
+  String get fieldComplications => 'Complicaciones';
+
+  @override
+  String get fieldManufacturer => 'Fabricante';
+
+  @override
+  String get fieldAdministeredBy => 'Administrado por';
+
+  @override
+  String get fieldOperator => 'Operador';
+
+  @override
+  String get fieldInsurer => 'Aseguradora';
+
+  @override
+  String get fieldEncounterType => 'Tipo de encuentro';
+
+  @override
+  String get fieldDietPreference => 'Preferencia dietética';
+
+  @override
+  String get fieldMemberID => 'ID de miembro';
+
+  @override
+  String get fieldInstructions => 'Instrucciones';
+
+  @override
+  String get fieldPlanName => 'Nombre del plan';
+
+  @override
+  String get fieldRequester => 'Solicitante';
+
+  @override
+  String get fieldPolicyHolder => 'Titular de la póliza';
+
+  @override
+  String get fieldDatePerformed => 'Fecha de realización';
+
+  @override
+  String get fieldPhysicalType => 'Tipo físico';
+
+  @override
+  String get fieldCollectionDuration => 'Duración de la recogida';
+
+  @override
+  String get fieldSecurityClassification => 'Clasificación de seguridad';
+
+  @override
+  String get fieldAddresses => 'Direcciones';
+
+  @override
+  String get fieldGroupNumber => 'Número de grupo';
+
+  @override
+  String get fieldCreated => 'Creado';
+
+  @override
+  String get fieldPerformedBy => 'Realizado por';
+
+  @override
+  String get fieldPrescribedBy => 'Prescrito por';
+
+  @override
+  String get fieldSeriousness => 'Gravedad';
+
+  @override
+  String get fieldContract => 'Contrato';
+
+  @override
+  String get fieldMethod => 'Método';
+
+  @override
+  String get fieldContactPerson => 'Persona de contacto';
+
+  @override
+  String get fieldCollectionMethod => 'Método de recogida';
+
+  @override
+  String get fieldContainerCapacity => 'Capacidad del contenedor';
+
+  @override
+  String get fieldVerification => 'Verificación';
+
+  @override
+  String get fieldPracticeSetting => 'Entorno de práctica';
+
+  @override
+  String get fieldModality => 'Modalidad';
+
+  @override
+  String get fieldQuantityCollected => 'Cantidad recogida';
+
+  @override
+  String get fieldCostSharing => 'Reparto de costos';
+
+  @override
+  String get fieldRequestedBy => 'Solicitado por';
+
+  @override
+  String get fieldNetwork => 'Red';
+
+  @override
+  String get fieldDose => 'Dosis';
+
+  @override
+  String get fieldNextDose => 'Siguiente dosis';
+
+  @override
+  String get fieldTestDate => 'Fecha de la prueba';
+
+  @override
+  String get fieldResults => 'Resultados';
+
+  @override
+  String get fieldServiceType => 'Tipo de servicio';
+
+  @override
+  String get fieldDiagnoses => 'Diagnósticos';
+
+  @override
+  String get fieldPartOf => 'Parte de';
+
+  @override
+  String get fieldContainers => 'Contenedores';
+
+  @override
+  String get fieldRelatedAppointment => 'Cita relacionada';
+
+  @override
+  String get fieldOccurrence => 'Ocurrencia';
+
+  @override
+  String get fieldBeneficiary => 'Beneficiario';
+
+  @override
+  String get fieldOnset => 'Inicio';
+
+  @override
+  String get fieldStatusReason => 'Motivo del estado';
+
+  @override
+  String get fieldDaysSupply => 'Suministro en días';
+
+  @override
+  String get fieldDerivedFrom => 'Derivado de';
+
+  @override
+  String get fieldTimePeriod => 'Período de tiempo';
+
+  @override
+  String get fieldAvailabilityNotes => 'Notas de disponibilidad';
+
+  @override
+  String get fieldInsuranceCompany => 'Compañía de seguros';
+
+  @override
+  String get fieldAdmissionSource => 'Origen de ingreso';
+
+  @override
+  String get fieldAchievementStatus => 'Estado de logro';
+
+  @override
+  String get fieldSetBy => 'Establecido por';
+
+  @override
+  String get fieldPerformer => 'Realizador';
+
+  @override
+  String get fieldResolved => 'Resuelto';
+
+  @override
+  String get fieldSeries => 'Serie';
+
+  @override
+  String get fieldCoverageClass => 'Clase de cobertura';
+
+  @override
+  String get fieldOutcomeMeasurements => 'Mediciones de resultado';
+
+  @override
+  String get fieldIngredients => 'Ingredientes';
+
+  @override
+  String get fieldRelationshipToSubscriber => 'Relación con el suscriptor';
+
+  @override
+  String get fieldContactEmail => 'Correo de contacto';
+
+  @override
+  String get fieldRole => 'Rol';
+
+  @override
+  String get fieldSite => 'Sitio';
+
+  @override
+  String get fieldAlert => 'Alerta';
+
+  @override
+  String get fieldVaccine => 'Vacuna';
+
+  @override
+  String get fieldStrength => 'Concentración';
+
+  @override
+  String get fieldTotal => 'Total';
+
+  @override
+  String get fieldDescription => 'Descripción';
+
+  @override
+  String get fieldPlanType => 'Tipo de plan';
+
+  @override
+  String get fieldContext => 'Contexto';
+
+  @override
+  String get fieldHandedOver => 'Entregado';
+
+  @override
+  String get fieldOperationalStatus => 'Estado operativo';
+
+  @override
+  String get fieldBodySite => 'Sitio corporal';
+
+  @override
+  String get fieldEffectiveDates => 'Fechas de vigencia';
+
+  @override
+  String get fieldAuthenticatedBy => 'Autenticado por';
+
+  @override
+  String get fieldAuthor => 'Autor';
+
+  @override
+  String get fieldCollectionDate => 'Fecha de recogida';
+
+  @override
+  String get fieldActuality => 'Actualidad';
+
+  @override
+  String get fieldProgressNotes => 'Notas de progreso';
+
+  @override
+  String get fieldSpecialArrangements => 'Arreglos especiales';
+
+  @override
+  String get fieldDischargeDisposition => 'Disposición al alta';
+
+  @override
+  String get fieldDisposition => 'Disposición';
+
+  @override
+  String get fieldInformationSource => 'Fuente de información';
+
+  @override
+  String get fieldOrder => 'Pedido';
+
+  @override
+  String get fieldFacilityType => 'Tipo de instalación';
+
+  @override
+  String get fieldPriority => 'Prioridad';
+
+  @override
+  String get fieldBillablePeriod => 'Período facturable';
+
+  @override
+  String get fieldSpecimenQuantity => 'Cantidad de muestra';
+
+  @override
+  String get fieldStatusHistory => 'Historial de estados';
+
+  @override
+  String get fieldRoute => 'Vía de administración';
+
+  @override
+  String get fieldDevice => 'Dispositivo';
+
+  @override
+  String get fieldHealthcareFacility => 'Centro sanitario';
+
+  @override
+  String get sectionOrganizationDetails => 'Detalles de la organización';
+
+  @override
+  String get sectionProfessionalInformation => 'Información profesional';
+
+  @override
+  String get sectionFacilityDetails => 'Detalles de la instalación';
+
+  @override
+  String get sectionAllergyDetails => 'Detalles de la alergia';
+
+  @override
+  String get sectionDocumentDetails => 'Detalles del documento';
+
+  @override
+  String get sectionVisitDetails => 'Detalles de la visita';
+
+  @override
+  String get sectionLocationAndProvider => 'Ubicación y proveedor';
+
+  @override
+  String get sectionVaccinationDetails => 'Detalles de la vacunación';
+
+  @override
+  String get sectionProcedureDetails => 'Detalles del procedimiento';
+
+  @override
+  String get sectionHowToTake => 'Cómo tomar';
+
+  @override
+  String get sectionSpecimenDetails => 'Detalles de la muestra';
+
+  @override
+  String get sectionCollectionInformation => 'Información de recogida';
+
+  @override
+  String get sectionProcessingAndStorage => 'Procesamiento y almacenamiento';
+
+  @override
+  String get sectionMedicationDetails => 'Detalles del medicamento';
+
+  @override
+  String get sectionCoverageDetails => 'Detalles de la cobertura';
+
+  @override
+  String get sectionResult => 'Resultado';
+
+  @override
+  String get sectionGoalDetails => 'Detalles del objetivo';
+
+  @override
+  String get statusCompleted => 'Completado';
+
+  @override
+  String get statusFinal => 'Final';
+
+  @override
+  String get statusEnteredInProgress => 'Registrado en curso';
+
+  @override
+  String get statusEnteredInError => 'Introducido por error';
+
+  @override
+  String get statusPreliminary => 'Preliminar';
+
+  @override
+  String get statusRegistered => 'Registrado';
+
+  @override
+  String get statusPartial => 'Parcial';
+
+  @override
+  String get statusAmended => 'Modificado';
+
+  @override
+  String get statusCorrected => 'Corregido';
+
+  @override
+  String get statusAppended => 'Anexado';
+
+  @override
+  String get statusStopped => 'Detenido';
+
+  @override
+  String get statusOnHold => 'En espera';
+
+  @override
+  String get statusFinished => 'Finalizado';
+
+  @override
+  String get interpretationNormal => 'Normal';
+
+  @override
+  String get interpretationHigh => 'Alto';
+
+  @override
+  String get interpretationLow => 'Bajo';
+
+  @override
+  String get interpretationAbnormal => 'Anormal';
+
+  @override
+  String get interpretationElevated => 'Elevado';
+
+  @override
+  String get interpretationOptimal => 'Óptimo';
+
+  @override
+  String get interpretationCriticallyHigh => 'Críticamente alto';
+
+  @override
+  String get interpretationCriticallyLow => 'Críticamente bajo';
+
+  @override
+  String get interpretationCriticallyAbnormal => 'Críticamente anormal';
+
+  @override
+  String get interpretationUncertain => 'Incierto';
+
+  @override
+  String get interpretationIntermediate => 'Intermedio';
+
+  @override
+  String get interpretationResistant => 'Resistente';
+
+  @override
+  String get interpretationSusceptible => 'Sensible';
+
+  @override
+  String get interpretationModeratelySusceptible => 'Moderadamente sensible';
+
+  @override
+  String get interpretationVerySusceptible => 'Muy sensible';
+
+  @override
+  String fieldProcessing(int index) {
+    return 'Procesamiento $index';
+  }
+
+  @override
+  String fromValue(String value) {
+    return 'Desde $value';
+  }
+
+  @override
+  String untilValue(String value) {
+    return 'Hasta $value';
+  }
+
+  @override
+  String get notAvailable => 'No disponible';
+
+  @override
+  String get unknownResource => 'Recurso desconocido';
+
+  @override
+  String get unknownOrganization => 'Organización desconocida';
+
+  @override
+  String get medicalDocument => 'Documento médico';
+
+  @override
+  String get scannedDocuments => 'Documentos escaneados';
+
+  @override
+  String scannedDocumentsPages(int count) {
+    return 'Documentos escaneados ($count páginas)';
+  }
+
+  @override
+  String pdfTitle(String fileName) {
+    return 'PDF: $fileName';
+  }
 }

@@ -1,4 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:intl/intl.dart';
+import 'package:medbat/core/l10n/arb/app_localizations.dart';
 
 part 'date_filter.freezed.dart';
 
@@ -83,17 +85,19 @@ class DateFilter with _$DateFilter {
   }
 
   /// Returns a validation error message, or null if valid.
-  String? validate() {
+  String? validate([AppLocalizations? l10n]) {
+    final message =
+        l10n?.endDateAfterStartDate ?? 'End date must be after start date';
     // Only validate when both sides have comparable fields
     if (fromYear != null && toYear != null) {
-      if (fromYear! > toYear!) return 'End date must be after start date';
+      if (fromYear! > toYear!) return message;
       if (fromYear! == toYear!) {
         if (fromMonth != null && toMonth != null) {
-          if (fromMonth! > toMonth!) return 'End date must be after start date';
+          if (fromMonth! > toMonth!) return message;
           if (fromMonth! == toMonth!) {
             if (fromDay != null && toDay != null) {
               if (fromDay! > toDay!) {
-                return 'End date must be after start date';
+                return message;
               }
             }
           }
@@ -103,11 +107,11 @@ class DateFilter with _$DateFilter {
 
     if (fromYear == null && toYear == null) {
       if (fromMonth != null && toMonth != null) {
-        if (fromMonth! > toMonth!) return 'End date must be after start date';
+        if (fromMonth! > toMonth!) return message;
         if (fromMonth! == toMonth!) {
           if (fromDay != null && toDay != null) {
             if (fromDay! > toDay!) {
-              return 'End date must be after start date';
+              return message;
             }
           }
         }
@@ -115,7 +119,7 @@ class DateFilter with _$DateFilter {
 
       if (fromMonth == null && toMonth == null) {
         if (fromDay != null && toDay != null) {
-          if (fromDay! > toDay!) return 'End date must be after start date';
+          if (fromDay! > toDay!) return message;
         }
       }
     }
@@ -123,16 +127,15 @@ class DateFilter with _$DateFilter {
     return null;
   }
 
-  String formatChipLabel() {
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ];
+  String formatChipLabel(AppLocalizations l10n) {
+    final monthFormatter = DateFormat.MMM(Intl.defaultLocale);
 
     String formatSide(int? year, int? month, int? day) {
       final parts = <String>[];
       if (day != null) parts.add('$day');
-      if (month != null) parts.add(months[month - 1]);
+      if (month != null) {
+        parts.add(monthFormatter.format(DateTime(2000, month)));
+      }
       if (year != null) parts.add('$year');
       return parts.join(' ');
     }
@@ -148,13 +151,13 @@ class DateFilter with _$DateFilter {
         dateText = '$from - $to';
       }
     } else if (from.isNotEmpty) {
-      dateText = 'From $from';
+      dateText = '${l10n.dateFromPrefix} $from';
     } else if (to.isNotEmpty) {
-      dateText = 'Until $to';
+      dateText = '${l10n.dateUntilPrefix} $to';
     } else {
-      return 'Date';
+      return l10n.dateLabel;
     }
 
-    return 'Date: $dateText';
+    return '${l10n.dateLabel}: $dateText';
   }
 }

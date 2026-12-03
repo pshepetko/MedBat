@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/core/l10n/l10n.dart';
 import 'package:medbat/features/records/domain/entity/entity.dart';
 import 'package:medbat/features/records/domain/entity/record_note/record_note.dart';
 import 'package:medbat/features/records/domain/repository/records_repository.dart';
@@ -52,7 +53,7 @@ class ShareRecordsBloc extends Bloc<ShareRecordsEvent, ShareRecordsState>
   Timer? _monitoringFallbackTimer;
 
   String? _tempFilePath;
-  String _deviceName = 'MedBat Device';
+  String _deviceName = '';
   final List<int> _insertedEphemeralNoteIds = [];
 
   bool _isClosed = false;
@@ -127,6 +128,9 @@ class ShareRecordsBloc extends Bloc<ShareRecordsEvent, ShareRecordsState>
     on<ConnectionHealthUpdated>(_onConnectionHealthUpdated);
   }
 
+  String get _waitingForSenderStatus =>
+      currentAppLocalizations.shareStatusWaitingForSender;
+
   Future<void> _onInitialized(
     ShareRecordsInitialized event,
     Emitter<ShareRecordsState> emit,
@@ -151,7 +155,7 @@ class ShareRecordsBloc extends Bloc<ShareRecordsEvent, ShareRecordsState>
       state.copyWith(
         defaultViewingDuration: defaultDuration,
         selectedViewingDuration: defaultDuration,
-        statusMessage: 'Ready to share',
+        statusMessage: currentAppLocalizations.shareStatusReady,
       ),
     );
   }
@@ -181,7 +185,8 @@ class ShareRecordsBloc extends Bloc<ShareRecordsEvent, ShareRecordsState>
         mode: ShareMode.sending,
         phase: SharePhase.selectingRecords,
         isSessionActive: false,
-        statusMessage: 'Select records to share',
+        invitationRejected: false,
+        statusMessage: currentAppLocalizations.shareSelectRecordsToShare,
       ),
     );
 
@@ -202,7 +207,8 @@ class ShareRecordsBloc extends Bloc<ShareRecordsEvent, ShareRecordsState>
           state.copyWith(
             mode: ShareMode.receiving,
             phase: SharePhase.discoveringPeers,
-            statusMessage: 'Waiting for sender...',
+            invitationRejected: false,
+            statusMessage: _waitingForSenderStatus,
           ),
         );
         await _service.disconnect();
@@ -212,7 +218,7 @@ class ShareRecordsBloc extends Bloc<ShareRecordsEvent, ShareRecordsState>
         emit(
           state.copyWith(
             errorMessage: message,
-            statusMessage: 'Permissions required',
+            statusMessage: currentAppLocalizations.sharePermissionsRequired,
           ),
         );
 
@@ -221,7 +227,7 @@ class ShareRecordsBloc extends Bloc<ShareRecordsEvent, ShareRecordsState>
           state.copyWith(
             errorMessage: message,
             showSettingsDialog: true,
-            statusMessage: 'Please enable permissions in Settings',
+            statusMessage: currentAppLocalizations.shareStatusEnablePermissions,
           ),
         );
     }
@@ -277,14 +283,18 @@ class ShareRecordsBloc extends Bloc<ShareRecordsEvent, ShareRecordsState>
     Emitter<ShareRecordsState> emit,
   ) {
     if (state.selection.isEmpty) {
-      emit(state.copyWith(errorMessage: 'Please select at least one record'));
+      emit(
+        state.copyWith(
+          errorMessage: currentAppLocalizations.shareStatusSelectionRequired,
+        ),
+      );
       return;
     }
 
     emit(
       state.copyWith(
         phase: SharePhase.discoveringPeers,
-        statusMessage: 'Looking for nearby devices...',
+        statusMessage: currentAppLocalizations.shareStatusLookingForDevices,
       ),
     );
 
@@ -305,8 +315,7 @@ class ShareRecordsBloc extends Bloc<ShareRecordsEvent, ShareRecordsState>
     emit(
       state.copyWith(
         wifiToggleNeeded: true,
-        statusMessage:
-            'WiFi Direct unresponsive. Toggle WiFi off/on, then tap Retry.',
+        statusMessage: currentAppLocalizations.shareWifiToggleHint,
       ),
     );
   }
@@ -329,6 +338,7 @@ class ShareRecordsBloc extends Bloc<ShareRecordsEvent, ShareRecordsState>
   }
 
   Future<void> _initDeviceName() async {
+    _deviceName = currentAppLocalizations.shareHealthWalletDevice;
     try {
       final deviceInfo = DeviceInfoPlugin();
       if (!kIsWeb && Platform.isIOS) {
@@ -338,9 +348,7 @@ class ShareRecordsBloc extends Bloc<ShareRecordsEvent, ShareRecordsState>
         final androidInfo = await deviceInfo.androidInfo;
         _deviceName = androidInfo.model;
       }
-    } catch (_) {
-      _deviceName = 'MedBat Device';
-    }
+    } catch (_) {}
   }
 
   void _subscribeToStreams({bool skipInvitationStream = false}) {
@@ -364,7 +372,11 @@ class ShareRecordsBloc extends Bloc<ShareRecordsEvent, ShareRecordsState>
         case TransferStatus.batchCompleted:
           add(const ShareRecordsEvent.transferCompleted());
         case TransferStatus.failed:
-          add(const ShareRecordsEvent.transferFailed('Transfer failed'));
+          add(
+            ShareRecordsEvent.transferFailed(
+              currentAppLocalizations.shareStatusTransferFailed,
+            ),
+          );
         default:
           break;
       }
@@ -373,7 +385,9 @@ class ShareRecordsBloc extends Bloc<ShareRecordsEvent, ShareRecordsState>
       if (_isClosed) return;
       final peer = PeerDevice(
         deviceId: data['deviceId'] as String,
-        deviceName: data['deviceName'] as String? ?? 'Unknown Device',
+        deviceName:
+            data['deviceName'] as String? ??
+            currentAppLocalizations.shareUnknownDevice,
         osType: data['osType'] as String?,
       );
       add(ShareRecordsEvent.peerDiscovered(peer));
@@ -384,7 +398,9 @@ class ShareRecordsBloc extends Bloc<ShareRecordsEvent, ShareRecordsState>
         add(
           ShareRecordsEvent.invitationReceived(
             invitationId: data['invitationId'] as String,
-            deviceName: data['deviceName'] as String? ?? 'Unknown Device',
+            deviceName:
+                data['deviceName'] as String? ??
+                currentAppLocalizations.shareUnknownDevice,
           ),
         );
       });

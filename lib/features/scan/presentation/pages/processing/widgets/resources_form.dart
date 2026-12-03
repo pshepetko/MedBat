@@ -16,6 +16,7 @@ import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_res
 import 'package:medbat/features/scan/domain/entity/staged_resource.dart';
 import 'package:medbat/features/scan/domain/entity/text_field_descriptor.dart';
 import 'package:medbat/features/scan/presentation/bloc/scan_bloc.dart';
+import 'package:medbat/features/scan/presentation/helpers/scan_localization.dart';
 import 'package:medbat/features/scan/presentation/widgets/attach_to_encounter/attach_to_encounter_widget.dart';
 import 'package:medbat/core/utils/date_format_utils.dart';
 import 'package:medbat/features/user/presentation/bloc/user_bloc.dart';
@@ -86,14 +87,14 @@ class _ResourcesFormState extends State<ResourcesForm> {
                 patientVersion: _patientVersion,
                 onPropertyChanged: (propertyKey, newValue) =>
                     context.read<ScanBloc>().add(
-                          ScanResourceChanged(
-                            sessionId: sessionId,
-                            index: 0,
-                            propertyKey: propertyKey,
-                            newValue: newValue,
-                            isDraftPatient: true,
-                          ),
-                        ),
+                      ScanResourceChanged(
+                        sessionId: sessionId,
+                        index: 0,
+                        propertyKey: propertyKey,
+                        newValue: newValue,
+                        isDraftPatient: true,
+                      ),
+                    ),
               ),
             if (diagnosticReport?.hasSelection == true)
               KeyedSubtree(
@@ -106,14 +107,14 @@ class _ResourcesFormState extends State<ResourcesForm> {
                   isLocked: widget.isAttachmentLocked,
                   onPropertyChanged: (propertyKey, newValue) =>
                       context.read<ScanBloc>().add(
-                            ScanResourceChanged(
-                              sessionId: sessionId,
-                              index: 0,
-                              propertyKey: propertyKey,
-                              newValue: newValue,
-                              isDraftDiagnosticReport: true,
-                            ),
-                          ),
+                        ScanResourceChanged(
+                          sessionId: sessionId,
+                          index: 0,
+                          propertyKey: propertyKey,
+                          newValue: newValue,
+                          isDraftDiagnosticReport: true,
+                        ),
+                      ),
                 ),
               )
             else if (encounter?.hasSelection == true)
@@ -122,23 +123,25 @@ class _ResourcesFormState extends State<ResourcesForm> {
                 child: _buildResourceForm(
                   context,
                   canRemove: false,
-                  resource: encounter!.draft ??
+                  resource:
+                      encounter!.draft ??
                       (encounter.existing != null
                           ? MappingEncounter.fromFhirResource(
-                              encounter.existing!)
+                              encounter.existing!,
+                            )
                           : const MappingEncounter()),
                   isStagedResource: true,
                   isLocked: widget.isAttachmentLocked,
                   onPropertyChanged: (propertyKey, newValue) =>
                       context.read<ScanBloc>().add(
-                            ScanResourceChanged(
-                              sessionId: sessionId,
-                              index: 0,
-                              propertyKey: propertyKey,
-                              newValue: newValue,
-                              isDraftEncounter: true,
-                            ),
-                          ),
+                        ScanResourceChanged(
+                          sessionId: sessionId,
+                          index: 0,
+                          propertyKey: propertyKey,
+                          newValue: newValue,
+                          isDraftEncounter: true,
+                        ),
+                      ),
                 ),
               ),
             ...resources.indexed.map((entry) {
@@ -151,24 +154,25 @@ class _ResourcesFormState extends State<ResourcesForm> {
                   resource: resource,
                   onPropertyChanged: (propertyKey, newValue) =>
                       context.read<ScanBloc>().add(
-                            ScanResourceChanged(
-                              sessionId: sessionId,
-                              index: index,
-                              propertyKey: propertyKey,
-                              newValue: newValue,
-                            ),
-                          ),
+                        ScanResourceChanged(
+                          sessionId: sessionId,
+                          index: index,
+                          propertyKey: propertyKey,
+                          newValue: newValue,
+                        ),
+                      ),
                   onResourceRemoved: () => DeleteConfirmationDialog.show(
                     context: context,
-                    title: 'Delete Resources',
+                    title: context.l10n.deleteResources,
                     onConfirm: () {
-                      context.read<ScanBloc>().add(ScanResourceRemoved(
-                          sessionId: sessionId, index: index));
+                      context.read<ScanBloc>().add(
+                        ScanResourceRemoved(sessionId: sessionId, index: index),
+                      );
                     },
                   ),
                 ),
               );
-            })
+            }),
           ],
         ),
       ),
@@ -185,21 +189,22 @@ class _ResourcesFormState extends State<ResourcesForm> {
     bool isStagedResource = false,
     bool isLocked = false,
   }) {
-    Map<String, TextFieldDescriptor> textFields =
-        resource.getFieldDescriptors();
+    Map<String, TextFieldDescriptor> textFields = resource
+        .getFieldDescriptors();
 
     return Container(
       key: ValueKey('${resource.id}_v$patientVersion'),
       decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isLocked
-                ? context.colorScheme.primary.withValues(alpha: 0.4)
-                : context.theme.dividerColor,
-          ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
           color: isLocked
-              ? context.colorScheme.primary.withValues(alpha: 0.04)
-              : null),
+              ? context.colorScheme.primary.withValues(alpha: 0.4)
+              : context.theme.dividerColor,
+        ),
+        color: isLocked
+            ? context.colorScheme.primary.withValues(alpha: 0.04)
+            : null,
+      ),
       margin: const EdgeInsets.only(bottom: 24),
       child: Padding(
         padding: const EdgeInsets.all(Insets.normal),
@@ -209,7 +214,10 @@ class _ResourcesFormState extends State<ResourcesForm> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(resource.label, style: AppTextStyle.bodyLarge),
+                Text(
+                  resource.localizedLabel(context.l10n),
+                  style: AppTextStyle.bodyLarge,
+                ),
                 Row(
                   children: [
                     if (isStagedResource &&
@@ -220,9 +228,11 @@ class _ResourcesFormState extends State<ResourcesForm> {
                         child: GestureDetector(
                           onTap: () => _openAttachDialog(context),
                           child: Assets.icons.attachment.svg(
-                              width: 20,
-                              color: context.theme.iconTheme.color ??
-                                  context.colorScheme.onSurface),
+                            width: 20,
+                            color:
+                                context.theme.iconTheme.color ??
+                                context.colorScheme.onSurface,
+                          ),
                         ),
                       ),
                     if (isStagedResource &&
@@ -232,16 +242,19 @@ class _ResourcesFormState extends State<ResourcesForm> {
                         padding: const EdgeInsetsGeometry.all(6),
                         child: GestureDetector(
                           onTap: () => context.read<ScanBloc>().add(
-                                ScanContainerTypeSwitched(sessionId: widget.sessionId),
-                              ),
+                            ScanContainerTypeSwitched(
+                              sessionId: widget.sessionId,
+                            ),
+                          ),
                           child: Tooltip(
                             message: resource is MappingEncounter
-                                ? 'Switch to Diagnostic Report'
-                                : 'Switch to Encounter',
+                                ? context.l10n.switchToDiagnosticReport
+                                : context.l10n.switchToEncounter,
                             child: Icon(
                               Icons.swap_horiz,
                               size: 20,
-                              color: context.theme.iconTheme.color ??
+                              color:
+                                  context.theme.iconTheme.color ??
                                   context.colorScheme.onSurface,
                             ),
                           ),
@@ -253,9 +266,11 @@ class _ResourcesFormState extends State<ResourcesForm> {
                         child: GestureDetector(
                           onTap: () => onResourceRemoved?.call(),
                           child: Assets.icons.trashCan.svg(
-                              width: 20,
-                              color: context.theme.iconTheme.color ??
-                                  context.colorScheme.onSurface),
+                            width: 20,
+                            color:
+                                context.theme.iconTheme.color ??
+                                context.colorScheme.onSurface,
+                          ),
                         ),
                       ),
                   ],
@@ -269,8 +284,9 @@ class _ResourcesFormState extends State<ResourcesForm> {
               final propertyKey = entry.key;
               final descriptor = entry.value;
 
-              final confidenceLevel =
-                  ConfidenceLevel.fromDouble(descriptor.confidenceLevel);
+              final confidenceLevel = ConfidenceLevel.fromDouble(
+                descriptor.confidenceLevel,
+              );
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,11 +296,14 @@ class _ResourcesFormState extends State<ResourcesForm> {
                     children: [
                       Row(
                         children: [
-                          Text(descriptor.label, style: AppTextStyle.bodySmall),
+                          Text(
+                            descriptor.localizedLabel(context.l10n),
+                            style: AppTextStyle.bodySmall,
+                          ),
                           if (descriptor.fieldType == FieldType.date &&
                               descriptor.value.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(left: 4),
+                            const Padding(
+                              padding: EdgeInsets.only(left: 4),
                               child: Icon(
                                 Icons.error_outline,
                                 size: 16,
@@ -295,18 +314,20 @@ class _ResourcesFormState extends State<ResourcesForm> {
                       ),
                       if (confidenceLevel != ConfidenceLevel.high)
                         Text(
-                          "(${confidenceLevel.getString()})",
+                          "(${confidenceLevel.localizedLabel(context.l10n)})",
                           style: AppTextStyle.labelSmall.copyWith(
-                              color: confidenceLevel.getColor(context),
-                              fontStyle: FontStyle.italic),
-                        )
+                            color: confidenceLevel.getColor(context),
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   if (descriptor.fieldType == FieldType.date)
                     FormField<String>(
                       key: ValueKey(
-                          '${resource.id}_${propertyKey}_form_${descriptor.value}'),
+                        '${resource.id}_${propertyKey}_form_${descriptor.value}',
+                      ),
                       initialValue: descriptor.value,
                       validator: (value) {
                         final error = descriptor.validate(value);
@@ -344,7 +365,9 @@ class _ResourcesFormState extends State<ResourcesForm> {
                               },
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 10),
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
                                 decoration: BoxDecoration(
                                   border: Border.all(
                                     color: hasError
@@ -361,16 +384,19 @@ class _ResourcesFormState extends State<ResourcesForm> {
                                       child: Text(
                                         descriptor.value.isNotEmpty
                                             ? _formatDateForDisplay(
-                                                descriptor.value, context)
+                                                descriptor.value,
+                                                context,
+                                              )
                                             : context.l10n.selectDate,
                                         style: AppTextStyle.labelLarge.copyWith(
                                           color: descriptor.value.isNotEmpty
                                               ? (context.isDarkMode
-                                                  ? AppColors.textPrimaryDark
-                                                  : AppColors.textPrimary)
+                                                    ? AppColors.textPrimaryDark
+                                                    : AppColors.textPrimary)
                                               : (context.isDarkMode
-                                                  ? AppColors.textSecondaryDark
-                                                  : AppColors.textSecondary),
+                                                    ? AppColors
+                                                          .textSecondaryDark
+                                                    : AppColors.textSecondary),
                                         ),
                                       ),
                                     ),
@@ -390,8 +416,10 @@ class _ResourcesFormState extends State<ResourcesForm> {
                             ),
                             if (hasError && errorText != null)
                               Padding(
-                                padding:
-                                    const EdgeInsets.only(top: 4, left: 12),
+                                padding: const EdgeInsets.only(
+                                  top: 4,
+                                  left: 12,
+                                ),
                                 child: Text(
                                   errorText,
                                   style: AppTextStyle.labelSmall.copyWith(
@@ -413,10 +441,12 @@ class _ResourcesFormState extends State<ResourcesForm> {
                       ],
                       getDisplayText: (item) => item,
                       onChanged: (String newValue) {
-                              final fhirValue =
-                                  _mapDisplayGenderToFhir(newValue, context);
-                              onPropertyChanged?.call(propertyKey, fhirValue);
-                            },
+                        final fhirValue = _mapDisplayGenderToFhir(
+                          newValue,
+                          context,
+                        );
+                        onPropertyChanged?.call(propertyKey, fhirValue);
+                      },
                     )
                   else
                     TextFormField(
@@ -435,17 +465,20 @@ class _ResourcesFormState extends State<ResourcesForm> {
                         helperStyle: const TextStyle(height: 0, fontSize: 0),
                         disabledBorder: OutlineInputBorder(
                           borderSide: BorderSide(
-                              color: confidenceLevel.getColor(context)),
+                            color: confidenceLevel.getColor(context),
+                          ),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderSide: BorderSide(
-                              color: confidenceLevel.getColor(context)),
+                            color: confidenceLevel.getColor(context),
+                          ),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderSide: BorderSide(
-                              color: confidenceLevel.getColor(context)),
+                            color: confidenceLevel.getColor(context),
+                          ),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         errorBorder: OutlineInputBorder(
@@ -453,12 +486,16 @@ class _ResourcesFormState extends State<ResourcesForm> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         focusedErrorBorder: OutlineInputBorder(
-                          borderSide:
-                              const BorderSide(color: Colors.red, width: 1.5),
+                          borderSide: const BorderSide(
+                            color: Colors.red,
+                            width: 1.5,
+                          ),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
                       ),
                     ),
                   if (entry.key != textFields.entries.last.key)
@@ -530,18 +567,21 @@ class _ResourcesFormState extends State<ResourcesForm> {
   }
 
   void _swapPatient(
-      BuildContext context, StagedPatient patient, ImportMode targetMode) {
+    BuildContext context,
+    StagedPatient patient,
+    ImportMode targetMode,
+  ) {
     context.read<ScanBloc>().add(
-          ScanEncounterAttached(
-            sessionId: widget.sessionId,
-            patient: StagedPatient(
-              draft: patient.draft,
-              existing: patient.existing,
-              mode: targetMode,
-            ),
-            encounter: widget.encounter ?? const StagedEncounter(),
-          ),
-        );
+      ScanEncounterAttached(
+        sessionId: widget.sessionId,
+        patient: StagedPatient(
+          draft: patient.draft,
+          existing: patient.existing,
+          mode: targetMode,
+        ),
+        encounter: widget.encounter ?? const StagedEncounter(),
+      ),
+    );
   }
 
   Future<void> _openAttachDialog(BuildContext context) async {
@@ -558,12 +598,12 @@ class _ResourcesFormState extends State<ResourcesForm> {
 
     final (patient, encounter) = result;
     context.read<ScanBloc>().add(
-          ScanEncounterAttached(
-            sessionId: widget.sessionId,
-            patient: patient,
-            encounter: encounter,
-          ),
-        );
+      ScanEncounterAttached(
+        sessionId: widget.sessionId,
+        patient: patient,
+        encounter: encounter,
+      ),
+    );
   }
 
   MappingPatient _resolvePatient(StagedPatient patient) {
@@ -592,7 +632,7 @@ class _ResourcesFormState extends State<ResourcesForm> {
     if (isNewPatient) {
       final draftName = patient.draft != null
           ? '${patient.draft!.givenName.value} ${patient.draft!.familyName.value}'
-              .trim()
+                .trim()
           : '';
       return _buildBanner(
         context,
@@ -607,7 +647,7 @@ class _ResourcesFormState extends State<ResourcesForm> {
     if (isNewWithExisting) {
       final draftName = patient.draft != null
           ? '${patient.draft!.givenName.value} ${patient.draft!.familyName.value}'
-              .trim()
+                .trim()
           : '';
       return _buildBanner(
         context,
@@ -633,8 +673,8 @@ class _ResourcesFormState extends State<ResourcesForm> {
           color: AppColors.success,
           text: context.l10n.patientSavingModified(displayName),
           onAction: () => context.read<ScanBloc>().add(
-                ScanPatientReverted(sessionId: widget.sessionId),
-              ),
+            ScanPatientReverted(sessionId: widget.sessionId),
+          ),
         );
       }
 
@@ -645,8 +685,8 @@ class _ResourcesFormState extends State<ResourcesForm> {
           color: AppColors.warning,
           text: context.l10n.patientModifiedUpdating(displayName),
           onAction: () => context.read<ScanBloc>().add(
-                ScanPatientReverted(sessionId: widget.sessionId),
-              ),
+            ScanPatientReverted(sessionId: widget.sessionId),
+          ),
         );
       }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:medbat/core/di/injection.dart';
 import 'package:medbat/core/l10n/l10n.dart';
 import 'package:medbat/core/navigation/app_router.dart';
@@ -162,6 +163,8 @@ class _AppState extends State<App> with WidgetsBindingObserver {
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               builder: (context, child) {
+                Intl.defaultLocale =
+                    Localizations.localeOf(context).toLanguageTag();
                 return child!;
               },
             );

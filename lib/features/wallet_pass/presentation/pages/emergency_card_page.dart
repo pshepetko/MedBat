@@ -18,8 +18,8 @@ class EmergencyCardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Emergency Medical ID',
+        title: Text(
+          context.l10n.emergencyMedicalId,
           style: AppTextStyle.titleMedium,
         ),
         centerTitle: false,
@@ -41,7 +41,7 @@ class EmergencyCardPage extends StatelessWidget {
               _buildPhoneRow(
                 context,
                 icon: Icons.phone,
-                label: 'Phone',
+                label: context.l10n.phone,
                 phone: cardData.patientPhone!,
               ),
             if (cardData.emergencyContactName != null)
@@ -50,7 +50,7 @@ class EmergencyCardPage extends StatelessWidget {
               _buildListSection(
                 context,
                 icon: Icons.warning_amber_rounded,
-                label: 'Allergies',
+                label: context.l10n.allergies,
                 items: cardData.allergies,
                 badgeColor: AppColors.error,
               ),
@@ -58,7 +58,7 @@ class EmergencyCardPage extends StatelessWidget {
               _buildListSection(
                 context,
                 icon: Icons.monitor_heart_outlined,
-                label: 'Medical Conditions',
+                label: context.l10n.medicalConditions,
                 items: cardData.conditions,
                 badgeColor: AppColors.secondary,
               ),
@@ -66,7 +66,7 @@ class EmergencyCardPage extends StatelessWidget {
               _buildListSection(
                 context,
                 icon: Icons.medication_outlined,
-                label: 'Medications',
+                label: context.l10n.medications,
                 items: cardData.medications,
                 badgeColor: AppColors.info,
               ),
@@ -120,7 +120,8 @@ class EmergencyCardPage extends StatelessWidget {
               ],
               if (cardData.dateOfBirth != null)
                 _buildBadge(
-                  DateFormat('MMM d, yyyy').format(cardData.dateOfBirth!),
+                  DateFormat.yMMMd(Intl.defaultLocale)
+                      .format(cardData.dateOfBirth!),
                   Colors.white.withValues(alpha: 0.2),
                   Colors.white,
                 ),
@@ -206,44 +207,6 @@ class EmergencyCardPage extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRow(
-    BuildContext context, {
-    required IconData icon,
-    required String label,
-    required String value,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Insets.smallNormal),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(Insets.smallNormal),
-        decoration: BoxDecoration(
-          border: Border.all(color: context.theme.dividerColor),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 20, color: context.colorScheme.onSurface.withValues(alpha: 0.6)),
-            const SizedBox(width: Insets.smallNormal),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: AppTextStyle.labelSmall.copyWith(
-                    color: context.colorScheme.onSurface.withValues(alpha: 0.6),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(value, style: AppTextStyle.bodyMedium),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildEmergencyContact(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: Insets.smallNormal),
@@ -267,7 +230,7 @@ class EmergencyCardPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Emergency Phone Contact',
+                    context.l10n.emergencyContact,
                     style: AppTextStyle.labelSmall.copyWith(
                       color: context.colorScheme.onSurface.withValues(alpha: 0.6),
                     ),

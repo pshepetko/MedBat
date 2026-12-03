@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:medbat/core/l10n/l10n.dart';
 import 'package:medbat/core/navigation/app_router.dart';
 import 'package:medbat/core/theme/app_text_style.dart';
 import 'package:medbat/core/utils/build_context_extension.dart';
@@ -82,8 +81,7 @@ class _ScanViewState extends State<ScanView>
       final selection = await GetIt.instance<AiProviderResolver>().resolve();
       if (mounted) {
         setState(
-          () => _isCloudProviderActive =
-              selection.kind == AiProviderKind.cloud,
+          () => _isCloudProviderActive = selection.kind == AiProviderKind.cloud,
         );
       }
     } catch (_) {}
@@ -103,8 +101,9 @@ class _ScanViewState extends State<ScanView>
     if (!isDocumentScannerSupported) return;
 
     final currentState = context.read<ScanBloc>().state;
-    final hasAnySessions = currentState.sessions
-        .any((session) => session.origin == ProcessingOrigin.scan);
+    final hasAnySessions = currentState.sessions.any(
+      (session) => session.origin == ProcessingOrigin.scan,
+    );
 
     if (!hasAnySessions) {
       await _handleScanButtonPressed(context);
@@ -183,7 +182,7 @@ class _ScanViewState extends State<ScanView>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-        title: AppLocalizationsX(context).l10n.onboardingScanButton,
+        title: context.l10n.onboardingScanButton,
         automaticallyImplyLeading: false,
         extraTopPadding: context.isTablet ? 16 : 0,
         actions: [
@@ -228,7 +227,7 @@ class _ScanViewState extends State<ScanView>
                 onPressed: () => context.router.push(LoadModelRoute()),
                 icon: const Icon(Icons.memory_outlined),
                 label: Text(
-                  AppLocalizationsX(context).l10n.onboardingAiModelTitle,
+                  context.l10n.onboardingAiModelTitle,
                   style: TextStyle(
                     color: context.colorScheme.primary,
                     fontWeight: FontWeight.w500,
@@ -284,7 +283,7 @@ class _ScanViewState extends State<ScanView>
             );
 
             if (isLoading && scanSessions.isEmpty) {
-              return _buildLoadingView();
+              return _buildLoadingView(context);
             }
 
             return _buildMainView(context, state);
@@ -294,14 +293,14 @@ class _ScanViewState extends State<ScanView>
     );
   }
 
-  Widget _buildLoadingView() {
-    return const Center(
+  Widget _buildLoadingView(BuildContext context) {
+    return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircularProgressIndicator(),
-          SizedBox(height: 16),
-          Text('Opening scanner...'),
+          const CircularProgressIndicator(),
+          const SizedBox(height: 16),
+          Text(context.l10n.openingScanner),
         ],
       ),
     );
@@ -327,24 +326,24 @@ class _ScanViewState extends State<ScanView>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    "Active scan sessions:",
+                  Text(
+                    context.l10n.activeScanSessions,
                     style: AppTextStyle.titleMedium,
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    "Only one processing session can run at a time!",
+                  Text(
+                    context.l10n.onlyOneSessionAtTime,
                     style: AppTextStyle.bodySmall,
                   ),
                   const SizedBox(height: 24),
-                  Expanded(
-                    child: SessionList(sessions: scanSessions),
-                  ),
+                  Expanded(child: SessionList(sessions: scanSessions)),
                   const SizedBox(height: 16),
                   Padding(
-                    padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom + 76),
+                    padding: EdgeInsets.only(
+                      bottom: MediaQuery.of(context).padding.bottom + 76,
+                    ),
                     child: AppButton(
-                      label: 'Scan Document',
+                      label: context.l10n.scanDocument,
                       icon: Assets.icons.scan.svg(),
                       variant: AppButtonVariant.primary,
                       onPressed: () => _handleDirectScan(context),
@@ -377,14 +376,14 @@ class _ScanViewState extends State<ScanView>
           const SizedBox(height: 16),
           Assets.images.emptyScan.svg(),
           const SizedBox(height: 36),
-          const Text(
-            "No scans yet",
+          Text(
+            context.l10n.noScansYet,
             style: AppTextStyle.titleMedium,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
-          const Text(
-            "Scan or import documents to get started",
+          Text(
+            context.l10n.scanOrImportDocuments,
             style: AppTextStyle.bodyMedium,
             textAlign: TextAlign.center,
           ),
@@ -392,7 +391,7 @@ class _ScanViewState extends State<ScanView>
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 400),
             child: AppButton(
-              label: 'Scan Document',
+              label: context.l10n.scanDocument,
               icon: Assets.icons.scan.svg(),
               variant: AppButtonVariant.primary,
               onPressed: () => _handleDirectScan(context),
