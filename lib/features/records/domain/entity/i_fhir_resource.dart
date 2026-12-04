@@ -106,6 +106,11 @@ abstract class IFhirResource {
 /// section titles and derived status values are translated.
 extension FhirResourceLocalization on IFhirResource {
   String localizedDisplayTitle(AppLocalizations l10n) {
+    final resource = this;
+    if (resource is Observation) {
+      final localizedTitle = resource.localizedLoincTitle(l10n);
+      if (localizedTitle != null) return localizedTitle;
+    }
     if (fhirType == FhirType.GeneralResource) {
       return l10n.generalResource;
     }

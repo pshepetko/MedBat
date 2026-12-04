@@ -3,10 +3,12 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:fhir_r4/fhir_r4.dart' as fhir_r4;
 import 'package:fhir_r4/fhir_r4.dart';
 import 'package:medbat/core/config/constants/region_preset.dart';
+import 'package:medbat/core/l10n/arb/app_localizations.dart';
 import 'package:medbat/core/utils/date_format_utils.dart';
 import 'package:medbat/features/records/domain/entity/i_fhir_resource.dart';
 import 'package:medbat/core/data/local/app_database.dart';
 import 'package:medbat/features/records/domain/utils/fhir_field_extractor.dart';
+import 'package:medbat/features/records/domain/utils/vital_codes.dart';
 import 'package:medbat/features/records/domain/utils/resource_field_mapper.dart';
 import 'package:medbat/features/records/presentation/models/record_info_line.dart';
 import 'package:medbat/features/sync/data/dto/fhir_resource_dto.dart';
@@ -122,6 +124,87 @@ class Observation with _$Observation implements IFhirResource {
     if (displayText != null) return displayText;
 
     return fhirType.display;
+  }
+
+  String? localizedLoincTitle(AppLocalizations l10n) {
+    final loincCode = _knownLoincCode;
+    if (loincCode == null) return null;
+
+    switch (loincCode) {
+      case kLoincHeartRate:
+        return l10n.heartRate;
+      case kLoincBloodPressurePanel:
+      case kLoincBloodPressurePanelAlt:
+        return l10n.bloodPressure;
+      case kLoincSystolic:
+        return l10n.systolicBloodPressure;
+      case kLoincDiastolic:
+        return l10n.diastolicBloodPressure;
+      case kLoincTemperature:
+        return l10n.temperature;
+      case kLoincBloodOxygen:
+        return l10n.bloodOxygen;
+      case kLoincWeight:
+        return l10n.weight;
+      case kLoincHeight:
+        return l10n.height;
+      case kLoincBmi:
+        return l10n.bmi;
+      case kLoincRespiratoryRate:
+        return l10n.respiratoryRate;
+      case kLoincBloodGlucose:
+        return l10n.bloodGlucose;
+      default:
+        return null;
+    }
+  }
+
+  String? get _knownLoincCode {
+    final fromCode = _firstKnownLoinc(code?.coding);
+    if (fromCode != null) return fromCode;
+
+    final components = component;
+    if (components != null) {
+      for (final comp in components) {
+        final fromComponent = _firstKnownLoinc(comp.code.coding);
+        if (fromComponent != null) return fromComponent;
+      }
+    }
+
+    return null;
+  }
+
+  String? _firstKnownLoinc(List<fhir_r4.Coding>? codings) {
+    if (codings == null) return null;
+
+    for (final coding in codings) {
+      final system = coding.system?.toString().trim().toLowerCase();
+      if (system != 'http://loinc.org' && system != 'https://loinc.org') {
+        continue;
+      }
+
+      final loincCode = coding.code?.toString();
+      if (loincCode != null && _isKnownVitalLoincCode(loincCode)) {
+        return loincCode;
+      }
+    }
+
+    return null;
+  }
+
+  bool _isKnownVitalLoincCode(String code) {
+    return code == kLoincHeartRate ||
+        code == kLoincBloodPressurePanel ||
+        code == kLoincBloodPressurePanelAlt ||
+        code == kLoincSystolic ||
+        code == kLoincDiastolic ||
+        code == kLoincTemperature ||
+        code == kLoincBloodOxygen ||
+        code == kLoincWeight ||
+        code == kLoincHeight ||
+        code == kLoincBmi ||
+        code == kLoincRespiratoryRate ||
+        code == kLoincBloodGlucose;
   }
 
   @override

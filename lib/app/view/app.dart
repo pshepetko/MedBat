@@ -7,6 +7,7 @@ import 'package:medbat/core/navigation/app_router.dart';
 import 'package:medbat/core/services/bluetooth_state_service.dart';
 import 'package:medbat/features/share_records/core/share_permissions_helper.dart';
 import 'package:medbat/features/share_records/domain/services/receive_mode_service.dart';
+import 'package:medbat/features/user/domain/entity/user.dart';
 import 'package:medbat/features/user/domain/repository/user_repository.dart';
 import 'package:medbat/core/navigation/observers/order_route_observer.dart';
 import 'package:medbat/core/theme/theme.dart';
@@ -64,7 +65,13 @@ class _AppState extends State<App> with WidgetsBindingObserver {
 
   Future<void> _startSymmetricDiscovery() async {
     final userRepository = getIt<UserRepository>();
-    final user = await userRepository.getCurrentUser();
+    final User user;
+    try {
+      user = await userRepository.getCurrentUser();
+    } catch (_) {
+      // No user stored yet (first launch); UserBloc creates the profile.
+      return;
+    }
     if (!user.isReceiveModeEnabled) return;
 
     final hasPermissions =
