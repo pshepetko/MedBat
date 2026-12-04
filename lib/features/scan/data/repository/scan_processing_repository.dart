@@ -1,12 +1,16 @@
 import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:collection/collection.dart';
 import 'package:medbat/features/scan/data/data_source/network/scan_network_data_source.dart';
 import 'package:medbat/features/scan/data/services/ai_generation_coordinator.dart';
 import 'package:medbat/features/scan/data/model/prompt_template/basic_info_prompt.dart';
 import 'package:medbat/features/scan/data/model/prompt_template/basic_info_vision_prompt.dart';
 import 'package:medbat/features/scan/data/model/prompt_template/remaining_resources_vision_prompt.dart';
+import 'package:medbat/features/scan/data/utils/image_bytes_normalizer.dart';
 import 'package:medbat/features/scan/data/utils/observation_ocr_validator.dart';
 import 'package:medbat/features/scan/data/utils/patient_post_processor.dart';
+import 'package:medbat/features/scan/data/utils/scan_image_path_normalizer.dart';
 import 'package:medbat/features/scan/domain/entity/document_bytes_input.dart';
 import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_diagnostic_report.dart';
 import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_encounter.dart';
@@ -235,13 +239,28 @@ mixin ScanProcessingRepository {
     return _visionBasicInfo(imagePaths, ocrText, maxTokens, gpuLayers, threads, contextSize);
   }
 
-  List<AiImageBytes> _toAiImageBytes(List<DocumentBytesInput> documents) {
-    return documents
-        .map((document) => AiImageBytes(
-              bytes: document.bytes,
-              mimeType: document.mimeType,
-            ))
-        .toList();
+  Future<List<AiImageBytes>> _toAiImageBytes(
+    List<DocumentBytesInput> documents,
+  ) async {
+    final images = <AiImageBytes>[];
+    for (final document in documents) {
+      final bytes = await ImageBytesNormalizer.normalize(document.bytes);
+      images.add(
+        AiImageBytes(
+          bytes: bytes,
+          mimeType: _mimeTypeAfterNormalization(document.mimeType, bytes),
+        ),
+      );
+    }
+    return images;
+  }
+
+  String _mimeTypeAfterNormalization(String originalMimeType, Uint8List bytes) {
+    final isJpeg = bytes.length >= 3 &&
+        bytes[0] == 0xFF &&
+        bytes[1] == 0xD8 &&
+        bytes[2] == 0xFF;
+    return isJpeg ? 'image/jpeg' : originalMimeType;
   }
 
   Future<(MappingPatient, MappingResource)> processMapBasicInfoFromBytes(
@@ -254,7 +273,7 @@ mixin ScanProcessingRepository {
     ScanLogBuffer.instance
         .log('[$_ts][ScanAI] === BASIC INFO EXTRACTION (bytes) ===');
 
-    final images = _toAiImageBytes(documents);
+    final images = await _toAiImageBytes(documents);
     if (images.isEmpty) {
       return (MappingPatient.empty(), MappingEncounter.empty());
     }
@@ -386,14 +405,17 @@ Rules:
       final prompt = BasicInfoVisionPrompt(ocrText: ocrText).buildPrompt();
       ScanLogBuffer.instance.log('[$_ts][ScanAI] running vision inference...');
 
-      final response = await aiGenerationCoordinator.generateVision(
-        prompt: prompt,
-        imagePaths: imagePaths,
-        maxTokens: maxTokens,
-        localOptions: AiLocalGenerationOptions(
-          contextSize: contextSize,
-          gpuLayers: gpuLayers,
-          threads: threads,
+      final response = await withNormalizedScanImages(
+        imagePaths,
+        (normalizedPaths) => aiGenerationCoordinator.generateVision(
+          prompt: prompt,
+          imagePaths: normalizedPaths,
+          maxTokens: maxTokens,
+          localOptions: AiLocalGenerationOptions(
+            contextSize: contextSize,
+            gpuLayers: gpuLayers,
+            threads: threads,
+          ),
         ),
       );
 
@@ -477,14 +499,17 @@ Rules:
         try {
           ScanLogBuffer.instance.log('[$_ts][ScanAI] vision batch ${batchIdx + 1}/${batches.length} (${batch.length} images)...');
 
-          final response = await aiGenerationCoordinator.generateVision(
-            prompt: prompt,
-            imagePaths: batch,
-            maxTokens: maxTokens,
-            localOptions: AiLocalGenerationOptions(
-              contextSize: contextSize,
-              gpuLayers: gpuLayers,
-              threads: threads,
+          final response = await withNormalizedScanImages(
+            batch,
+            (normalizedPaths) => aiGenerationCoordinator.generateVision(
+              prompt: prompt,
+              imagePaths: normalizedPaths,
+              maxTokens: maxTokens,
+              localOptions: AiLocalGenerationOptions(
+                contextSize: contextSize,
+                gpuLayers: gpuLayers,
+                threads: threads,
+              ),
             ),
           );
 
@@ -558,7 +583,7 @@ Rules:
     ScanLogBuffer.instance
         .log('[$_ts][ScanAI] === REMAINING RESOURCES EXTRACTION (bytes) ===');
 
-    final images = _toAiImageBytes(documents);
+    final images = await _toAiImageBytes(documents);
     ScanLogBuffer.instance.log(
         '[$_ts][ScanAI] category=$documentCategory, pages=${images.length}, maxTokens=${maxTokens ?? 'default'}');
 

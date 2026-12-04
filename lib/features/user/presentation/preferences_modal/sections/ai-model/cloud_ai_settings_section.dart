@@ -93,7 +93,8 @@ class _CloudAiSettingsSectionState extends State<CloudAiSettingsSection> {
     final configured = _prefs
         .getString(SharedPrefsConstants.cloudAiModelName)
         ?.trim();
-    if (configured == null || configured.isEmpty) return 'gemini-3.5-flash';
+    if (configured == null || configured.isEmpty)
+      return 'gemini-3.1-flash-lite';
     return configured;
   }
 
