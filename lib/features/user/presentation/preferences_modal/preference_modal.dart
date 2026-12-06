@@ -6,6 +6,7 @@ import 'package:medbat/core/theme/app_text_style.dart';
 import 'package:medbat/core/utils/build_context_extension.dart';
 import 'package:medbat/features/user/presentation/bloc/user_bloc.dart';
 import 'package:medbat/core/theme/app_insets.dart';
+import 'package:medbat/features/agent_delegation/presentation/widgets/a2a_delegation_settings_section.dart';
 import 'package:medbat/features/user/presentation/preferences_modal/sections/ai-model/ai_model_section.dart';
 import 'package:medbat/features/user/presentation/preferences_modal/sections/user/user_section.dart';
 import 'package:medbat/features/user/presentation/preferences_modal/sections/patient/patient_section.dart';
@@ -112,6 +113,8 @@ class PreferenceModal extends StatelessWidget {
                     const SizedBox(height: Insets.medium),
                     const AiModelSection(),
                     const SizedBox(height: Insets.medium),
+                    const A2ADelegationSettingsSection(),
+                    const SizedBox(height: Insets.medium),
                     const SettingsSection(),
                     const SizedBox(height: Insets.medium),
                     FutureBuilder<PackageInfo>(
@@ -125,7 +128,7 @@ class PreferenceModal extends StatelessWidget {
                                 '${context.l10n.version}: v${snap.data!.version} (${snap.data!.buildNumber})',
                                 style: AppTextStyle.labelSmall.copyWith(
                                   color: context.colorScheme.onSurface
-                                      .withOpacity(0.5),
+                                      .withValues(alpha: 0.5),
                                 ),
                               ),
                             ),
