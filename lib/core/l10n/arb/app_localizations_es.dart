@@ -499,6 +499,216 @@ class AppLocalizationsEs extends AppLocalizations {
   String get version => 'Versión';
 
   @override
+  String get preferencesTabProfile => 'Perfil y sincronización';
+
+  @override
+  String get preferencesTabAi => 'IA y OCR';
+
+  @override
+  String get preferencesTabAgents => 'Agentes A2A';
+
+  @override
+  String get preferencesTabSystem => 'Sistema';
+
+  @override
+  String get preferencesPlatformCapabilities => 'Capacidades de la plataforma';
+
+  @override
+  String get preferencesPlatformWeb => 'Web';
+
+  @override
+  String get preferencesPlatformNative => 'Nativo';
+
+  @override
+  String get preferencesNativeAiNote =>
+      'Las compilaciones nativas usan el escáner de tarjetas de identificación de la plataforma y modelos de IA locales en el dispositivo. El procesamiento en la nube con Gemini solo se usa tras un consentimiento explícito.';
+
+  @override
+  String get preferencesWebAiNote =>
+      'Las compilaciones web usan Tesseract OCR en el navegador con IA local en el navegador. El procesamiento en la nube con Gemini solo se usa tras un consentimiento explícito.';
+
+  @override
+  String get preferencesA2aPlatformNote =>
+      'La delegación A2A está disponible en compilaciones nativas y web. Los tokens Bearer se guardan en almacenamiento seguro y los registros delegados permanecen en la fuente aislada del agente externo.';
+
+  @override
+  String get ocrSectionTitle => 'OCR y reconocimiento de texto';
+
+  @override
+  String get ocrEngineWeb => 'Tesseract OCR (navegador)';
+
+  @override
+  String get ocrEngineNative => 'OCR nativo (en el dispositivo)';
+
+  @override
+  String get ocrEngineUnavailable => 'No disponible en esta plataforma';
+
+  @override
+  String get ocrLocalWebShort => 'Se ejecuta localmente en tu navegador';
+
+  @override
+  String get ocrLocalNativeShort => 'Se ejecuta en tu dispositivo';
+
+  @override
+  String get ocrGeminiShort => 'Reconocimiento en la nube mediante Gemini';
+
+  @override
+  String get ocrPlatformWebNote =>
+      'El texto se extrae localmente en tu navegador con Tesseract OCR. Con el modo en la nube y el consentimiento activados, el reconocimiento y el análisis de documentos también pueden ejecutarse mediante Gemini.';
+
+  @override
+  String get ocrPlatformNativeNote =>
+      'Las imágenes y los PDF se convierten a texto con el motor OCR nativo del dispositivo. El procesamiento OCR permanece en este dispositivo.';
+
+  @override
+  String get aiLevelLocalTitle => 'Modelo local (en el dispositivo)';
+
+  @override
+  String get aiLevelLocalMobileOnly => 'Solo móvil';
+
+  @override
+  String get aiLevelLocalWebHint =>
+      'Disponible solo en Android e iOS. En Web, usa Tesseract OCR o Gemini.';
+
+  @override
+  String get aiLevelLocalNativeHint =>
+      'Se gestiona abajo, en los ajustes de la IA seleccionada.';
+
+  @override
+  String get aiLevelGeminiTitle => 'Gemini (IA en la nube)';
+
+  @override
+  String get aiLevelGeminiConsentGranted => 'Consentimiento concedido';
+
+  @override
+  String get aiLevelGeminiConsentRequired => 'Consentimiento requerido';
+
+  @override
+  String get aiLevelA2aTitle => 'Agente A2A (externo)';
+
+  @override
+  String get aiLevelA2aEnabled => 'Activado';
+
+  @override
+  String get aiLevelA2aDisabled => 'Desactivado';
+
+  @override
+  String get aiLevelA2aConsentRequired => 'Consentimiento requerido';
+
+  @override
+  String get aiLevelA2aHint =>
+      'Configura el endpoint y el consentimiento en la pestaña Agentes A2A.';
+
+  @override
+  String get aiLevelChecking => 'Comprobando...';
+
+  @override
+  String get activeAiSectionTitle => 'IA activa';
+
+  @override
+  String get aiLevelNoneSelected =>
+      'No hay ninguna IA activa seleccionada. Elige una opción arriba.';
+
+  @override
+  String get aiLevelOpenA2a => 'Abrir ajustes de A2A';
+
+  @override
+  String get statusActive => 'Activo';
+
+  @override
+  String get statusLabel => 'Estado';
+
+  @override
+  String get a2aEndpointLabel => 'Endpoint';
+
+  @override
+  String get a2aEndpointConfigured => 'Configurado';
+
+  @override
+  String get a2aEndpointMissing => 'No configurado';
+
+  @override
+  String get a2aConsentLabel => 'Consentimiento';
+
+  @override
+  String get a2aSettingsTitle => 'Delegación A2A (agente externo)';
+
+  @override
+  String get a2aSettingsDescription =>
+      'La delegación está desactivada por defecto. No se guarda nada hasta que revises y confirmes explícitamente un resultado preparado.';
+
+  @override
+  String get a2aEnableDelegation => 'Activar delegación A2A';
+
+  @override
+  String get a2aConsentTitle => 'Acepto enviar datos a un agente A2A externo';
+
+  @override
+  String get a2aConsentDescription =>
+      'Este consentimiento es independiente del consentimiento para la IA en la nube.';
+
+  @override
+  String get a2aEndpointFieldLabel => 'Endpoint de A2A';
+
+  @override
+  String get a2aEndpointHint => 'https://host.example/a2a';
+
+  @override
+  String get a2aTimeoutFieldLabel => 'Tiempo de espera (segundos)';
+
+  @override
+  String get a2aAllowInsecureLocalhost =>
+      'Permitir HTTP no seguro para localhost (127.0.0.1)';
+
+  @override
+  String get a2aBearerTokenLabel => 'Token Bearer';
+
+  @override
+  String get a2aTokenAlreadyStored => 'Ya hay un token guardado';
+
+  @override
+  String get a2aTokenOptionalHint => 'Opcional para agentes de prueba locales';
+
+  @override
+  String get a2aSaveToken => 'Guardar token';
+
+  @override
+  String get a2aRemoveToken => 'Eliminar token';
+
+  @override
+  String get a2aSaveSettings => 'Guardar ajustes';
+
+  @override
+  String get a2aOpenDelegationReview => 'Abrir revisión de delegación';
+
+  @override
+  String get a2aStatusSaved => 'Guardado.';
+
+  @override
+  String get a2aStatusInvalidEndpoint =>
+      'El endpoint debe ser una URL válida con host.';
+
+  @override
+  String get a2aStatusEnterToken => 'Introduce primero un token.';
+
+  @override
+  String get a2aStatusTokenStored => 'Token guardado en almacenamiento seguro.';
+
+  @override
+  String get a2aStatusTokenStoreFailed => 'No se pudo guardar el token.';
+
+  @override
+  String get a2aStatusTokenRemoved =>
+      'Token eliminado del almacenamiento seguro.';
+
+  @override
+  String get a2aStatusTokenRemoveFailed => 'No se pudo eliminar el token.';
+
+  @override
+  String get a2aSecurityNote =>
+      'El token A2A solo se guarda en flutter_secure_storage. Los registros del agente usan la fuente aislada \"a2a-external-agent\" y nunca se mezclan con registros manuales de la cartera.';
+
+  @override
   String get on => 'ENCENDIDO';
 
   @override
@@ -940,6 +1150,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get tokenUsageDescription =>
       'Controla cuánta capacidad de procesamiento puede usar la IA. Mayor capacidad permite archivos más grandes y tareas más complejas, pero usa más recursos y tarda más.';
+
+  @override
+  String get tokenUsageCloudDescription =>
+      'Este límite de salida se aplica al proveedor de IA activo, incluido Gemini cuando se selecciona la IA en la nube.';
 
   @override
   String get gpuLayersLabel => 'Capas GPU';

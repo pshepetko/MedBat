@@ -39,24 +39,21 @@ class A2APollingPolicy {
 class A2ADelegationDataSource {
   A2ADelegationDataSource({
     required a2a.A2AClient client,
-    A2APollingPolicy polling =
-        const A2APollingPolicy(),
-    A2ATaskResultExtractor extractor =
-        const A2ATaskResultExtractor(),
+    A2APollingPolicy polling = const A2APollingPolicy(),
+    A2ATaskResultExtractor extractor = const A2ATaskResultExtractor(),
     A2ASleep? sleep,
     A2AClock? clock,
-  })  : _client = client,
-        _polling = polling,
-        _extractor = extractor,
-        _sleep = sleep ?? _defaultSleep,
-        _clock = clock ?? DateTime.now;
+  }) : _client = client,
+       _polling = polling,
+       _extractor = extractor,
+       _sleep = sleep ?? _defaultSleep,
+       _clock = clock ?? DateTime.now;
 
   /// Builds a data source from a configured [A2AClientFactory] and Agent.
   factory A2ADelegationDataSource.fromConfiguration({
     required A2AClientFactory clientFactory,
     required A2AAgentConfiguration configuration,
-    A2APollingPolicy polling =
-        const A2APollingPolicy(),
+    A2APollingPolicy polling = const A2APollingPolicy(),
   }) {
     return A2ADelegationDataSource(
       client: clientFactory.create(configuration),
@@ -65,9 +62,15 @@ class A2ADelegationDataSource {
   }
 
   static const String responseInstruction =
-      'Return exactly one structured JSON value (an object or an array). '
-      'Do not wrap it in markdown fences. Do not add prose, explanations, or '
-      'comments before or after the JSON. Use stable, machine-readable keys.';
+      'You are a clinical data extraction agent for MedBat.' +
+      'Return strictly one valid JSON object and nothing else. Never use markdown fences (```), explanations, or extra text.' +
+      'Output schema:' +
+      '- Top-level object with `resources` array containing FHIR R4 `Patient` and `Observation` resources, plus optional metadata (`header`, `institution`, `documentId`, `collection`).' +
+      'Rules:' +
+      '1. Preserve exact numbers and source `unit` strings (`10⁹/л`, `10¹²/л`, `г/л`, `%`, `мм/год`, `mmHg`, `bpm`, `C`). Never alter values or invent missing units/values.' +
+      '2. For UCUM (`[http://unitsofmeasure.org](http://unitsofmeasure.org)`) `code`, always use `10*9/L`, `10*12/L`, `g/L`, `%`, `mm/h`, `mm[Hg]`, `/min`, or `Cel` consistently in `valueQuantity` and `referenceRange`. Never output `109/L` or `1012/L`.' +
+      '3`. Use LOINC (`[http://loinc.org](http://loinc.org)`) only for observation coding/display, never to overwrite document values or units.' +
+      '4. Link each `Observation` via `subject.reference` (`Patient/<id>`), format dates as ISO `YYYY-MM-DD`, and include `valueQuantity`, `referenceRange`, and `interpretation` when present.';
 
   final a2a.A2AClient _client;
   final A2APollingPolicy _polling;
@@ -94,9 +97,7 @@ class A2ADelegationDataSource {
   }) async {
     final trimmed = prompt.trim();
     if (trimmed.isEmpty) {
-      throw const A2AConfigurationError(
-        'A2A prompt must not be empty.',
-      );
+      throw const A2AConfigurationError('A2A prompt must not be empty.');
     }
     _validatePolicy();
 
@@ -131,16 +132,12 @@ class A2ADelegationDataSource {
 
   /// Fetches a task once.
   Future<a2a.Task> getTask(String taskId) {
-    return _guard(
-      () => _client.getTask(a2a.GetTaskRequest(id: taskId)),
-    );
+    return _guard(() => _client.getTask(a2a.GetTaskRequest(id: taskId)));
   }
 
   /// Requests cancellation of [taskId].
   Future<a2a.Task> cancelTask(String taskId) {
-    return _guard(
-      () => _client.cancelTask(a2a.CancelTaskRequest(id: taskId)),
-    );
+    return _guard(() => _client.cancelTask(a2a.CancelTaskRequest(id: taskId)));
   }
 
   Future<A2ATaskResult> _poll({
@@ -191,9 +188,7 @@ class A2ADelegationDataSource {
     if (_polling.maxAttempts <= 0 ||
         _polling.interval.inMicroseconds < 0 ||
         _polling.deadline.inMicroseconds <= 0) {
-      throw const A2AConfigurationError(
-        'Invalid A2A polling policy.',
-      );
+      throw const A2AConfigurationError('Invalid A2A polling policy.');
     }
   }
 

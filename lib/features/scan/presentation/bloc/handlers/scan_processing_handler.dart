@@ -1,10 +1,24 @@
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:medbat/core/di/injection.dart';
 import 'package:medbat/core/l10n/l10n.dart';
 import 'package:medbat/core/config/constants/shared_prefs_constants.dart';
 import 'package:medbat/core/navigation/app_router.dart';
 import 'package:medbat/core/utils/logger.dart';
+import 'package:medbat/core/a2a/a2a_delegation_error.dart';
+import 'package:medbat/core/a2a/a2a_delegation_state.dart';
+import 'package:medbat/features/agent_delegation/data/a2a_delegation_data_source.dart';
+import 'package:medbat/features/agent_delegation/data/a2a_delegation_settings_repository.dart';
+import 'package:medbat/features/agent_delegation/data/a2a_delegator_factory.dart';
+import 'package:medbat/features/agent_delegation/domain/a2a_delegation_settings.dart';
+import 'package:medbat/features/agent_delegation/domain/a2a_processing_mapper.dart';
+import 'package:medbat/features/agent_delegation/domain/a2a_provenance.dart';
+import 'package:medbat/features/agent_delegation/domain/a2a_review_repository.dart';
+import 'package:medbat/features/scan/domain/entity/document_bytes_input.dart';
+import 'package:medbat/features/scan/domain/services/ai_generation_service.dart';
+import 'package:medbat/features/scan/domain/services/byte_recognition_service.dart';
 import 'package:medbat/features/scan/domain/services/scan_log_buffer.dart';
+import 'package:medbat/features/scan/domain/services/tesseract_ocr_service.dart';
 import 'package:medbat/features/notifications/domain/entities/notification.dart';
 import 'package:medbat/features/records/domain/entity/entity.dart';
 import 'package:medbat/features/records/domain/repository/records_repository.dart';
@@ -24,6 +38,25 @@ import 'package:medbat/features/sync/domain/repository/sync_repository.dart';
 import 'package:medbat/features/sync/domain/services/source_type_service.dart';
 import 'package:medbat/features/user/domain/services/patient_deduplication_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
+
+/// Instruction prepended to recognised document text when delegating to A2A.
+///
+/// Kept next to the processing handler so the scanning flow always requests
+/// FHIR R4 structured output, while manual entry on `A2ADelegationPage` stays
+/// untouched.
+const String _a2aFhirR4Instruction =
+    'Витягни клінічні дані у структурований JSON із масивом resources '
+    'у форматі FHIR R4 (Observation та Patient):';
+
+/// Prepends [_a2aFhirR4Instruction] to [documentText] unless it already starts
+/// with that instruction, preserving the full recognised text.
+String _buildA2APrompt(String documentText) {
+  final trimmed = documentText.trim();
+  if (trimmed.isEmpty) return '';
+  if (trimmed.startsWith(_a2aFhirR4Instruction)) return trimmed;
+  return '$_a2aFhirR4Instruction\n\n$trimmed';
+}
 
 mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
   ScanRepository get scanRepository;
@@ -34,6 +67,7 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
   PatientDeduplicationService get deduplicationService;
   SourceTypeService get sourceTypeService;
   SharedPreferences get prefs;
+  ByteRecognitionService get byteRecognitionService;
 
   void updateSession(
     Emitter<ScanState> emit, {
@@ -50,6 +84,273 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
 
   bool isCapacityError(String errorString);
   void startNextPendingSession();
+
+  /// Loads A2A settings when the user has explicitly enabled delegation and
+  /// provided consent, endpoint and a valid agent configuration.
+  Future<A2ADelegationSettings?> _loadA2ADelegationSettings() async {
+    if (!getIt.isRegistered<A2ADelegationSettingsRepository>()) {
+      logger.w('[ScanA2A] settings repository is not registered');
+      return null;
+    }
+    try {
+      final settings = await getIt<A2ADelegationSettingsRepository>().load();
+      logger.d(
+        '[ScanA2A] settings: enabled=${settings.enabled}, '
+        'consent=${settings.consentGiven}, '
+        'endpoint=${settings.endpoint != null}, '
+        'tokenConfigured=${settings.tokenConfigured}',
+      );
+      if (!settings.enabled ||
+          !settings.consentGiven ||
+          settings.endpoint == null) {
+        logger.w('[ScanA2A] delegation rejected: disabled/consent/endpoint');
+        return null;
+      }
+      final validation = settings.validateForDelegation();
+      if (validation != null) {
+        logger.w('[ScanA2A] delegation invalid: ${validation.message}');
+        return null;
+      }
+      logger.d('[ScanA2A] delegation settings are valid');
+      return settings;
+    } catch (error) {
+      logger.e('[ScanA2A] failed to load delegation settings: $error');
+      return null;
+    }
+  }
+
+  /// Recognises raw text from imported document bytes so it can be handed to an
+  /// external A2A agent. Returns an empty string when recognition is
+  /// unavailable or fails, allowing the caller to fall back to local mapping.
+  Future<String> _recognizeBytesText(
+    List<DocumentBytesInput> documents,
+  ) async {
+    final images = documents
+        .where(
+          (document) =>
+              document.mimeType.toLowerCase().startsWith('image/') &&
+              document.bytes.isNotEmpty,
+        )
+        .map(
+          (document) => AiImageBytes(
+            bytes: document.bytes,
+            mimeType: document.mimeType,
+          ),
+        )
+        .toList();
+    if (images.isEmpty) return '';
+    try {
+      final text = await byteRecognitionService.recognizeText(images: images);
+      final trimmed = text?.trim() ?? '';
+      logger.d('[ScanA2A] byte recognition chars=${trimmed.length}');
+      if (trimmed.isNotEmpty) return trimmed;
+    } catch (error) {
+      logger.w('[ScanA2A] byte recognition threw: $error');
+    }
+
+    // The configured byte recognizer may rely on an unavailable cloud/local AI
+    // provider. Fall back to Tesseract OCR (available on web) so A2A delegation
+    // still receives the recognised document text.
+    try {
+      final tesseract = createTesseractOcrService();
+      if (!tesseract.isSupported || !await tesseract.isAvailable()) {
+        logger.w('[ScanA2A] tesseract fallback is not available');
+        return '';
+      }
+      final texts = <String>[];
+      for (final image in images) {
+        try {
+          final text = await tesseract.recognizeText(
+            image.bytes,
+            languages: 'ukr+eng',
+          );
+          final trimmed = text?.trim() ?? '';
+          if (trimmed.isNotEmpty) texts.add(trimmed);
+        } catch (error) {
+          logger.w('[ScanA2A] tesseract recognizeText failed: $error');
+        }
+      }
+      final combined = texts.join('\n').trim();
+      logger.d('[ScanA2A] tesseract fallback chars=${combined.length}');
+      return combined;
+    } catch (error) {
+      logger.e('[ScanA2A] tesseract fallback failed: $error');
+      return '';
+    }
+  }
+
+  Future<String> _resolveA2ASubjectId(
+    ProcessingSession session,
+    String ocrText,
+  ) async {
+    final existing = session.patient.existing;
+    if (existing != null && existing.id.isNotEmpty) return existing.id;
+
+    if (ocrText.isNotEmpty) {
+      final matched = await _tryMatchPatientFromOcr(ocrText);
+      if (matched != null && matched.id.isNotEmpty) return matched.id;
+    }
+
+    return prefs.getString('selected_patient_id') ?? '';
+  }
+
+  /// Runs A2A delegation for the recognised document text and maps a valid
+  /// FHIR R4 response into the standard "Processing" state (patient, encounter
+  /// and observation cards), so the user can edit and press "Done" in place.
+  ///
+  /// Returns true when the standard state was populated. Any failure — missing
+  /// subject, non-terminal response, or unmappable resources — returns false so
+  /// the caller can fall back to the local/cloud extraction flow.
+  Future<bool> _tryCompleteA2ADelegation(
+    Emitter<ScanState> emit, {
+    required String sessionId,
+    required String text,
+    required ProcessingSession session,
+    required A2ADelegationSettings settings,
+  }) async {
+    final documentText = text.trim();
+    if (documentText.isEmpty) {
+      logger.w('[ScanA2A] skipping delegation: empty OCR text');
+      return false;
+    }
+    logger.d(
+      '[ScanA2A] starting delegation: textChars=${documentText.length}, '
+      'sessionId=$sessionId, origin=${session.origin.name}',
+    );
+
+    String subjectId;
+    try {
+      subjectId = (await _resolveA2ASubjectId(session, documentText)).trim();
+      logger.d(
+        '[ScanA2A] resolved subjectId from existing/OCR/prefs: '
+        '${subjectId.isEmpty ? '(none)' : subjectId}',
+      );
+    } catch (error) {
+      logger.e('[ScanA2A] subject resolution failed: $error');
+      subjectId = '';
+    }
+    if (subjectId.isEmpty) {
+      // A2A staging requires a non-empty subject. The patient is created/edited
+      // from the A2A response and persisted through the standard processing
+      // flow using its own mapping id, so a per-request placeholder is safe for
+      // staging a brand-new patient (no pre-existing OCR/pref match).
+      subjectId = const Uuid().v4();
+      logger.w(
+        '[ScanA2A] no subjectId resolved; using staging placeholder '
+        '$subjectId',
+      );
+    }
+
+    try {
+      final delegator = getIt<A2ADelegatorFactory>().create(
+        configuration: settings.toAgentConfiguration(),
+        polling: getIt<A2APollingPolicy>(),
+      );
+      logger.d('[ScanA2A] dispatching request to ${settings.endpoint}');
+      final result = await delegator.delegate(
+        prompt: _buildA2APrompt(documentText),
+      );
+      if (emit.isDone) {
+        logger.d('[ScanA2A] bloc closed after delegation; stopping');
+        return true;
+      }
+      logger.d(
+        '[ScanA2A] agent response: state=${result.state.name}, '
+        'hasStructured=${result.hasStructuredData}, '
+        'textChars=${result.text?.trim().length ?? 0}, '
+        'statusMessageChars=${result.statusMessage?.trim().length ?? 0}',
+      );
+
+      final succeeded = result.state == A2ADelegationState.completed ||
+          result.state == A2ADelegationState.unknown;
+      if (!succeeded) {
+        logger.w(
+          '[ScanA2A] agent returned non-terminal state ${result.state.name}; '
+          'falling back to local extraction.',
+        );
+        return false;
+      }
+
+      final encounterId =
+          session.encounter.existing?.id ?? session.encounter.draft?.id;
+      final staged = getIt<A2AReviewRepository>().stage(
+        structuredData: result.structuredData,
+        text: result.text,
+        provenance: const A2AProvenance(),
+        subjectId: subjectId,
+        encounterId:
+            (encounterId != null && encounterId.isNotEmpty) ? encounterId : null,
+      );
+      logger.d(
+        '[ScanA2A] staged: resources=${staged.resources.length}, '
+        'issues=${staged.issues.length}, canConfirm=${staged.canConfirm}',
+      );
+
+      final mapped = const A2AProcessingMapper().map(
+        staged,
+        fallbackEncounterLabel: currentAppLocalizations.documentLabel,
+      );
+      if (mapped == null) {
+        logger.w(
+          '[ScanA2A] mapping to processing cards returned null '
+          '(no Patient resource in the A2A response); '
+          'falling back to local extraction.',
+        );
+        return false;
+      }
+      logger.d(
+        '[ScanA2A] mapped to processing cards: '
+        'resources=${mapped.resources.length}, '
+        'patientNamePresent='
+        '${mapped.patient.givenName.value.isNotEmpty || mapped.patient.familyName.value.isNotEmpty}',
+      );
+
+      final stagedPatient = await _matchOrCreatePatient(mapped.patient);
+      if (emit.isDone) return true;
+
+      updateSession(
+        emit,
+        sessionId: sessionId,
+        status: ProcessingStatus.draft,
+        progress: 1,
+        resources: mapped.resources,
+        patient: stagedPatient,
+        encounter: StagedEncounter(draft: mapped.encounter),
+        diagnosticReport: const StagedDiagnosticReport(),
+        updateDb: true,
+      );
+
+      final originLabel = switch (session.origin) {
+        ProcessingOrigin.import => currentAppLocalizations.importLabel,
+        ProcessingOrigin.scan => currentAppLocalizations.onboardingScanButton,
+      };
+      emit(
+        state.copyWith(
+          notification: Notification(
+            text: currentAppLocalizations.patientInfoExtracted(originLabel),
+            route: ProcessingRoute(sessionId: sessionId),
+            time: DateTime.now(),
+          ),
+        ),
+      );
+      startNextPendingSession();
+      return true;
+    } on A2ADelegationError catch (error) {
+      logger.w(
+        '[ScanA2A] delegation failed (${error.message}); '
+        'falling back to local extraction.',
+      );
+      return false;
+    } catch (error, stackTrace) {
+      logger.e(
+        '[ScanA2A] delegation/staging/mapping failed; '
+        'falling back to local extraction.',
+        error,
+        stackTrace,
+      );
+      return false;
+    }
+  }
 
   void onScanMappingInitiated(
     ScanMappingInitiated event,
@@ -77,6 +378,19 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
 
       final byteDocuments = ByteSessionStore.get(event.sessionId);
       if (byteDocuments != null && byteDocuments.isNotEmpty) {
+        final a2aSettings = await _loadA2ADelegationSettings();
+        if (a2aSettings != null) {
+          final byteText = await _recognizeBytesText(byteDocuments);
+          final completed = await _tryCompleteA2ADelegation(
+            emit,
+            sessionId: event.sessionId,
+            text: byteText,
+            session: session,
+            settings: a2aSettings,
+          );
+          if (completed) return;
+        }
+
         final savedMaxTokens = prefs.getInt(SharedPrefsConstants.aiMaxTokens);
         final savedGpuLayers = prefs.getInt(SharedPrefsConstants.aiGpuLayers);
         final savedThreads = prefs.getInt(SharedPrefsConstants.aiThreads);
@@ -165,6 +479,17 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
           status: ProcessingStatus.draft,
         );
         return;
+      }
+      final a2aSettings = await _loadA2ADelegationSettings();
+      if (a2aSettings != null) {
+        final completed = await _tryCompleteA2ADelegation(
+          emit,
+          sessionId: event.sessionId,
+          text: medicalText,
+          session: session,
+          settings: a2aSettings,
+        );
+        if (completed) return;
       }
       final ocrPreMatch = await _tryMatchPatientFromOcr(medicalText);
       if (ocrPreMatch != null) {

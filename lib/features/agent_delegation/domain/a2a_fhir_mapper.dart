@@ -198,22 +198,27 @@ class A2AFhirMapper {
   }) {
     if (_looksLikeMapping(candidate, type)) {
       final normalized = _normalizeMapping(candidate, type);
-      if (normalized == null) return null;
-      try {
-        final mapping = MappingResource.fromJson(normalized);
-        if (!mapping.isValid) return null;
-        final resource = mapping.toFhirResource(
-          sourceId: provenance.sourceId,
-          subjectId: subjectId,
-          encounterId: encounterId,
-        );
-        return A2AMappedResource(
-          resource: resource,
-          mappingResource: mapping,
-        );
-      } on Object {
-        return null;
+      if (normalized != null) {
+        try {
+          final mapping = MappingResource.fromJson(normalized);
+          if (mapping.isValid) {
+            final resource = mapping.toFhirResource(
+              sourceId: provenance.sourceId,
+              subjectId: subjectId,
+              encounterId: encounterId,
+            );
+            return A2AMappedResource(
+              resource: resource,
+              mappingResource: mapping,
+            );
+          }
+        } on Object {
+          // Fall through to the raw FHIR mapping below.
+        }
       }
+      // Detector fields can also appear in raw FHIR (e.g. `referenceRange`),
+      // so an invalid mapping-schema interpretation must not reject a valid
+      // raw FHIR resource.
     }
 
     if (!_supportedRawFhirTypes.contains(type)) return null;

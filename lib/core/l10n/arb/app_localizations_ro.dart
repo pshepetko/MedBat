@@ -499,6 +499,216 @@ class AppLocalizationsRo extends AppLocalizations {
   String get version => 'Versiune';
 
   @override
+  String get preferencesTabProfile => 'Profil și sincronizare';
+
+  @override
+  String get preferencesTabAi => 'IA și OCR';
+
+  @override
+  String get preferencesTabAgents => 'Agenți A2A';
+
+  @override
+  String get preferencesTabSystem => 'Sistem';
+
+  @override
+  String get preferencesPlatformCapabilities => 'Capabilități platformă';
+
+  @override
+  String get preferencesPlatformWeb => 'Web';
+
+  @override
+  String get preferencesPlatformNative => 'Nativ';
+
+  @override
+  String get preferencesNativeAiNote =>
+      'Build-urile native folosesc scannerul de carduri de identitate al platformei și modele IA locale pe dispozitiv. Procesarea în cloud cu Gemini este folosită doar după consimțământ explicit.';
+
+  @override
+  String get preferencesWebAiNote =>
+      'Build-urile web folosesc Tesseract OCR în browser cu IA locală în browser. Procesarea în cloud cu Gemini este folosită doar după consimțământ explicit.';
+
+  @override
+  String get preferencesA2aPlatformNote =>
+      'Delegarea A2A este disponibilă în build-urile native și web. Tokenurile Bearer sunt stocate în stocare securizată, iar înregistrările delegate rămân în sursa izolată a agentului extern.';
+
+  @override
+  String get ocrSectionTitle => 'OCR și recunoașterea textului';
+
+  @override
+  String get ocrEngineWeb => 'Tesseract OCR (browser)';
+
+  @override
+  String get ocrEngineNative => 'OCR nativ (pe dispozitiv)';
+
+  @override
+  String get ocrEngineUnavailable => 'Indisponibil pe această platformă';
+
+  @override
+  String get ocrLocalWebShort => 'Rulează local în browser';
+
+  @override
+  String get ocrLocalNativeShort => 'Rulează pe dispozitivul dvs.';
+
+  @override
+  String get ocrGeminiShort => 'Recunoaștere în cloud prin Gemini';
+
+  @override
+  String get ocrPlatformWebNote =>
+      'Textul este extras local în browser cu Tesseract OCR. Cu modul cloud și consimțământul activat, recunoașterea și analiza documentelor pot rula și prin Gemini.';
+
+  @override
+  String get ocrPlatformNativeNote =>
+      'Imaginile și PDF-urile sunt convertite în text cu motorul OCR nativ al dispozitivului. Procesarea OCR rămâne pe acest dispozitiv.';
+
+  @override
+  String get aiLevelLocalTitle => 'Model local (pe dispozitiv)';
+
+  @override
+  String get aiLevelLocalMobileOnly => 'Doar mobil';
+
+  @override
+  String get aiLevelLocalWebHint =>
+      'Disponibil doar pe Android și iOS. În Web, folosiți Tesseract OCR sau Gemini.';
+
+  @override
+  String get aiLevelLocalNativeHint =>
+      'Se gestionează mai jos, în setările IA selectate.';
+
+  @override
+  String get aiLevelGeminiTitle => 'Gemini (IA cloud)';
+
+  @override
+  String get aiLevelGeminiConsentGranted => 'Consimțământ acordat';
+
+  @override
+  String get aiLevelGeminiConsentRequired => 'Consimțământ necesar';
+
+  @override
+  String get aiLevelA2aTitle => 'Agent A2A (extern)';
+
+  @override
+  String get aiLevelA2aEnabled => 'Activat';
+
+  @override
+  String get aiLevelA2aDisabled => 'Dezactivat';
+
+  @override
+  String get aiLevelA2aConsentRequired => 'Consimțământ necesar';
+
+  @override
+  String get aiLevelA2aHint =>
+      'Configurați endpointul și consimțământul în fila Agenți A2A.';
+
+  @override
+  String get aiLevelChecking => 'Se verifică...';
+
+  @override
+  String get activeAiSectionTitle => 'IA activă';
+
+  @override
+  String get aiLevelNoneSelected =>
+      'Nu este selectată nicio IA activă. Alegeți o opțiune mai sus.';
+
+  @override
+  String get aiLevelOpenA2a => 'Deschide setările A2A';
+
+  @override
+  String get statusActive => 'Activ';
+
+  @override
+  String get statusLabel => 'Stare';
+
+  @override
+  String get a2aEndpointLabel => 'Endpoint';
+
+  @override
+  String get a2aEndpointConfigured => 'Configurat';
+
+  @override
+  String get a2aEndpointMissing => 'Neconfigurat';
+
+  @override
+  String get a2aConsentLabel => 'Consimțământ';
+
+  @override
+  String get a2aSettingsTitle => 'Delegare A2A (agent extern)';
+
+  @override
+  String get a2aSettingsDescription =>
+      'Delegarea este dezactivată implicit. Nimic nu este salvat până când nu revizuiți și confirmați explicit un rezultat pregătit.';
+
+  @override
+  String get a2aEnableDelegation => 'Activează delegarea A2A';
+
+  @override
+  String get a2aConsentTitle =>
+      'Sunt de acord să trimit date unui agent A2A extern';
+
+  @override
+  String get a2aConsentDescription =>
+      'Acest consimțământ este separat de consimțământul pentru IA cloud.';
+
+  @override
+  String get a2aEndpointFieldLabel => 'Endpoint A2A';
+
+  @override
+  String get a2aEndpointHint => 'https://host.example/a2a';
+
+  @override
+  String get a2aTimeoutFieldLabel => 'Timeout (secunde)';
+
+  @override
+  String get a2aAllowInsecureLocalhost =>
+      'Permite HTTP nesecurizat pentru localhost (127.0.0.1)';
+
+  @override
+  String get a2aBearerTokenLabel => 'Token Bearer';
+
+  @override
+  String get a2aTokenAlreadyStored => 'Un token este deja stocat';
+
+  @override
+  String get a2aTokenOptionalHint => 'Opțional pentru agenți locali de test';
+
+  @override
+  String get a2aSaveToken => 'Salvează tokenul';
+
+  @override
+  String get a2aRemoveToken => 'Elimină tokenul';
+
+  @override
+  String get a2aSaveSettings => 'Salvează setările';
+
+  @override
+  String get a2aOpenDelegationReview => 'Deschide revizuirea delegării';
+
+  @override
+  String get a2aStatusSaved => 'Salvat.';
+
+  @override
+  String get a2aStatusInvalidEndpoint =>
+      'Endpointul trebuie să fie un URL valid cu host.';
+
+  @override
+  String get a2aStatusEnterToken => 'Introduceți mai întâi un token.';
+
+  @override
+  String get a2aStatusTokenStored => 'Token stocat în stocare securizată.';
+
+  @override
+  String get a2aStatusTokenStoreFailed => 'Tokenul nu a putut fi stocat.';
+
+  @override
+  String get a2aStatusTokenRemoved => 'Token eliminat din stocarea securizată.';
+
+  @override
+  String get a2aStatusTokenRemoveFailed => 'Tokenul nu a putut fi eliminat.';
+
+  @override
+  String get a2aSecurityNote =>
+      'Tokenul A2A este stocat doar în flutter_secure_storage. Înregistrările de la agent folosesc sursa izolată \"a2a-external-agent\" și nu se amestecă niciodată cu înregistrările manuale din portofel.';
+
+  @override
   String get on => 'ACTIVAT';
 
   @override
@@ -940,6 +1150,10 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get tokenUsageDescription =>
       'Controlează cât de multă putere de procesare poate folosi AI-ul. Capacitate mai mare permite fișiere mai mari și sarcini mai complexe, dar folosește mai multe resurse și durează mai mult.';
+
+  @override
+  String get tokenUsageCloudDescription =>
+      'Această limită de ieșire se aplică furnizorului IA activ, inclusiv Gemini când este selectată IA cloud.';
 
   @override
   String get gpuLayersLabel => 'Straturi GPU';

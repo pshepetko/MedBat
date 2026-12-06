@@ -290,7 +290,13 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
         }
 
         if (session.status == ProcessingStatus.pending) {
-          final canProcess = await byteRecognitionService.isAvailable();
+          // Bytes can be processed by the byte recognizer or, when it is
+          // unavailable, delegated to a configured external A2A agent. The
+          // repository check is A2A-aware, so an enabled delegation must not be
+          // blocked by a missing local/cloud AI provider.
+          final canRecognize = await byteRecognitionService.isAvailable();
+          final canProcess =
+              canRecognize || await scanRepository.canProcessDocuments();
           if (canProcess) {
             add(ScanMappingInitiated(sessionId: event.sessionId));
           } else {

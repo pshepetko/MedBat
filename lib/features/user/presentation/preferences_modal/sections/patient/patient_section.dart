@@ -54,12 +54,12 @@ class _PatientSectionState extends State<PatientSection> {
   @override
   Widget build(BuildContext context) {
     final borderColor = context.theme.dividerColor;
-    final iconColor = context.colorScheme.onSurface.withOpacity(0.6);
+    final iconColor = context.colorScheme.onSurface.withValues(alpha: 0.6);
     final textColor = context.colorScheme.onSurface;
 
     return BlocBuilder<PatientBloc, PatientState>(
       builder: (context, state) {
-        final patients = state.patients;
+        final patients = _orderedPatientsForDisplay(state);
 
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: Insets.normal),
@@ -87,6 +87,34 @@ class _PatientSectionState extends State<PatientSection> {
         );
       },
     );
+  }
+
+  List<Patient> _orderedPatientsForDisplay(PatientState state) {
+    final patients = state.patients;
+    if (patients.length < 2) return patients;
+
+    bool contains(String? id) =>
+        id != null && patients.any((patient) => patient.id == id);
+
+    var activeId = state.selectedPatientId;
+    if (!contains(activeId)) {
+      for (final expandedId in state.expandedPatientIds) {
+        if (contains(expandedId)) {
+          activeId = expandedId;
+          break;
+        }
+      }
+    }
+
+    final activeIndex = patients.indexWhere((patient) {
+      return patient.id == activeId;
+    });
+    if (activeIndex <= 0) return patients;
+
+    final ordered = List<Patient>.from(patients);
+    final activePatient = ordered.removeAt(activeIndex);
+    ordered.insert(0, activePatient);
+    return ordered;
   }
 
   Widget _buildSectionHeader(

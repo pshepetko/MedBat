@@ -160,8 +160,8 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
   late bool _useVision;
   late RecognitionMode _recognitionMode;
 
-  final AiModelDownloadService _downloadService =
-      getIt.get<AiModelDownloadService>();
+  final AiModelDownloadService _downloadService = getIt
+      .get<AiModelDownloadService>();
   StreamSubscription<AiModelDownloadState>? _downloadSub;
   bool _isMmprojDownloading = false;
   double _mmprojProgress = 0.0;
@@ -223,8 +223,9 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
 
   int _currentTokenValue() {
     if (_selectedPreset == TokenPreset.custom) {
-      return int.tryParse(_customController.text)
-              ?.clamp(1, AppConstants.maxAllowedTokens) ??
+      return int.tryParse(
+            _customController.text,
+          )?.clamp(1, AppConstants.maxAllowedTokens) ??
           widget.currentTokens;
     }
     return _selectedPreset.tokens;
@@ -237,8 +238,7 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
 
   Future<void> _handleVisionToggleOn() async {
     final variant = widget.activeModelConfig.variant;
-    final exists =
-        await _downloadService.checkMmprojExistsForVariant(variant);
+    final exists = await _downloadService.checkMmprojExistsForVariant(variant);
 
     if (exists) {
       setState(() => _useVision = true);
@@ -261,14 +261,16 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
   }
 
   void _apply() {
-    Navigator.of(context).pop(AiSettingsResult(
-      maxTokens: _currentTokenValue(),
-      gpuLayers: _gpuLayers,
-      threads: _threads,
-      contextSize: _contextSize,
-      useVision: _useVision,
-      recognitionMode: _recognitionMode,
-    ));
+    Navigator.of(context).pop(
+      AiSettingsResult(
+        maxTokens: _currentTokenValue(),
+        gpuLayers: _gpuLayers,
+        threads: _threads,
+        contextSize: _contextSize,
+        useVision: _useVision,
+        recognitionMode: _recognitionMode,
+      ),
+    );
   }
 
   @override
@@ -281,8 +283,7 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
     final kvCache = (_contextSize * 170 ~/ 1024);
     final overhead = activeModel.modelSizeMB >= 2000 ? 700 : 400;
     final visionMB = _useVision ? activeModel.mmprojSizeMB : 0;
-    final estimatedMB =
-        activeModel.modelSizeMB + visionMB + kvCache + overhead;
+    final estimatedMB = activeModel.modelSizeMB + visionMB + kvCache + overhead;
 
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
@@ -313,8 +314,9 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
                     children: [
                       Text(
                         context.l10n.aiSettingsDescription,
-                        style: AppTextStyle.labelLarge
-                            .copyWith(color: secondaryTextColor),
+                        style: AppTextStyle.labelLarge.copyWith(
+                          color: secondaryTextColor,
+                        ),
                       ),
                       const SizedBox(height: Insets.normal),
                       RecognitionModeSection(
@@ -337,8 +339,7 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
                           isMmprojDownloading: _isMmprojDownloading,
                           mmprojProgress: _mmprojProgress,
                           onToggleOn: _handleVisionToggleOn,
-                          onToggleOff: () =>
-                              setState(() => _useVision = false),
+                          onToggleOff: () => setState(() => _useVision = false),
                           textColor: textColor,
                           secondaryTextColor: secondaryTextColor,
                           borderColor: borderColor,
@@ -353,8 +354,9 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
                           _contextSizeSteps
                               .indexOf(widget.recommendedContextSize)
                               .clamp(0, _contextSizeSteps.length - 1),
-                          (v) =>
-                              setState(() => _contextSize = _contextSizeSteps[v]),
+                          (v) => setState(
+                            () => _contextSize = _contextSizeSteps[v],
+                          ),
                           textColor,
                           secondaryTextColor,
                           borderColor,
@@ -380,8 +382,10 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
                           context.l10n.threadsDescription,
                           _threads,
                           1,
-                          (kIsWeb ? 4 : Platform.numberOfProcessors)
-                              .clamp(1, 8),
+                          (kIsWeb ? 4 : Platform.numberOfProcessors).clamp(
+                            1,
+                            8,
+                          ),
                           widget.recommendedThreads,
                           (v) => setState(() => _threads = v),
                           textColor,
@@ -424,8 +428,10 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
           Expanded(
             child: Text(
               context.l10n.aiSettings,
-              style: AppTextStyle.bodyMedium
-                  .copyWith(color: textColor, fontWeight: FontWeight.w500),
+              style: AppTextStyle.bodyMedium.copyWith(
+                color: textColor,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
           GestureDetector(
@@ -470,9 +476,7 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
   Widget _buildDeviceInfoChip(Color textColor, int estimatedMB) {
     final ramGB = (widget.deviceRamMB / 1024).toStringAsFixed(1);
     final cores = kIsWeb ? 4 : Platform.numberOfProcessors;
-    final platform = kIsWeb
-        ? 'Web'
-        : (Platform.isIOS ? 'iOS' : 'Android');
+    final platform = kIsWeb ? 'Web' : (Platform.isIOS ? 'iOS' : 'Android');
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -564,12 +568,21 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
             height: 1.4,
           ),
         ),
+        if (widget.isCloudActive) ...[
+          const SizedBox(height: 4),
+          Text(
+            context.l10n.tokenUsageCloudDescription,
+            style: AppTextStyle.labelSmall.copyWith(
+              color: AppColors.primary,
+              height: 1.4,
+            ),
+          ),
+        ],
         const SizedBox(height: Insets.small),
         AiTokenOptionsSection(
           selectedPreset: _selectedPreset,
           customController: _customController,
-          onPresetChanged: (preset) =>
-              setState(() => _selectedPreset = preset),
+          onPresetChanged: (preset) => setState(() => _selectedPreset = preset),
           onCustomValueChanged: () => setState(() {}),
           textColor: textColor,
           borderColor: borderColor,
@@ -587,9 +600,7 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           elevation: 0,
         ),
         child: Text(

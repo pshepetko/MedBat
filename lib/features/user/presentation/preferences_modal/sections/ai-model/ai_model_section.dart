@@ -20,28 +20,49 @@ import 'package:medbat/gen/assets.gen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AiModelSection extends StatefulWidget {
-  const AiModelSection({super.key});
+  const AiModelSection({
+    super.key,
+    this.showLocalModel = true,
+    this.showCloudSettings = true,
+    this.onSettingsChanged,
+  });
+
+  final bool showLocalModel;
+  final bool showCloudSettings;
+  final VoidCallback? onSettingsChanged;
 
   @override
   State<AiModelSection> createState() => _AiModelSectionState();
 }
 
 class _AiModelSectionState extends State<AiModelSection> {
-  late final LoadModelBloc _bloc;
+  LoadModelBloc? _bloc;
 
   @override
   void initState() {
     super.initState();
-    _bloc = getIt.get<LoadModelBloc>();
-    _bloc.add(const LoadModelInitialized());
+    if (widget.showLocalModel) {
+      _bloc = getIt.get<LoadModelBloc>();
+      _bloc!.add(const LoadModelInitialized());
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!widget.showLocalModel) {
+      if (!widget.showCloudSettings) {
+        return const SizedBox.shrink();
+      }
+      return const Padding(
+        padding: EdgeInsets.symmetric(horizontal: Insets.normal),
+        child: CloudAiSettingsSection(),
+      );
+    }
+
     final borderColor = context.theme.dividerColor;
 
     return BlocProvider.value(
-      value: _bloc,
+      value: _bloc!,
       child: BlocConsumer<LoadModelBloc, LoadModelState>(
         listener: (context, state) {
           if (state.status == LoadModelStatus.error &&
@@ -71,9 +92,11 @@ class _AiModelSectionState extends State<AiModelSection> {
                       ? _buildModelReadyContent(context)
                       : _buildModelSetupContent(context, state),
                 ),
-                const SizedBox(height: Insets.normal),
-                const CloudAiSettingsSection(),
-                const SizedBox(height: Insets.small),
+                if (widget.showCloudSettings) ...[
+                  const SizedBox(height: Insets.normal),
+                  const CloudAiSettingsSection(),
+                  const SizedBox(height: Insets.small),
+                ],
               ],
             ),
           );
@@ -89,7 +112,11 @@ class _AiModelSectionState extends State<AiModelSection> {
           alignment: Alignment.topRight,
           child: GestureDetector(
             onTap: () => ModelManagementDialog.show(context),
-            child: Icon(Icons.swap_horiz, size: 22, color: AppColors.primary),
+            child: const Icon(
+              Icons.swap_horiz,
+              size: 22,
+              color: AppColors.primary,
+            ),
           ),
         ),
         Assets.onboarding.onboarding3.svg(width: 140, height: 140),
@@ -97,7 +124,7 @@ class _AiModelSectionState extends State<AiModelSection> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.check_circle, size: 18, color: AppColors.success),
+            const Icon(Icons.check_circle, size: 18, color: AppColors.success),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
@@ -179,7 +206,7 @@ class _AiModelSectionState extends State<AiModelSection> {
               const Spacer(),
               GestureDetector(
                 onTap: () => ModelManagementDialog.show(context),
-                child: Icon(
+                child: const Icon(
                   Icons.swap_horiz,
                   size: 22,
                   color: AppColors.primary,
@@ -205,16 +232,18 @@ class _AiModelSectionState extends State<AiModelSection> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: AppColors.error.withOpacity(0.08),
+                color: AppColors.error.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.error.withOpacity(0.3)),
+                border: Border.all(
+                  color: AppColors.error.withValues(alpha: 0.3),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.error_outline,
                         color: AppColors.error,
                         size: 18,
@@ -237,7 +266,7 @@ class _AiModelSectionState extends State<AiModelSection> {
                     child: Text(
                       context.l10n.aiModelNotAvailableForDeviceDescription,
                       style: AppTextStyle.labelSmall.copyWith(
-                        color: AppColors.error.withOpacity(0.8),
+                        color: AppColors.error.withValues(alpha: 0.8),
                         fontSize: 11,
                       ),
                     ),
@@ -301,7 +330,7 @@ class _AiModelSectionState extends State<AiModelSection> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.wifi_off, size: 40, color: AppColors.error),
+                  const Icon(Icons.wifi_off, size: 40, color: AppColors.error),
                   const SizedBox(height: Insets.smallNormal),
                   Text(
                     context.l10n.noInternetConnectionTitle,
@@ -367,6 +396,8 @@ class _AiModelSectionState extends State<AiModelSection> {
       SharedPrefsConstants.recognitionMode,
       result.recognitionMode.storageValue,
     );
+    _bloc?.add(const LoadModelInitialized());
+    widget.onSettingsChanged?.call();
   }
 
   Color _getStatusColor(LoadModelStatus status) {
@@ -385,7 +416,11 @@ class _AiModelSectionState extends State<AiModelSection> {
   Widget _getStatusIcon(LoadModelStatus status) {
     switch (status) {
       case LoadModelStatus.modelLoaded:
-        return Icon(Icons.check_circle, size: 14, color: AppColors.success);
+        return const Icon(
+          Icons.check_circle,
+          size: 14,
+          color: AppColors.success,
+        );
       case LoadModelStatus.modelAbsent:
         return Assets.icons.download.svg(
           width: 14,
@@ -396,7 +431,7 @@ class _AiModelSectionState extends State<AiModelSection> {
           ),
         );
       case LoadModelStatus.loading:
-        return SizedBox(
+        return const SizedBox(
           width: 14,
           height: 14,
           child: CircularProgressIndicator(
@@ -405,7 +440,11 @@ class _AiModelSectionState extends State<AiModelSection> {
           ),
         );
       case LoadModelStatus.error:
-        return Icon(Icons.error_outline, size: 14, color: AppColors.error);
+        return const Icon(
+          Icons.error_outline,
+          size: 14,
+          color: AppColors.error,
+        );
     }
   }
 

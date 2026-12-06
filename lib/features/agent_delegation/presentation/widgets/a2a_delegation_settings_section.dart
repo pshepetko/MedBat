@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:medbat/core/a2a/a2a_agent_configuration.dart';
 import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/core/utils/build_context_extension.dart';
 import 'package:medbat/features/agent_delegation/data/a2a_delegation_settings_repository.dart';
 import 'package:medbat/features/agent_delegation/domain/a2a_delegation_settings.dart';
 import 'package:medbat/features/agent_delegation/presentation/pages/a2a_delegation_page.dart';
@@ -82,7 +83,7 @@ class _A2ADelegationSettingsSectionState
     final rawEndpoint = _endpointController.text.trim();
     if (rawEndpoint.isNotEmpty && _parseEndpoint() == null) {
       setState(() {
-        _statusMessage = 'Endpoint must be a valid URL with a host.';
+        _statusMessage = context.l10n.a2aStatusInvalidEndpoint;
       });
       return;
     }
@@ -92,7 +93,7 @@ class _A2ADelegationSettingsSectionState
     });
     final seconds =
         int.tryParse(_timeoutController.text.trim()) ??
-            A2ADelegationSettings.defaultTimeout.inSeconds;
+        A2ADelegationSettings.defaultTimeout.inSeconds;
     final settings = A2ADelegationSettings(
       enabled: _enabled,
       consentGiven: _consent,
@@ -105,7 +106,7 @@ class _A2ADelegationSettingsSectionState
     if (!mounted) return;
     setState(() {
       _saving = false;
-      _statusMessage = 'Saved.';
+      _statusMessage = context.l10n.a2aStatusSaved;
     });
   }
 
@@ -122,7 +123,7 @@ class _A2ADelegationSettingsSectionState
   Future<void> _saveToken() async {
     final token = _tokenController.text.trim();
     if (token.isEmpty) {
-      setState(() => _statusMessage = 'Enter a token first.');
+      setState(() => _statusMessage = context.l10n.a2aStatusEnterToken);
       return;
     }
     final saved = await _repository.saveToken(token);
@@ -131,8 +132,8 @@ class _A2ADelegationSettingsSectionState
       _tokenConfigured = saved;
       _tokenController.clear();
       _statusMessage = saved
-          ? 'Token stored in secure storage.'
-          : 'Token could not be stored.';
+          ? context.l10n.a2aStatusTokenStored
+          : context.l10n.a2aStatusTokenStoreFailed;
     });
   }
 
@@ -142,14 +143,15 @@ class _A2ADelegationSettingsSectionState
     setState(() {
       _tokenConfigured = !removed;
       _statusMessage = removed
-          ? 'Token removed from secure storage.'
-          : 'Token could not be removed.';
+          ? context.l10n.a2aStatusTokenRemoved
+          : context.l10n.a2aStatusTokenRemoveFailed;
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final secondary = theme.colorScheme.onSurface.withValues(alpha: 0.65);
 
     return Padding(
@@ -174,7 +176,7 @@ class _A2ADelegationSettingsSectionState
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'A2A delegation (external agent)',
+                          l10n.a2aSettingsTitle,
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -184,33 +186,30 @@ class _A2ADelegationSettingsSectionState
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Delegation is disabled by default. Nothing is saved until '
-                    'you review and explicitly confirm a staged result.',
-                    style: theme.textTheme.bodySmall?.copyWith(color: secondary),
+                    l10n.a2aSettingsDescription,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: secondary,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Enable A2A delegation'),
+                    title: Text(l10n.a2aEnableDelegation),
                     value: _enabled,
                     onChanged: _setEnabled,
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text(
-                      'I consent to send data to an external A2A agent',
-                    ),
-                    subtitle: const Text(
-                      'This consent is separate from cloud AI consent.',
-                    ),
+                    title: Text(l10n.a2aConsentTitle),
+                    subtitle: Text(l10n.a2aConsentDescription),
                     value: _consent,
                     onChanged: _setConsent,
                   ),
                   TextField(
                     controller: _endpointController,
-                    decoration: const InputDecoration(
-                      labelText: 'A2A endpoint',
-                      hintText: 'https://host.example/a2a',
+                    decoration: InputDecoration(
+                      labelText: l10n.a2aEndpointFieldLabel,
+                      hintText: l10n.a2aEndpointHint,
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
@@ -218,17 +217,15 @@ class _A2ADelegationSettingsSectionState
                   TextField(
                     controller: _timeoutController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Timeout (seconds)',
+                    decoration: InputDecoration(
+                      labelText: l10n.a2aTimeoutFieldLabel,
                     ),
                   ),
                   if (_isLoopbackEndpoint) ...[
                     const SizedBox(height: 4),
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text(
-                        'Allow insecure HTTP for localhost (127.0.0.1)',
-                      ),
+                      title: Text(l10n.a2aAllowInsecureLocalhost),
                       value: _allowInsecureLocalhost,
                       onChanged: (value) {
                         setState(
@@ -244,10 +241,10 @@ class _A2ADelegationSettingsSectionState
                     autocorrect: false,
                     enableSuggestions: false,
                     decoration: InputDecoration(
-                      labelText: 'Bearer token',
+                      labelText: l10n.a2aBearerTokenLabel,
                       hintText: _tokenConfigured
-                          ? 'A token is already stored'
-                          : 'Optional for local test agents',
+                          ? l10n.a2aTokenAlreadyStored
+                          : l10n.a2aTokenOptionalHint,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -255,12 +252,12 @@ class _A2ADelegationSettingsSectionState
                     children: [
                       OutlinedButton(
                         onPressed: _saveToken,
-                        child: const Text('Save token'),
+                        child: Text(l10n.a2aSaveToken),
                       ),
                       const SizedBox(width: 8),
                       TextButton(
                         onPressed: _tokenConfigured ? _clearToken : null,
-                        child: const Text('Remove token'),
+                        child: Text(l10n.a2aRemoveToken),
                       ),
                     ],
                   ),
@@ -269,7 +266,7 @@ class _A2ADelegationSettingsSectionState
                     children: [
                       FilledButton(
                         onPressed: _saving ? null : _persist,
-                        child: const Text('Save settings'),
+                        child: Text(l10n.a2aSaveSettings),
                       ),
                       const SizedBox(width: 8),
                       if (_saving)
@@ -291,11 +288,10 @@ class _A2ADelegationSettingsSectionState
                   ],
                   const Divider(height: 24),
                   Text(
-                    'The A2A token is stored only in flutter_secure_storage. '
-                    'Records from the agent use the isolated '
-                    '"a2a-external-agent" source and never mix with manual '
-                    'wallet records.',
-                    style: theme.textTheme.bodySmall?.copyWith(color: secondary),
+                    l10n.a2aSecurityNote,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: secondary,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
@@ -307,7 +303,7 @@ class _A2ADelegationSettingsSectionState
                       );
                     },
                     icon: const Icon(Icons.open_in_new, size: 18),
-                    label: const Text('Open delegation review'),
+                    label: Text(l10n.a2aOpenDelegationReview),
                   ),
                 ],
               ),

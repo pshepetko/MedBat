@@ -1,5 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:medbat/core/config/constants/shared_prefs_constants.dart';
+import 'package:medbat/core/di/injection.dart';
+import 'package:medbat/features/agent_delegation/data/a2a_delegation_settings_repository.dart';
 import 'package:medbat/features/scan/data/services/local_ai_generation_service.dart';
 import 'package:medbat/features/scan/data/services/vertex_ai_generation_service.dart';
 import 'package:medbat/features/scan/domain/services/ai_generation_service.dart';
@@ -84,12 +86,25 @@ class AiProviderResolver {
   bool get _cloudFallbackToLocal =>
       _prefs.getBool(SharedPrefsConstants.cloudFallbackToLocal) ?? true;
 
-  /// Whether any provider can currently process documents (cloud with consent
-  /// and Firebase, or a compatible on-device model). Provider-agnostic gate
-  /// that replaces "is the GGUF file present?" checks.
+  /// Whether documents can currently be processed either by a local/cloud AI
+  /// provider or by a valid external A2A agent.
+  ///
+  /// The A2A check keeps the "download the on-device model" gate from blocking
+  /// scanning when delegation is explicitly enabled, consented and configured.
   Future<bool> canProcessDocuments() async {
     final selection = await resolve();
-    return selection.kind != AiProviderKind.none;
+    if (selection.kind != AiProviderKind.none) return true;
+    return _isA2ADelegationReady();
+  }
+
+  Future<bool> _isA2ADelegationReady() async {
+    try {
+      if (!getIt.isRegistered<A2ADelegationSettingsRepository>()) return false;
+      final settings = await getIt<A2ADelegationSettingsRepository>().load();
+      return settings.validateForDelegation() == null;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<AiProviderSelection> resolve() async {

@@ -1004,6 +1004,396 @@ abstract class AppLocalizations {
   /// **'Version'**
   String get version;
 
+  /// No description provided for @preferencesTabProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile & Sync'**
+  String get preferencesTabProfile;
+
+  /// No description provided for @preferencesTabAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI & OCR'**
+  String get preferencesTabAi;
+
+  /// No description provided for @preferencesTabAgents.
+  ///
+  /// In en, this message translates to:
+  /// **'A2A Agents'**
+  String get preferencesTabAgents;
+
+  /// No description provided for @preferencesTabSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get preferencesTabSystem;
+
+  /// No description provided for @preferencesPlatformCapabilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform capabilities'**
+  String get preferencesPlatformCapabilities;
+
+  /// No description provided for @preferencesPlatformWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Web'**
+  String get preferencesPlatformWeb;
+
+  /// No description provided for @preferencesPlatformNative.
+  ///
+  /// In en, this message translates to:
+  /// **'Native'**
+  String get preferencesPlatformNative;
+
+  /// No description provided for @preferencesNativeAiNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Native builds use the platform ID-card scanner and local on-device AI models. Gemini cloud processing is used only after explicit consent.'**
+  String get preferencesNativeAiNote;
+
+  /// No description provided for @preferencesWebAiNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Web builds use Tesseract OCR in your browser with in-browser local AI. Gemini cloud processing is used only after explicit consent.'**
+  String get preferencesWebAiNote;
+
+  /// No description provided for @preferencesA2aPlatformNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A2A delegation is available on native and Web builds. Bearer tokens are stored in secure storage, and delegated records stay in the isolated external-agent source.'**
+  String get preferencesA2aPlatformNote;
+
+  /// No description provided for @ocrSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR & text recognition'**
+  String get ocrSectionTitle;
+
+  /// No description provided for @ocrEngineWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Tesseract OCR (browser)'**
+  String get ocrEngineWeb;
+
+  /// No description provided for @ocrEngineNative.
+  ///
+  /// In en, this message translates to:
+  /// **'Native OCR (on-device)'**
+  String get ocrEngineNative;
+
+  /// No description provided for @ocrEngineUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable on this platform'**
+  String get ocrEngineUnavailable;
+
+  /// No description provided for @ocrLocalWebShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs locally in your browser'**
+  String get ocrLocalWebShort;
+
+  /// No description provided for @ocrLocalNativeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs on your device'**
+  String get ocrLocalNativeShort;
+
+  /// No description provided for @ocrGeminiShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud recognition through Gemini'**
+  String get ocrGeminiShort;
+
+  /// No description provided for @ocrPlatformWebNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Text is extracted locally in your browser with Tesseract OCR. With cloud mode and consent enabled, document recognition and analysis can also run through Gemini.'**
+  String get ocrPlatformWebNote;
+
+  /// No description provided for @ocrPlatformNativeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Images and PDFs are converted to text with the native on-device OCR engine. OCR processing stays on this device.'**
+  String get ocrPlatformNativeNote;
+
+  /// No description provided for @aiLevelLocalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local model (on-device)'**
+  String get aiLevelLocalTitle;
+
+  /// No description provided for @aiLevelLocalMobileOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile only'**
+  String get aiLevelLocalMobileOnly;
+
+  /// No description provided for @aiLevelLocalWebHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Available only on Android and iOS. On Web, use Tesseract OCR or Gemini.'**
+  String get aiLevelLocalWebHint;
+
+  /// No description provided for @aiLevelLocalNativeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Managed below in the selected AI settings.'**
+  String get aiLevelLocalNativeHint;
+
+  /// No description provided for @aiLevelGeminiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini (cloud AI)'**
+  String get aiLevelGeminiTitle;
+
+  /// No description provided for @aiLevelGeminiConsentGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent granted'**
+  String get aiLevelGeminiConsentGranted;
+
+  /// No description provided for @aiLevelGeminiConsentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent required'**
+  String get aiLevelGeminiConsentRequired;
+
+  /// No description provided for @aiLevelA2aTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A2A agent (external)'**
+  String get aiLevelA2aTitle;
+
+  /// No description provided for @aiLevelA2aEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get aiLevelA2aEnabled;
+
+  /// No description provided for @aiLevelA2aDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get aiLevelA2aDisabled;
+
+  /// No description provided for @aiLevelA2aConsentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent required'**
+  String get aiLevelA2aConsentRequired;
+
+  /// No description provided for @aiLevelA2aHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure endpoints and consent on the A2A agents tab.'**
+  String get aiLevelA2aHint;
+
+  /// No description provided for @aiLevelChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking...'**
+  String get aiLevelChecking;
+
+  /// No description provided for @activeAiSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active AI'**
+  String get activeAiSectionTitle;
+
+  /// No description provided for @aiLevelNoneSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No active AI selected. Choose one option above.'**
+  String get aiLevelNoneSelected;
+
+  /// No description provided for @aiLevelOpenA2a.
+  ///
+  /// In en, this message translates to:
+  /// **'Open A2A settings'**
+  String get aiLevelOpenA2a;
+
+  /// No description provided for @statusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get statusActive;
+
+  /// No description provided for @statusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get statusLabel;
+
+  /// No description provided for @a2aEndpointLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Endpoint'**
+  String get a2aEndpointLabel;
+
+  /// No description provided for @a2aEndpointConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Configured'**
+  String get a2aEndpointConfigured;
+
+  /// No description provided for @a2aEndpointMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured'**
+  String get a2aEndpointMissing;
+
+  /// No description provided for @a2aConsentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent'**
+  String get a2aConsentLabel;
+
+  /// No description provided for @a2aSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A2A delegation (external agent)'**
+  String get a2aSettingsTitle;
+
+  /// No description provided for @a2aSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Delegation is disabled by default. Nothing is saved until you review and explicitly confirm a staged result.'**
+  String get a2aSettingsDescription;
+
+  /// No description provided for @a2aEnableDelegation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable A2A delegation'**
+  String get a2aEnableDelegation;
+
+  /// No description provided for @a2aConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'I consent to send data to an external A2A agent'**
+  String get a2aConsentTitle;
+
+  /// No description provided for @a2aConsentDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This consent is separate from cloud AI consent.'**
+  String get a2aConsentDescription;
+
+  /// No description provided for @a2aEndpointFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'A2A endpoint'**
+  String get a2aEndpointFieldLabel;
+
+  /// No description provided for @a2aEndpointHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://host.example/a2a'**
+  String get a2aEndpointHint;
+
+  /// No description provided for @a2aTimeoutFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeout (seconds)'**
+  String get a2aTimeoutFieldLabel;
+
+  /// No description provided for @a2aAllowInsecureLocalhost.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow insecure HTTP for localhost (127.0.0.1)'**
+  String get a2aAllowInsecureLocalhost;
+
+  /// No description provided for @a2aBearerTokenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bearer token'**
+  String get a2aBearerTokenLabel;
+
+  /// No description provided for @a2aTokenAlreadyStored.
+  ///
+  /// In en, this message translates to:
+  /// **'A token is already stored'**
+  String get a2aTokenAlreadyStored;
+
+  /// No description provided for @a2aTokenOptionalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional for local test agents'**
+  String get a2aTokenOptionalHint;
+
+  /// No description provided for @a2aSaveToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Save token'**
+  String get a2aSaveToken;
+
+  /// No description provided for @a2aRemoveToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove token'**
+  String get a2aRemoveToken;
+
+  /// No description provided for @a2aSaveSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Save settings'**
+  String get a2aSaveSettings;
+
+  /// No description provided for @a2aOpenDelegationReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Open delegation review'**
+  String get a2aOpenDelegationReview;
+
+  /// No description provided for @a2aStatusSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get a2aStatusSaved;
+
+  /// No description provided for @a2aStatusInvalidEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Endpoint must be a valid URL with a host.'**
+  String get a2aStatusInvalidEndpoint;
+
+  /// No description provided for @a2aStatusEnterToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a token first.'**
+  String get a2aStatusEnterToken;
+
+  /// No description provided for @a2aStatusTokenStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Token stored in secure storage.'**
+  String get a2aStatusTokenStored;
+
+  /// No description provided for @a2aStatusTokenStoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Token could not be stored.'**
+  String get a2aStatusTokenStoreFailed;
+
+  /// No description provided for @a2aStatusTokenRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Token removed from secure storage.'**
+  String get a2aStatusTokenRemoved;
+
+  /// No description provided for @a2aStatusTokenRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Token could not be removed.'**
+  String get a2aStatusTokenRemoveFailed;
+
+  /// No description provided for @a2aSecurityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The A2A token is stored only in flutter_secure_storage. Records from the agent use the isolated \"a2a-external-agent\" source and never mix with manual wallet records.'**
+  String get a2aSecurityNote;
+
   /// No description provided for @on.
   ///
   /// In en, this message translates to:
@@ -1813,6 +2203,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Control how much processing power the AI can use. Higher capacity allows larger files and more complex tasks, but uses more resources and takes longer.'**
   String get tokenUsageDescription;
+
+  /// No description provided for @tokenUsageCloudDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This output limit applies to the active AI provider, including Gemini when cloud AI is selected.'**
+  String get tokenUsageCloudDescription;
 
   /// No description provided for @gpuLayersLabel.
   ///

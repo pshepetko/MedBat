@@ -29,7 +29,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 @RoutePage()
 class ProcessingPage extends StatefulWidget {
   const ProcessingPage({
-    required this.sessionId,
+    @QueryParam('sessionId') this.sessionId = '',
     super.key,
   });
 

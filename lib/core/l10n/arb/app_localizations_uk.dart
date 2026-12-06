@@ -498,6 +498,217 @@ class AppLocalizationsUk extends AppLocalizations {
   String get version => 'Версія';
 
   @override
+  String get preferencesTabProfile => 'Профіль і синхронізація';
+
+  @override
+  String get preferencesTabAi => 'ШІ та OCR';
+
+  @override
+  String get preferencesTabAgents => 'A2A агенти';
+
+  @override
+  String get preferencesTabSystem => 'Система';
+
+  @override
+  String get preferencesPlatformCapabilities => 'Можливості платформи';
+
+  @override
+  String get preferencesPlatformWeb => 'Веб';
+
+  @override
+  String get preferencesPlatformNative => 'Нативна';
+
+  @override
+  String get preferencesNativeAiNote =>
+      'Нативні збірки використовують системний сканер ID-картки та локальні моделі ШІ на пристрої. Обробка через Gemini виконується лише після явної згоди.';
+
+  @override
+  String get preferencesWebAiNote =>
+      'Веб-збірки використовують Tesseract OCR у браузері та локальний ШІ у браузері. Обробка через Gemini виконується лише після явної згоди.';
+
+  @override
+  String get preferencesA2aPlatformNote =>
+      'Делегування A2A доступне у нативних і веб-збірках. Bearer-токени зберігаються в захищеному сховищі, а делеговані записи залишаються в ізольованому джерелі зовнішнього агента.';
+
+  @override
+  String get ocrSectionTitle => 'OCR і розпізнавання тексту';
+
+  @override
+  String get ocrEngineWeb => 'Tesseract OCR (браузер)';
+
+  @override
+  String get ocrEngineNative => 'Нативний OCR (на пристрої)';
+
+  @override
+  String get ocrEngineUnavailable => 'Недоступно на цій платформі';
+
+  @override
+  String get ocrLocalWebShort => 'Працює локально у вашому браузері';
+
+  @override
+  String get ocrLocalNativeShort => 'Працює на вашому пристрої';
+
+  @override
+  String get ocrGeminiShort => 'Хмарне розпізнавання через Gemini';
+
+  @override
+  String get ocrPlatformWebNote =>
+      'Текст розпізнається локально у вашому браузері через Tesseract OCR. У хмарному режимі з наданою згодою розпізнавання й аналіз документів також можуть виконуватися через Gemini.';
+
+  @override
+  String get ocrPlatformNativeNote =>
+      'Зображення й PDF перетворюються на текст нативним OCR-рушієм на пристрої. Обробка OCR не залишає пристрій.';
+
+  @override
+  String get aiLevelLocalTitle => 'Локальна модель (на пристрої)';
+
+  @override
+  String get aiLevelLocalMobileOnly => 'Лише на мобільних пристроях';
+
+  @override
+  String get aiLevelLocalWebHint =>
+      'Доступна лише на Android і iOS. У Web використовуйте Tesseract OCR або Gemini.';
+
+  @override
+  String get aiLevelLocalNativeHint =>
+      'Керується нижче в налаштуваннях вибраного ШІ.';
+
+  @override
+  String get aiLevelGeminiTitle => 'Gemini (хмарний ШІ)';
+
+  @override
+  String get aiLevelGeminiConsentGranted => 'Згоду надано';
+
+  @override
+  String get aiLevelGeminiConsentRequired => 'Потрібна згода';
+
+  @override
+  String get aiLevelA2aTitle => 'A2A агент (зовнішній)';
+
+  @override
+  String get aiLevelA2aEnabled => 'Увімкнено';
+
+  @override
+  String get aiLevelA2aDisabled => 'Вимкнено';
+
+  @override
+  String get aiLevelA2aConsentRequired => 'Потрібна згода';
+
+  @override
+  String get aiLevelA2aHint =>
+      'Налаштуйте endpoint і згоду на вкладці A2A агентів.';
+
+  @override
+  String get aiLevelChecking => 'Перевірка...';
+
+  @override
+  String get activeAiSectionTitle => 'Активний ШІ';
+
+  @override
+  String get aiLevelNoneSelected =>
+      'Активний ШІ не вибрано. Виберіть один варіант вище.';
+
+  @override
+  String get aiLevelOpenA2a => 'Відкрити налаштування A2A';
+
+  @override
+  String get statusActive => 'Активний';
+
+  @override
+  String get statusLabel => 'Статус';
+
+  @override
+  String get a2aEndpointLabel => 'Endpoint';
+
+  @override
+  String get a2aEndpointConfigured => 'Налаштовано';
+
+  @override
+  String get a2aEndpointMissing => 'Не налаштовано';
+
+  @override
+  String get a2aConsentLabel => 'Згода';
+
+  @override
+  String get a2aSettingsTitle => 'Делегування A2A (зовнішній агент)';
+
+  @override
+  String get a2aSettingsDescription =>
+      'Делегування вимкнено за замовчуванням. Нічого не зберігається, доки ви не переглянете й явно не підтвердите підготовлений результат.';
+
+  @override
+  String get a2aEnableDelegation => 'Увімкнути делегування A2A';
+
+  @override
+  String get a2aConsentTitle =>
+      'Я даю згоду на надсилання даних зовнішньому A2A-агенту';
+
+  @override
+  String get a2aConsentDescription =>
+      'Ця згода окрема від згоди на хмарний ШІ.';
+
+  @override
+  String get a2aEndpointFieldLabel => 'A2A endpoint';
+
+  @override
+  String get a2aEndpointHint => 'https://host.example/a2a';
+
+  @override
+  String get a2aTimeoutFieldLabel => 'Тайм-аут (секунди)';
+
+  @override
+  String get a2aAllowInsecureLocalhost =>
+      'Дозволити незахищений HTTP для localhost (127.0.0.1)';
+
+  @override
+  String get a2aBearerTokenLabel => 'Bearer-токен';
+
+  @override
+  String get a2aTokenAlreadyStored => 'Токен уже збережено';
+
+  @override
+  String get a2aTokenOptionalHint =>
+      'Необов\'язково для локальних тестових агентів';
+
+  @override
+  String get a2aSaveToken => 'Зберегти токен';
+
+  @override
+  String get a2aRemoveToken => 'Видалити токен';
+
+  @override
+  String get a2aSaveSettings => 'Зберегти налаштування';
+
+  @override
+  String get a2aOpenDelegationReview => 'Відкрити перегляд делегування';
+
+  @override
+  String get a2aStatusSaved => 'Збережено.';
+
+  @override
+  String get a2aStatusInvalidEndpoint =>
+      'Endpoint має бути коректною URL-адресою з хостом.';
+
+  @override
+  String get a2aStatusEnterToken => 'Спочатку введіть токен.';
+
+  @override
+  String get a2aStatusTokenStored => 'Токен збережено в захищеному сховищі.';
+
+  @override
+  String get a2aStatusTokenStoreFailed => 'Не вдалося зберегти токен.';
+
+  @override
+  String get a2aStatusTokenRemoved => 'Токен видалено із захищеного сховища.';
+
+  @override
+  String get a2aStatusTokenRemoveFailed => 'Не вдалося видалити токен.';
+
+  @override
+  String get a2aSecurityNote =>
+      'Токен A2A зберігається лише в flutter_secure_storage. Записи від агента використовують ізольоване джерело \"a2a-external-agent\" і ніколи не змішуються з ручними записами гаманця.';
+
+  @override
   String get on => 'УВІМК.';
 
   @override
@@ -934,6 +1145,10 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get tokenUsageDescription =>
       'Керуйте тим, скільки обчислювальних ресурсів може використовувати ШІ. Вища потужність дозволяє більші файли та складніші завдання, але використовує більше ресурсів і триває довше.';
+
+  @override
+  String get tokenUsageCloudDescription =>
+      'Цей ліміт виводу застосовується до активного провайдера ШІ, зокрема Gemini, коли вибрано хмарний ШІ.';
 
   @override
   String get gpuLayersLabel => 'GPU-шари';

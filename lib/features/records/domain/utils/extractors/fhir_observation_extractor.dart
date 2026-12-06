@@ -126,6 +126,73 @@ class FhirObservationExtractor {
     return (value: value, unit: unit);
   }
 
+  /// Extracts a blood-pressure reading stored on LOINC-coded `component`s
+  /// (systolic `8480-6` / diastolic `8462-4`) instead of a root `valueQuantity`.
+  ///
+  /// FHIR panels such as `85354-9` (Blood pressure) keep the readings on
+  /// components, so a root-only extraction would drop the measurement.
+  static ({double systolic, double diastolic, String unit})?
+  extractBloodPressureComponents(
+    List<fhir_r4.ObservationComponent>? components,
+  ) {
+    if (components == null || components.isEmpty) return null;
+
+    double? systolic;
+    double? diastolic;
+    String? unit;
+
+    for (final component in components) {
+      final code = _loincCodeOf(component.code);
+      if (code == kLoincSystolic) {
+        systolic ??= _componentNumericValue(component);
+        unit ??= _componentUnit(component);
+      } else if (code == kLoincDiastolic) {
+        diastolic ??= _componentNumericValue(component);
+        unit ??= _componentUnit(component);
+      }
+    }
+
+    if (systolic == null || diastolic == null) return null;
+    return (systolic: systolic, diastolic: diastolic, unit: unit ?? 'mmHg');
+  }
+
+  static String? _loincCodeOf(fhir_r4.CodeableConcept concept) {
+    final coding = concept.coding;
+    if (coding != null) {
+      for (final entry in coding) {
+        final code = entry.code?.toString();
+        if (code == null || code.isEmpty) continue;
+        final system = entry.system?.toString().toLowerCase();
+        if (system == null ||
+            system.contains('loinc.org') ||
+            code == kLoincSystolic ||
+            code == kLoincDiastolic) {
+          return code;
+        }
+      }
+    }
+    return null;
+  }
+
+  static double? _componentNumericValue(
+    fhir_r4.ObservationComponent component,
+  ) {
+    final quantity = component.valueX?.isAs<fhir_r4.Quantity>();
+    final quantityValue = quantity?.value?.valueDouble;
+    if (quantityValue != null) return quantityValue;
+
+    final raw = extractObservationValue(component.valueX);
+    if (raw == null) return null;
+    final match = RegExp(r'-?\d+(?:\.\d+)?').firstMatch(raw);
+    return match == null ? null : double.tryParse(match.group(0)!);
+  }
+
+  static String? _componentUnit(fhir_r4.ObservationComponent component) {
+    final quantity = component.valueX?.isAs<fhir_r4.Quantity>();
+    final unit = quantity?.unit?.toString().trim();
+    return (unit == null || unit.isEmpty) ? null : unit;
+  }
+
   static bool isVitalSign(Observation observation) {
     final primaryCoding = observation.code?.coding;
     if (primaryCoding != null && primaryCoding.isNotEmpty) {
