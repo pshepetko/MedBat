@@ -1698,5 +1698,17 @@
                 "type": "String"
             }
         }
-    }
+    },
+    "recognitionModeTitle": "Recognition mode",
+    "recognitionModeDescription": "Choose how images and documents are recognized. Manual edits remain available before saving.",
+    "recognitionModeAuto": "Auto",
+    "recognitionModeAutoDescription": "OCR text first, then automatically fall back to Vision when needed.",
+    "recognitionModeVisionOnly": "Vision only",
+    "recognitionModeVisionOnlyDescription": "Skip OCR and send images directly to Vision.",
+    "recognitionModeOcrOnly": "OCR only",
+    "recognitionModeOcrOnlyDescription": "Use OCR text only. No automatic Vision fallback.",
+    "visionRecognitionTitle": "Re-run with Vision?",
+    "visionRecognitionMessage": "This will replace the current extracted patient data and medical resources with fresh Vision results.",
+    "visionRecognitionWarning": "Manual edits made in this session may be overwritten.",
+    "visionRecognitionConfirm": "Run Vision"
 }

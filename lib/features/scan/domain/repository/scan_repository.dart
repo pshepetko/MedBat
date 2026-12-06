@@ -3,6 +3,7 @@ import 'package:medbat/features/scan/domain/entity/document_bytes_input.dart';
 import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_patient.dart';
 import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_resource.dart';
 import 'package:medbat/features/scan/domain/entity/processing_session.dart';
+import 'package:medbat/features/scan/domain/entity/recognition_mode.dart';
 
 abstract class ScanRepository {
   Future<List<String>> scanDocuments();
@@ -68,6 +69,7 @@ abstract class ScanRepository {
     int? gpuLayers,
     int? threads,
     int? contextSize,
+    RecognitionMode? recognitionMode,
   });
 
   Stream<MappingResourcesWithProgress> mapRemainingResources(
@@ -78,6 +80,7 @@ abstract class ScanRepository {
     int? gpuLayers,
     int? threads,
     int? contextSize,
+    RecognitionMode? recognitionMode,
   });
 
   Future<(MappingPatient, MappingResource)> mapBasicInfoFromBytes(
@@ -86,6 +89,7 @@ abstract class ScanRepository {
     int? gpuLayers,
     int? threads,
     int? contextSize,
+    RecognitionMode? recognitionMode,
   });
 
   Stream<MappingResourcesWithProgress> mapRemainingResourcesFromBytes(
@@ -95,6 +99,7 @@ abstract class ScanRepository {
     int? gpuLayers,
     int? threads,
     int? contextSize,
+    RecognitionMode? recognitionMode,
   });
 
   Future<void> cancelGeneration();

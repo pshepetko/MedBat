@@ -13,6 +13,7 @@ import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_enc
 import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_patient.dart';
 import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_resource.dart';
 import 'package:medbat/features/scan/domain/entity/processing_session.dart';
+import 'package:medbat/features/scan/domain/entity/recognition_mode.dart';
 import 'package:medbat/features/scan/domain/entity/staged_resource.dart';
 import 'package:medbat/features/scan/domain/repository/scan_repository.dart';
 import 'package:medbat/features/scan/domain/services/byte_session_store.dart';
@@ -292,6 +293,195 @@ mixin ScanProcessingHandler on Bloc<ScanEvent, ScanState> {
           emit(state.copyWith(status: ScanStatus.failure(error: e.toString())));
         }
       }
+    }
+  }
+
+  Future<void> onScanVisionRecognitionRequested(
+    ScanVisionRecognitionRequested event,
+    Emitter<ScanState> emit,
+  ) async {
+    final originalSession = state.sessions.firstWhereOrNull(
+      (s) => s.id == event.sessionId,
+    );
+    if (originalSession == null || originalSession.isProcessing) return;
+
+    final anotherSessionProcessing = state.sessions.any(
+      (s) => s.id != event.sessionId && s.isProcessing,
+    );
+    if (anotherSessionProcessing) return;
+
+    emit(state.copyWith(status: const ScanStatus.loading()));
+
+    try {
+      final byteDocuments = ByteSessionStore.get(event.sessionId);
+      final hasBytes = byteDocuments != null && byteDocuments.isNotEmpty;
+      var sessionImages =
+          state.sessionImagePaths[event.sessionId] ?? state.allImagePathsForOCR;
+
+      if (!hasBytes && sessionImages.isEmpty) {
+        sessionImages = await ocrProcessingHelper.prepareAllImages(
+          filePaths: originalSession.filePaths,
+        );
+        if (sessionImages.isEmpty) {
+          throw Exception(currentAppLocalizations.noImagesGenerated);
+        }
+        final updatedImageMap =
+            Map<String, List<String>>.from(state.sessionImagePaths)
+              ..[event.sessionId] = sessionImages;
+        emit(
+          state.copyWith(
+            sessionImagePaths: updatedImageMap,
+            allImagePathsForOCR: sessionImages,
+          ),
+        );
+      }
+
+      updateSession(
+        emit,
+        sessionId: event.sessionId,
+        status: ProcessingStatus.processingPatient,
+        progress: 0,
+        updateDb: true,
+      );
+
+      final savedMaxTokens = prefs.getInt(SharedPrefsConstants.aiMaxTokens);
+      final savedGpuLayers = prefs.getInt(SharedPrefsConstants.aiGpuLayers);
+      final savedThreads = prefs.getInt(SharedPrefsConstants.aiThreads);
+      final savedContextSize = prefs.getInt(
+        SharedPrefsConstants.aiContextSize,
+      );
+
+      final (patient, container) = hasBytes
+          ? await scanRepository.mapBasicInfoFromBytes(
+              byteDocuments,
+              maxTokens: savedMaxTokens,
+              gpuLayers: savedGpuLayers,
+              threads: savedThreads,
+              contextSize: savedContextSize,
+              recognitionMode: RecognitionMode.visionOnly,
+            )
+          : await scanRepository.mapBasicInfo(
+              sessionImages,
+              maxTokens: savedMaxTokens,
+              gpuLayers: savedGpuLayers,
+              threads: savedThreads,
+              contextSize: savedContextSize,
+              recognitionMode: RecognitionMode.visionOnly,
+            );
+
+      if (emit.isDone) return;
+
+      final hasPatient = patient.familyName.value.isNotEmpty ||
+          patient.givenName.value.isNotEmpty ||
+          patient.patientIdentifier.value.isNotEmpty;
+      if (!hasPatient && !container.isValid) {
+        throw Exception('Vision recognition returned no usable result');
+      }
+
+      final stagedPatient = await _matchOrCreatePatient(patient);
+      if (container is MappingDiagnosticReport) {
+        updateSession(
+          emit,
+          sessionId: event.sessionId,
+          status: ProcessingStatus.patientExtracted,
+          patient: stagedPatient,
+          encounter: const StagedEncounter(),
+          diagnosticReport: StagedDiagnosticReport(draft: container),
+          updateDb: true,
+        );
+      } else {
+        updateSession(
+          emit,
+          sessionId: event.sessionId,
+          status: ProcessingStatus.patientExtracted,
+          patient: stagedPatient,
+          encounter: StagedEncounter(draft: container as MappingEncounter),
+          diagnosticReport: const StagedDiagnosticReport(),
+          updateDb: true,
+        );
+      }
+
+      final currentSession = state.sessions.firstWhereOrNull(
+        (s) => s.id == event.sessionId,
+      );
+      if (currentSession == null) return;
+
+      updateSession(
+        emit,
+        sessionId: event.sessionId,
+        status: ProcessingStatus.processing,
+        progress: 0,
+        updateDb: true,
+      );
+
+      final documentCategory = container is MappingDiagnosticReport
+          ? 'lab_report'
+          : 'visit';
+      final Stream<MappingResourcesWithProgress> stream = hasBytes
+          ? scanRepository.mapRemainingResourcesFromBytes(
+              byteDocuments,
+              documentCategory: documentCategory,
+              maxTokens: savedMaxTokens,
+              gpuLayers: savedGpuLayers,
+              threads: savedThreads,
+              contextSize: savedContextSize,
+              recognitionMode: RecognitionMode.visionOnly,
+            )
+          : scanRepository.mapRemainingResources(
+              sessionImages,
+              documentCategory: documentCategory,
+              useVision: true,
+              maxTokens: savedMaxTokens,
+              gpuLayers: savedGpuLayers,
+              threads: savedThreads,
+              contextSize: savedContextSize,
+              recognitionMode: RecognitionMode.visionOnly,
+            );
+
+      var visionResources = const <MappingResource>[];
+      await for (final (resources, progress) in stream) {
+        visionResources = resources;
+        final activeSession = state.sessions.firstWhereOrNull(
+          (s) => s.id == event.sessionId,
+        );
+        if (emit.isDone ||
+            activeSession?.status != ProcessingStatus.processing) {
+          return;
+        }
+        updateSession(
+          emit,
+          sessionId: event.sessionId,
+          resources: resources,
+          progress: progress,
+          updateDb: true,
+        );
+      }
+
+      updateSession(
+        emit,
+        sessionId: event.sessionId,
+        resources: visionResources,
+        status: ProcessingStatus.draft,
+        progress: 1,
+        updateDb: true,
+      );
+      emit(state.copyWith(status: const ScanStatus.initial()));
+      startNextPendingSession();
+    } catch (e) {
+      final sessions = [...state.sessions];
+      final sessionIndex = sessions.indexWhere((s) => s.id == event.sessionId);
+      if (sessionIndex != -1) {
+        sessions[sessionIndex] = originalSession;
+      }
+      if (!emit.isDone) {
+        emit(
+          state.copyWith(
+            sessions: sessions,
+            status: ScanStatus.failure(error: e.toString()),
+          ),
+        );
+      }
+      await scanRepository.editProcessingSession(originalSession);
     }
   }
 

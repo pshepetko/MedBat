@@ -1323,5 +1323,17 @@
     "medicalDocument": "Medizinisches Dokument",
     "scannedDocuments": "Gescannte Dokumente",
     "scannedDocumentsPages": "Gescannte Dokumente ({count} Seiten)",
-    "pdfTitle": "PDF: {fileName}"
+    "pdfTitle": "PDF: {fileName}",
+    "recognitionModeTitle": "Erkennungsmodus",
+    "recognitionModeDescription": "Wählen Sie, wie Bilder und Dokumente erkannt werden. Manuelle Änderungen bleiben vor dem Speichern möglich.",
+    "recognitionModeAuto": "Automatisch",
+    "recognitionModeAutoDescription": "Zuerst OCR-Text, bei Bedarf automatischer Fallback auf Vision.",
+    "recognitionModeVisionOnly": "Nur Vision",
+    "recognitionModeVisionOnlyDescription": "OCR überspringen und Bilder direkt an Vision senden.",
+    "recognitionModeOcrOnly": "Nur OCR",
+    "recognitionModeOcrOnlyDescription": "Nur OCR-Text verwenden. Kein automatischer Vision-Fallback.",
+    "visionRecognitionTitle": "Mit Vision erneut erkennen?",
+    "visionRecognitionMessage": "Die aktuellen erkannten Patientendaten und medizinischen Ressourcen werden durch neue Vision-Ergebnisse ersetzt.",
+    "visionRecognitionWarning": "Manuelle Änderungen in dieser Sitzung können überschrieben werden.",
+    "visionRecognitionConfirm": "Vision starten"
 }

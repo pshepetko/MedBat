@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:medbat/core/config/constants/shared_prefs_constants.dart';
 import 'package:medbat/core/l10n/l10n.dart';
-import 'package:medbat/core/di/injection.dart' hide PdfStorageService;
+import 'package:medbat/core/di/injection.dart';
 import 'package:medbat/core/services/pdf_storage_service.dart';
 import 'package:medbat/features/notifications/domain/entities/notification.dart';
 import 'package:medbat/features/records/domain/entity/entity.dart';
@@ -105,6 +105,10 @@ class ScanBloc extends Bloc<ScanEvent, ScanState>
     on<ScanSessionActivated>(onScanSessionActivated);
     on<ScanMappingInitiated>(
       onScanMappingInitiated,
+      transformer: restartable(),
+    );
+    on<ScanVisionRecognitionRequested>(
+      onScanVisionRecognitionRequested,
       transformer: restartable(),
     );
     on<ScanResourceChanged>(onScanResourceChanged);

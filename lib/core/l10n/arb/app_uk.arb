@@ -22,7 +22,7 @@
     "onboardingBack": "Назад",
     "onboardingGetStarted": "Почати",
     "onboardingNext": "Далі",
-    "onboardingWelcomeTitle": "твій медичний гаманець!",
+    "onboardingWelcomeTitle": "твій медичний помічник!",
     "onboardingWelcomeSubtitle": "<link>MedBat</link> уже підключається до понад 100 000 медичних закладів у США, і ми розширюємося на нові країни.",
     "onboardingWelcomeDescription": "Додавайте записи від будь-якого постачальника медичних послуг, імпортуйте документи вручну або попросіть підтримку для вашої країни.",
     "onboardingRecordsTitle": "Ваше здоров'я — завжди синхронізоване",
@@ -1359,5 +1359,17 @@
     "medicalDocument": "Медичний документ",
     "scannedDocuments": "Скановані документи",
     "scannedDocumentsPages": "Скановані документи ({count} стор.)",
-    "pdfTitle": "PDF: {fileName}"
+    "pdfTitle": "PDF: {fileName}",
+    "recognitionModeTitle": "Режим розпізнавання",
+    "recognitionModeDescription": "Виберіть, як розпізнавати зображення та документи. Ручне редагування залишається доступним перед збереженням.",
+    "recognitionModeAuto": "Авто",
+    "recognitionModeAutoDescription": "Спочатку OCR-текст, за потреби — автоматичний перехід на Vision.",
+    "recognitionModeVisionOnly": "Лише Vision",
+    "recognitionModeVisionOnlyDescription": "Пропустити OCR і одразу надіслати зображення у Vision.",
+    "recognitionModeOcrOnly": "Лише OCR",
+    "recognitionModeOcrOnlyDescription": "Використовувати лише OCR-текст. Без автоматичного переходу на Vision.",
+    "visionRecognitionTitle": "Повторно розпізнати через Vision?",
+    "visionRecognitionMessage": "Поточні розпізнані дані пацієнта та медичні ресурси буде замінено новими результатами Vision.",
+    "visionRecognitionWarning": "Ручні зміни в цій сесії можуть бути перезаписані.",
+    "visionRecognitionConfirm": "Запустити Vision"
 }

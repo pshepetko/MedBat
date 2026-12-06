@@ -3819,4 +3819,46 @@ class AppLocalizationsRo extends AppLocalizations {
   String pdfTitle(String fileName) {
     return 'PDF: $fileName';
   }
+
+  @override
+  String get recognitionModeTitle => 'Mod de recunoaștere';
+
+  @override
+  String get recognitionModeDescription =>
+      'Alegeți cum sunt recunoscute imaginile și documentele. Editările manuale rămân disponibile înainte de salvare.';
+
+  @override
+  String get recognitionModeAuto => 'Automat';
+
+  @override
+  String get recognitionModeAutoDescription =>
+      'Mai întâi text OCR, apoi revenire automată la Vision dacă este necesar.';
+
+  @override
+  String get recognitionModeVisionOnly => 'Doar Vision';
+
+  @override
+  String get recognitionModeVisionOnlyDescription =>
+      'Sari peste OCR și trimite imaginile direct la Vision.';
+
+  @override
+  String get recognitionModeOcrOnly => 'Doar OCR';
+
+  @override
+  String get recognitionModeOcrOnlyDescription =>
+      'Folosește doar textul OCR. Fără revenire automată la Vision.';
+
+  @override
+  String get visionRecognitionTitle => 'Recunoaște din nou cu Vision?';
+
+  @override
+  String get visionRecognitionMessage =>
+      'Datele pacientului și resursele medicale recunoscute vor fi înlocuite cu rezultate Vision noi.';
+
+  @override
+  String get visionRecognitionWarning =>
+      'Modificările manuale din această sesiune pot fi suprascrise.';
+
+  @override
+  String get visionRecognitionConfirm => 'Rulează Vision';
 }

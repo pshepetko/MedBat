@@ -1,7 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:medbat/features/scan/data/data_source/network/scan_network_data_source.dart';
 import 'package:medbat/features/scan/data/services/ai_generation_coordinator.dart';
 import 'package:medbat/features/scan/data/model/prompt_template/basic_info_prompt.dart';
@@ -16,10 +17,12 @@ import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_dia
 import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_encounter.dart';
 import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_patient.dart';
 import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_resource.dart';
+import 'package:medbat/features/scan/domain/entity/recognition_mode.dart';
 import 'package:medbat/features/scan/domain/repository/scan_repository.dart';
 import 'package:medbat/features/scan/domain/services/ai_generation_service.dart';
 import 'package:medbat/features/scan/domain/services/byte_recognition_service.dart';
 import 'package:medbat/features/scan/domain/services/scan_log_buffer.dart';
+import 'package:medbat/features/scan/domain/services/tesseract_ocr_service.dart';
 import 'package:medbat/features/scan/domain/services/text_recognition_service.dart';
 
 mixin ScanProcessingRepository {
@@ -28,6 +31,9 @@ mixin ScanProcessingRepository {
   static const int _minOcrCharsForTextOnly = 200;
   static const int _visionBatchSize = 2;
   static const int _visionOcrMaxLength = 800;
+  static const int _hybridOcrMaxLength = 4000;
+  static const Duration _webOcrTimeout = Duration(seconds: 120);
+  static const String _webOcrLanguages = 'ukr+eng';
 
   static const _basicInfoTypes = {'Patient', 'Encounter', 'DiagnosticReport'};
   static final _numericValue = RegExp(r'^[\d.,\-+/<>= ]+$');
@@ -43,10 +49,14 @@ mixin ScanProcessingRepository {
   AiGenerationCoordinator get aiGenerationCoordinator;
   TextRecognitionService get textRecognitionService;
   ByteRecognitionService get byteRecognitionService;
+  RecognitionMode get recognitionMode;
   bool get shouldCancelGeneration;
   Future<void> disposeModel();
 
   String get _ts => DateTime.now().toIso8601String().substring(11, 23);
+
+  RecognitionMode _resolveRecognitionMode(RecognitionMode? override) =>
+      override ?? recognitionMode;
 
   /// Cloud failures must be surfaced clearly and never treated as a local
   /// capacity/token limit.
@@ -199,19 +209,204 @@ mixin ScanProcessingRepository {
         patient.patientIdentifier.value.isNotEmpty;
   }
 
+  Future<String> _runWebTesseractOcr(List<AiImageBytes> images) async {
+    if (!kIsWeb) return '';
+
+    final service = createTesseractOcrService();
+    if (!service.isSupported) return '';
+
+    final texts = <String>[];
+    final stopwatch = Stopwatch()..start();
+    for (final image in images) {
+      if (!image.mimeType.toLowerCase().startsWith('image/')) continue;
+      if (image.bytes.isEmpty) continue;
+
+      final remaining = _webOcrTimeout - stopwatch.elapsed;
+      if (remaining <= Duration.zero) {
+        ScanLogBuffer.instance.log('[$_ts][ScanAI] web OCR timed out');
+        break;
+      }
+
+      try {
+        final text = await service
+            .recognizeText(image.bytes, languages: _webOcrLanguages)
+            .timeout(remaining);
+        final trimmed = text?.trim() ?? '';
+        if (trimmed.isNotEmpty) texts.add(trimmed);
+      } on TesseractOcrException catch (error) {
+        ScanLogBuffer.instance.log(
+          '[$_ts][ScanAI] web OCR failed: ${error.message}',
+        );
+      } on TimeoutException {
+        ScanLogBuffer.instance.log('[$_ts][ScanAI] web OCR timed out');
+      } catch (error) {
+        ScanLogBuffer.instance.log('[$_ts][ScanAI] web OCR failed: $error');
+      }
+    }
+
+    return texts.join('\n');
+  }
+
+  Future<(MappingPatient, MappingResource)?> _tryOcrTextBasicInfo(
+    String ocrText, {
+    int? maxTokens,
+    int? threads,
+    int? contextSize,
+  }) async {
+    final textCtx = (contextSize == null || contextSize < 2048)
+        ? 2048
+        : contextSize;
+    final prompt = BasicInfoPrompt(
+      maxTextLength: _hybridOcrMaxLength,
+    ).buildPrompt(ocrText);
+
+    ScanLogBuffer.instance.log(
+      '[$_ts][ScanAI] OCR text basic info: ${ocrText.length} chars, '
+      'prompt ${prompt.length} chars',
+    );
+
+    try {
+      final response = await aiGenerationCoordinator.generateText(
+        prompt: prompt,
+        maxTokens: maxTokens,
+        localOptions: AiLocalGenerationOptions(
+          contextSize: textCtx,
+          threads: threads,
+        ),
+      );
+
+      if (response == null || response.trim().isEmpty) {
+        ScanLogBuffer.instance.log(
+          '[$_ts][ScanAI] OCR text basic info: empty response',
+        );
+        return null;
+      }
+
+      final (patient, container, _) = _parseBasicInfoResponse(
+        response,
+        ocrText,
+      );
+      final postProcessed = PatientPostProcessor.postProcess(patient, ocrText);
+      if (!_isUsableResult(postProcessed)) {
+        ScanLogBuffer.instance.log(
+          '[$_ts][ScanAI] OCR text basic info: unusable patient, using vision',
+        );
+        return null;
+      }
+
+      ScanLogBuffer.instance.log(
+        '[$_ts][ScanAI] OCR text basic info succeeded: '
+        '${postProcessed.givenName.value} ${postProcessed.familyName.value}',
+      );
+      return (postProcessed, container);
+    } catch (error) {
+      ScanLogBuffer.instance.log(
+        '[$_ts][ScanAI] OCR text basic info failed: $error',
+      );
+      return null;
+    }
+  }
+
+  Future<List<MappingResource>> _tryOcrTextRemainingResources(
+    String ocrText, {
+    String? documentCategory,
+    int? maxTokens,
+    int? threads,
+    int? contextSize,
+  }) async {
+    try {
+      final promptBuilder = await RemainingResourcesVisionPrompt.create(
+        documentCategory: documentCategory,
+        ocrText: ocrText,
+        maxOcrLength: _hybridOcrMaxLength,
+        includeFewShot: true,
+      );
+      final prompt = promptBuilder.buildPrompt();
+      final textCtx = (contextSize == null || contextSize < 2048)
+          ? 2048
+          : contextSize;
+
+      ScanLogBuffer.instance.log(
+        '[$_ts][ScanAI] OCR text remaining resources: ${ocrText.length} chars, '
+        'prompt ${prompt.length} chars',
+      );
+
+      final response = await aiGenerationCoordinator.generateText(
+        prompt: prompt,
+        maxTokens: maxTokens,
+        localOptions: AiLocalGenerationOptions(
+          contextSize: textCtx,
+          threads: threads,
+        ),
+      );
+
+      if (response == null || response.trim().isEmpty) {
+        ScanLogBuffer.instance.log(
+          '[$_ts][ScanAI] OCR text remaining resources: empty response',
+        );
+        return const [];
+      }
+
+      final parsed = _parseResourcesFromResponse(response, ocrText);
+      final validated = ObservationOcrValidator.validate(parsed, ocrText);
+      ScanLogBuffer.instance.log(
+        '[$_ts][ScanAI] OCR text remaining resources: ${validated.length} resources',
+      );
+      return validated;
+    } catch (error) {
+      ScanLogBuffer.instance.log(
+        '[$_ts][ScanAI] OCR text remaining resources failed: $error',
+      );
+      return const [];
+    }
+  }
+
   Future<(MappingPatient, MappingResource)> processMapBasicInfo(
     List<String> imagePaths, {
     int? maxTokens,
     int? gpuLayers,
     int? threads,
     int? contextSize,
+    RecognitionMode? recognitionMode,
   }) async {
     ScanLogBuffer.instance.log('[$_ts][ScanAI] === BASIC INFO EXTRACTION ===');
+
+    final mode = _resolveRecognitionMode(recognitionMode);
+    if (mode == RecognitionMode.visionOnly) {
+      ScanLogBuffer.instance.log(
+        '[$_ts][ScanAI] visionOnly: skipping OCR for basic info',
+      );
+      return _visionBasicInfo(
+        imagePaths,
+        '',
+        maxTokens,
+        gpuLayers,
+        threads,
+        contextSize,
+      );
+    }
 
     final ocrSw = Stopwatch()..start();
     final ocrText = await _runOcrOnImages(imagePaths);
     ocrSw.stop();
     ScanLogBuffer.instance.log('[$_ts][ScanAI] OCR: ${ocrText.length} chars in ${(ocrSw.elapsedMilliseconds / 1000.0).toStringAsFixed(1)}s');
+
+    if (mode == RecognitionMode.ocrOnly) {
+      if (ocrText.trim().length >= _minOcrCharsForTextOnly) {
+        final result = await _tryOcrTextBasicInfo(
+          ocrText,
+          maxTokens: maxTokens,
+          threads: threads,
+          contextSize: contextSize,
+        );
+        await disposeModel();
+        if (result != null) return result;
+      }
+      ScanLogBuffer.instance.log(
+        '[$_ts][ScanAI] ocrOnly: no usable OCR text for basic info',
+      );
+      return (MappingPatient.empty(), MappingEncounter.empty());
+    }
 
     if (ocrText.trim().length >= _minOcrCharsForTextOnly) {
       ScanLogBuffer.instance.log('[$_ts][ScanAI] OCR has enough text, trying text-only (fast path)...');
@@ -269,12 +464,42 @@ mixin ScanProcessingRepository {
     int? gpuLayers,
     int? threads,
     int? contextSize,
+    RecognitionMode? recognitionMode,
   }) async {
     ScanLogBuffer.instance
         .log('[$_ts][ScanAI] === BASIC INFO EXTRACTION (bytes) ===');
 
+    final mode = _resolveRecognitionMode(recognitionMode);
     final images = await _toAiImageBytes(documents);
     if (images.isEmpty) {
+      return (MappingPatient.empty(), MappingEncounter.empty());
+    }
+
+    if (kIsWeb && mode != RecognitionMode.visionOnly) {
+      final ocrText = (await _runWebTesseractOcr(images)).trim();
+      if (ocrText.length >= _minOcrCharsForTextOnly) {
+        final hybrid = await _tryOcrTextBasicInfo(
+          ocrText,
+          maxTokens: maxTokens,
+          threads: threads,
+          contextSize: contextSize,
+        );
+        if (hybrid != null) return hybrid;
+        ScanLogBuffer.instance.log(
+          '[$_ts][ScanAI] OCR text basic info did not produce a result',
+        );
+      } else {
+        ScanLogBuffer.instance.log(
+          '[$_ts][ScanAI] web OCR too short for text path '
+          '(${ocrText.length} < $_minOcrCharsForTextOnly)',
+        );
+      }
+    }
+
+    if (mode == RecognitionMode.ocrOnly) {
+      ScanLogBuffer.instance.log(
+        '[$_ts][ScanAI] ocrOnly: no usable OCR text for basic info',
+      );
       return (MappingPatient.empty(), MappingEncounter.empty());
     }
 
@@ -441,14 +666,39 @@ Rules:
     int? gpuLayers,
     int? threads,
     int? contextSize,
+    RecognitionMode? recognitionMode,
   }) async* {
-    final ocrText = await _runOcrOnImages(imagePaths);
+    final mode = _resolveRecognitionMode(recognitionMode);
+    final ocrText = mode == RecognitionMode.visionOnly
+        ? ''
+        : await _runOcrOnImages(imagePaths);
+    final shouldUseVision =
+        mode == RecognitionMode.visionOnly || useVision;
 
     ScanLogBuffer.instance.log('[$_ts][ScanAI] === REMAINING RESOURCES EXTRACTION ===');
-    ScanLogBuffer.instance.log('[$_ts][ScanAI] category=$documentCategory, OCR ${ocrText.length} chars, pages=${imagePaths.length}, maxTokens=${maxTokens ?? 'default'}, useVision=$useVision');
+    ScanLogBuffer.instance.log('[$_ts][ScanAI] category=$documentCategory, OCR ${ocrText.length} chars, pages=${imagePaths.length}, maxTokens=${maxTokens ?? 'default'}, useVision=$shouldUseVision, mode=${mode.name}');
 
     List<MappingResource> allResources = [];
     final confidenceText = ocrText.isNotEmpty ? ocrText : null;
+
+    if (mode == RecognitionMode.ocrOnly) {
+      if (ocrText.trim().length < _minOcrCharsForTextOnly) {
+        ScanLogBuffer.instance.log(
+          '[$_ts][ScanAI] ocrOnly: OCR too short for remaining resources',
+        );
+        yield (const [], 1.0);
+        return;
+      }
+      final resources = await _tryOcrTextRemainingResources(
+        ocrText,
+        documentCategory: documentCategory,
+        maxTokens: maxTokens,
+        threads: threads,
+        contextSize: contextSize,
+      );
+      yield (resources.toSet().toList(), 1.0);
+      return;
+    }
 
     // Local-only preflight (RAM/context) must not run on the cloud path.
     final providerSelection =
@@ -458,7 +708,7 @@ Rules:
     ScanLogBuffer.instance.log(
         '[$_ts][ScanAI] provider=${providerSelection.kind.name} (${providerSelection.reason.name})');
 
-    if (useVision) {
+    if (shouldUseVision) {
       final promptBuilder = await RemainingResourcesVisionPrompt.create(
         documentCategory: documentCategory,
         ocrText: ocrText,
@@ -579,15 +829,53 @@ Rules:
     int? gpuLayers,
     int? threads,
     int? contextSize,
+    RecognitionMode? recognitionMode,
   }) async* {
     ScanLogBuffer.instance
         .log('[$_ts][ScanAI] === REMAINING RESOURCES EXTRACTION (bytes) ===');
 
+    final mode = _resolveRecognitionMode(recognitionMode);
     final images = await _toAiImageBytes(documents);
     ScanLogBuffer.instance.log(
-        '[$_ts][ScanAI] category=$documentCategory, pages=${images.length}, maxTokens=${maxTokens ?? 'default'}');
+        '[$_ts][ScanAI] category=$documentCategory, pages=${images.length}, maxTokens=${maxTokens ?? 'default'}, mode=${mode.name}');
 
     if (images.isEmpty) {
+      yield (const [], 1.0);
+      return;
+    }
+
+    if (kIsWeb && mode != RecognitionMode.visionOnly) {
+      if (shouldCancelGeneration) return;
+
+      final ocrText = (await _runWebTesseractOcr(images)).trim();
+      if (ocrText.length >= _minOcrCharsForTextOnly) {
+        final resources = await _tryOcrTextRemainingResources(
+          ocrText,
+          documentCategory: documentCategory,
+          maxTokens: maxTokens,
+          threads: threads,
+          contextSize: contextSize,
+        );
+        if (resources.isNotEmpty) {
+          yield (resources.toSet().toList(), 1.0);
+          return;
+        }
+        ScanLogBuffer.instance.log(
+          '[$_ts][ScanAI] OCR text remaining resources did not produce a '
+          'result, falling back to vision',
+        );
+      } else {
+        ScanLogBuffer.instance.log(
+          '[$_ts][ScanAI] web OCR too short for text path '
+          '(${ocrText.length} < $_minOcrCharsForTextOnly)',
+        );
+      }
+    }
+
+    if (mode == RecognitionMode.ocrOnly) {
+      ScanLogBuffer.instance.log(
+        '[$_ts][ScanAI] ocrOnly: no usable OCR text for remaining resources',
+      );
       yield (const [], 1.0);
       return;
     }

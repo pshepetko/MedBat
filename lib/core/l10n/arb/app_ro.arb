@@ -1318,5 +1318,17 @@
     "medicalDocument": "Document medical",
     "scannedDocuments": "Documente scanate",
     "scannedDocumentsPages": "Documente scanate ({count} pagini)",
-    "pdfTitle": "PDF: {fileName}"
+    "pdfTitle": "PDF: {fileName}",
+    "recognitionModeTitle": "Mod de recunoaștere",
+    "recognitionModeDescription": "Alegeți cum sunt recunoscute imaginile și documentele. Editările manuale rămân disponibile înainte de salvare.",
+    "recognitionModeAuto": "Automat",
+    "recognitionModeAutoDescription": "Mai întâi text OCR, apoi revenire automată la Vision dacă este necesar.",
+    "recognitionModeVisionOnly": "Doar Vision",
+    "recognitionModeVisionOnlyDescription": "Sari peste OCR și trimite imaginile direct la Vision.",
+    "recognitionModeOcrOnly": "Doar OCR",
+    "recognitionModeOcrOnlyDescription": "Folosește doar textul OCR. Fără revenire automată la Vision.",
+    "visionRecognitionTitle": "Recunoaște din nou cu Vision?",
+    "visionRecognitionMessage": "Datele pacientului și resursele medicale recunoscute vor fi înlocuite cu rezultate Vision noi.",
+    "visionRecognitionWarning": "Modificările manuale din această sesiune pot fi suprascrise.",
+    "visionRecognitionConfirm": "Rulează Vision"
 }

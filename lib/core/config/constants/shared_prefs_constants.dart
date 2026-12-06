@@ -13,6 +13,7 @@ class SharedPrefsConstants {
   static const aiSelectedModel = 'aiSelectedModel';
   static const aiUseVision = 'aiUseVision';
   static const aiProviderMode = 'ai_provider_mode';
+  static const recognitionMode = 'recognition_mode';
   static const cloudAiConsentGiven = 'cloud_ai_consent_given';
   static const cloudAiModelName = 'cloud_ai_model_name';
   static const cloudFallbackToLocal = 'cloud_fallback_to_local';

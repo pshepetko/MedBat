@@ -2,11 +2,14 @@ import 'package:medbat/core/config/constants/country_identifier.dart';
 
 class BasicInfoPrompt {
   final String? countryCode;
+  final int maxTextLength;
 
-  BasicInfoPrompt({this.countryCode});
+  BasicInfoPrompt({this.countryCode, this.maxTextLength = 1500});
 
   String buildPrompt(String ocrText) {
-    final truncated = ocrText.length > 1500 ? ocrText.substring(0, 1500) : ocrText;
+    final truncated = ocrText.length > maxTextLength
+        ? ocrText.substring(0, maxTextLength)
+        : ocrText;
 
     final profile = countryCode != null
         ? CountryIdentifier.forCountry(countryCode)

@@ -3784,4 +3784,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String pdfTitle(String fileName) {
     return 'PDF: $fileName';
   }
+
+  @override
+  String get recognitionModeTitle => 'Recognition mode';
+
+  @override
+  String get recognitionModeDescription =>
+      'Choose how images and documents are recognized. Manual edits remain available before saving.';
+
+  @override
+  String get recognitionModeAuto => 'Auto';
+
+  @override
+  String get recognitionModeAutoDescription =>
+      'OCR text first, then automatically fall back to Vision when needed.';
+
+  @override
+  String get recognitionModeVisionOnly => 'Vision only';
+
+  @override
+  String get recognitionModeVisionOnlyDescription =>
+      'Skip OCR and send images directly to Vision.';
+
+  @override
+  String get recognitionModeOcrOnly => 'OCR only';
+
+  @override
+  String get recognitionModeOcrOnlyDescription =>
+      'Use OCR text only. No automatic Vision fallback.';
+
+  @override
+  String get visionRecognitionTitle => 'Re-run with Vision?';
+
+  @override
+  String get visionRecognitionMessage =>
+      'This will replace the current extracted patient data and medical resources with fresh Vision results.';
+
+  @override
+  String get visionRecognitionWarning =>
+      'Manual edits made in this session may be overwritten.';
+
+  @override
+  String get visionRecognitionConfirm => 'Run Vision';
 }

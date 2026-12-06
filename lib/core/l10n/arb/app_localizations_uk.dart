@@ -33,7 +33,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get onboardingNext => 'Далі';
 
   @override
-  String get onboardingWelcomeTitle => 'твій медичний гаманець!';
+  String get onboardingWelcomeTitle => 'твій медичний помічник!';
 
   @override
   String get onboardingWelcomeSubtitle =>
@@ -3797,4 +3797,46 @@ class AppLocalizationsUk extends AppLocalizations {
   String pdfTitle(String fileName) {
     return 'PDF: $fileName';
   }
+
+  @override
+  String get recognitionModeTitle => 'Режим розпізнавання';
+
+  @override
+  String get recognitionModeDescription =>
+      'Виберіть, як розпізнавати зображення та документи. Ручне редагування залишається доступним перед збереженням.';
+
+  @override
+  String get recognitionModeAuto => 'Авто';
+
+  @override
+  String get recognitionModeAutoDescription =>
+      'Спочатку OCR-текст, за потреби — автоматичний перехід на Vision.';
+
+  @override
+  String get recognitionModeVisionOnly => 'Лише Vision';
+
+  @override
+  String get recognitionModeVisionOnlyDescription =>
+      'Пропустити OCR і одразу надіслати зображення у Vision.';
+
+  @override
+  String get recognitionModeOcrOnly => 'Лише OCR';
+
+  @override
+  String get recognitionModeOcrOnlyDescription =>
+      'Використовувати лише OCR-текст. Без автоматичного переходу на Vision.';
+
+  @override
+  String get visionRecognitionTitle => 'Повторно розпізнати через Vision?';
+
+  @override
+  String get visionRecognitionMessage =>
+      'Поточні розпізнані дані пацієнта та медичні ресурси буде замінено новими результатами Vision.';
+
+  @override
+  String get visionRecognitionWarning =>
+      'Ручні зміни в цій сесії можуть бути перезаписані.';
+
+  @override
+  String get visionRecognitionConfirm => 'Запустити Vision';
 }

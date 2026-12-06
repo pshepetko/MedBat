@@ -15,9 +15,11 @@ import 'package:medbat/core/utils/build_context_extension.dart';
 import 'package:medbat/core/config/constants/ai_model_config.dart';
 import 'package:medbat/core/widgets/dialogs/app_simple_dialog.dart';
 import 'package:medbat/features/scan/data/services/ai_provider_resolver.dart';
+import 'package:medbat/features/scan/domain/entity/recognition_mode.dart';
 import 'package:medbat/features/scan/domain/services/ai_generation_service.dart';
 import 'package:medbat/features/scan/domain/services/device_capability_service.dart';
 import 'package:medbat/features/scan/domain/services/ai_model_download_service.dart';
+import 'package:medbat/features/scan/presentation/widgets/ai_settings/ai_settings_recognition_mode.dart';
 import 'package:medbat/features/scan/presentation/widgets/ai_settings/ai_settings_token_section.dart';
 import 'package:medbat/features/scan/presentation/widgets/ai_settings/ai_settings_vision_toggle.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,6 +30,7 @@ class AiSettingsResult {
   final int threads;
   final int contextSize;
   final bool useVision;
+  final RecognitionMode recognitionMode;
 
   const AiSettingsResult({
     required this.maxTokens,
@@ -35,6 +38,7 @@ class AiSettingsResult {
     required this.threads,
     required this.contextSize,
     required this.useVision,
+    required this.recognitionMode,
   });
 }
 
@@ -49,6 +53,7 @@ class AiTokenSettingsDialog extends StatefulWidget {
   final int deviceRamMB;
   final AiModelConfig activeModelConfig;
   final bool currentUseVision;
+  final RecognitionMode currentRecognitionMode;
   final bool isCloudActive;
 
   const AiTokenSettingsDialog({
@@ -62,6 +67,7 @@ class AiTokenSettingsDialog extends StatefulWidget {
     required this.deviceRamMB,
     required this.activeModelConfig,
     required this.currentUseVision,
+    required this.currentRecognitionMode,
     this.isCloudActive = false,
     super.key,
   });
@@ -82,6 +88,9 @@ class AiTokenSettingsDialog extends StatefulWidget {
     final savedCtx = prefs.getInt(SharedPrefsConstants.aiContextSize);
     final savedVision = prefs.getBool(SharedPrefsConstants.aiUseVision);
     final useVision = savedVision ?? false;
+    final recognitionMode = RecognitionMode.fromStorage(
+      prefs.getString(SharedPrefsConstants.recognitionMode),
+    );
 
     if (!context.mounted) return null;
 
@@ -109,6 +118,7 @@ class AiTokenSettingsDialog extends StatefulWidget {
         deviceRamMB: deviceRamMB,
         activeModelConfig: activeModelConfig,
         currentUseVision: useVision,
+        currentRecognitionMode: recognitionMode,
         isCloudActive: isCloudActive,
       ),
     );
@@ -148,6 +158,7 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
   late int _threads;
   late int _contextSize;
   late bool _useVision;
+  late RecognitionMode _recognitionMode;
 
   final AiModelDownloadService _downloadService =
       getIt.get<AiModelDownloadService>();
@@ -168,6 +179,7 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
     _threads = widget.currentThreads;
     _contextSize = widget.currentContextSize;
     _useVision = widget.currentUseVision;
+    _recognitionMode = widget.currentRecognitionMode;
 
     _downloadSub = _downloadService.stateStream.listen(_onDownloadState);
   }
@@ -255,6 +267,7 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
       threads: _threads,
       contextSize: _contextSize,
       useVision: _useVision,
+      recognitionMode: _recognitionMode,
     ));
   }
 
@@ -303,7 +316,16 @@ class _AiTokenSettingsDialogState extends State<AiTokenSettingsDialog> {
                         style: AppTextStyle.labelLarge
                             .copyWith(color: secondaryTextColor),
                       ),
-                      const SizedBox(height: Insets.small),
+                      const SizedBox(height: Insets.normal),
+                      RecognitionModeSection(
+                        selectedMode: _recognitionMode,
+                        onChanged: (mode) =>
+                            setState(() => _recognitionMode = mode),
+                        textColor: textColor,
+                        secondaryTextColor: secondaryTextColor,
+                        borderColor: borderColor,
+                      ),
+                      const SizedBox(height: Insets.normal),
                       if (widget.isCloudActive) ...[
                         _buildCloudInfo(secondaryTextColor),
                         const SizedBox(height: Insets.normal),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:medbat/core/config/constants/ai_model_config.dart';
+import 'package:medbat/core/config/constants/shared_prefs_constants.dart';
 import 'package:medbat/features/scan/data/data_source/local/scan_local_data_source.dart';
 import 'package:medbat/features/scan/data/data_source/network/scan_network_data_source.dart';
 import 'package:medbat/features/scan/data/repository/scan_processing_repository.dart';
@@ -10,6 +11,7 @@ import 'package:medbat/features/scan/domain/entity/document_bytes_input.dart';
 import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_patient.dart';
 import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_resource.dart';
 import 'package:medbat/features/scan/domain/entity/processing_session.dart';
+import 'package:medbat/features/scan/domain/entity/recognition_mode.dart';
 import 'package:medbat/features/scan/domain/repository/scan_repository.dart';
 import 'package:medbat/features/scan/domain/services/byte_recognition_service.dart';
 import 'package:medbat/features/scan/domain/services/document_capture_service.dart';
@@ -17,9 +19,11 @@ import 'package:medbat/features/scan/domain/services/text_recognition_service.da
 import 'package:medbat/core/di/injection.dart';
 import 'package:medbat/core/services/path_resolver.dart';
 import 'package:injectable/injectable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 @LazySingleton(as: ScanRepository)
@@ -64,6 +68,18 @@ class ScanRepositoryImpl extends Object
 
   @override
   TextRecognitionService get textRecognitionService => _textRecognitionService;
+
+  @override
+  RecognitionMode get recognitionMode {
+    if (!getIt.isRegistered<SharedPreferences>()) {
+      return RecognitionMode.auto;
+    }
+    return RecognitionMode.fromStorage(
+      getIt<SharedPreferences>().getString(
+        SharedPrefsConstants.recognitionMode,
+      ),
+    );
+  }
 
   @override
   bool get shouldCancelGeneration => _shouldCancelGeneration;
@@ -203,7 +219,9 @@ class ScanRepositoryImpl extends Object
             if (await file.exists()) {
               await file.delete();
             }
-          } catch (e) {}
+          } catch (e) {
+            debugPrint('Failed to delete imported image $imagePath: $e');
+          }
         }
       }
 
@@ -214,7 +232,9 @@ class ScanRepositoryImpl extends Object
             if (await file.exists()) {
               await file.delete();
             }
-          } catch (e) {}
+          } catch (e) {
+            debugPrint('Failed to delete imported PDF $pdfPath: $e');
+          }
         }
       }
     } catch (e) {
@@ -386,6 +406,7 @@ class ScanRepositoryImpl extends Object
     int? gpuLayers,
     int? threads,
     int? contextSize,
+    RecognitionMode? recognitionMode,
   }) async {
     return processMapBasicInfo(
       imagePaths,
@@ -393,6 +414,7 @@ class ScanRepositoryImpl extends Object
       gpuLayers: gpuLayers,
       threads: threads,
       contextSize: contextSize,
+      recognitionMode: recognitionMode,
     );
   }
 
@@ -403,6 +425,7 @@ class ScanRepositoryImpl extends Object
     int? gpuLayers,
     int? threads,
     int? contextSize,
+    RecognitionMode? recognitionMode,
   }) {
     return processMapBasicInfoFromBytes(
       documents,
@@ -410,6 +433,7 @@ class ScanRepositoryImpl extends Object
       gpuLayers: gpuLayers,
       threads: threads,
       contextSize: contextSize,
+      recognitionMode: recognitionMode,
     );
   }
 
@@ -422,6 +446,7 @@ class ScanRepositoryImpl extends Object
     int? gpuLayers,
     int? threads,
     int? contextSize,
+    RecognitionMode? recognitionMode,
   }) async* {
     try {
       _isStreamActive = true;
@@ -436,6 +461,7 @@ class ScanRepositoryImpl extends Object
         gpuLayers: gpuLayers,
         threads: threads,
         contextSize: contextSize,
+        recognitionMode: recognitionMode,
       );
     } finally {
       await disposeModel();
@@ -454,6 +480,7 @@ class ScanRepositoryImpl extends Object
     int? gpuLayers,
     int? threads,
     int? contextSize,
+    RecognitionMode? recognitionMode,
   }) async* {
     try {
       _isStreamActive = true;
@@ -467,6 +494,7 @@ class ScanRepositoryImpl extends Object
         gpuLayers: gpuLayers,
         threads: threads,
         contextSize: contextSize,
+        recognitionMode: recognitionMode,
       );
     } finally {
       _isStreamActive = false;

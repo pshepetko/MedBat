@@ -1,3 +1,8 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:medbat/features/scan/data/utils/image_bytes_normalizer.dart';
+import 'package:medbat/features/scan/domain/entity/document_bytes_input.dart';
 import 'package:medbat/features/scan/domain/services/scan_log_buffer.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:medbat/core/l10n/l10n.dart';
@@ -11,8 +16,11 @@ import 'package:medbat/features/scan/domain/repository/scan_repository.dart';
 import 'package:medbat/features/scan/domain/services/byte_recognition_service.dart';
 import 'package:medbat/features/scan/domain/services/byte_session_store.dart';
 import 'package:medbat/features/scan/domain/services/ocr_processing_service.dart';
+import 'package:medbat/features/scan/domain/services/tesseract_ocr_service.dart';
 import 'package:medbat/features/scan/presentation/bloc/scan_bloc.dart';
 import 'package:medbat/features/scan/presentation/helpers/local_file_access.dart';
+
+const String _tesseractOcrConsolePrefix = '[TESSERACT_OCR_UKR_ENG]';
 
 mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
   OcrProcessingHelper get ocrProcessingHelper;
@@ -95,6 +103,7 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
         origin: event.origin,
       );
       ByteSessionStore.put(session.id, event.documents);
+      unawaited(_logWebTesseractOcr(event.documents));
 
       emit(
         state.copyWith(
@@ -110,6 +119,58 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
           ),
         ),
       );
+    }
+  }
+
+  Future<void> _logWebTesseractOcr(List<DocumentBytesInput> documents) async {
+    if (!kIsWeb) return;
+
+    final imageDocuments = documents
+        .where(
+          (document) =>
+              document.mimeType.toLowerCase().startsWith('image/') &&
+              document.bytes.isNotEmpty,
+        )
+        .toList();
+    if (imageDocuments.isEmpty) return;
+
+    final service = createTesseractOcrService();
+    if (!service.isSupported) return;
+
+    for (final document in imageDocuments) {
+      try {
+        final normalized = await ImageBytesNormalizer.normalize(document.bytes);
+        final text = await service
+            .recognizeText(normalized, languages: 'ukr+eng')
+            .timeout(const Duration(seconds: 120));
+
+        if (text == null || text.trim().isEmpty) {
+          debugPrint(
+            '$_tesseractOcrConsolePrefix ${document.name}: no text recognized',
+          );
+          continue;
+        }
+
+        debugPrint(
+          '$_tesseractOcrConsolePrefix ${document.name}: BEGIN\n'
+          '$text\n'
+          '$_tesseractOcrConsolePrefix ${document.name}: END',
+        );
+      } on TesseractOcrException catch (error) {
+        debugPrint(
+          '$_tesseractOcrConsolePrefix ${document.name}: '
+          'OCR failed: ${error.message}',
+        );
+      } on TimeoutException {
+        debugPrint(
+          '$_tesseractOcrConsolePrefix ${document.name}: OCR timed out',
+        );
+      } catch (error) {
+        debugPrint(
+          '$_tesseractOcrConsolePrefix ${document.name}: '
+          'OCR failed: $error',
+        );
+      }
     }
   }
 
@@ -161,7 +222,9 @@ mixin ScanSessionHandler on Bloc<ScanEvent, ScanState> {
         try {
           await scanRepository.cancelGeneration();
           await scanRepository.waitForStreamCompletion();
-        } catch (e) {}
+        } catch (error) {
+          debugPrint('[ScanSessionCleared] cancel failed: $error');
+        }
       }
 
       final newSessions = [...state.sessions]

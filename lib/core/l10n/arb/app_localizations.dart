@@ -6895,6 +6895,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PDF: {fileName}'**
   String pdfTitle(String fileName);
+
+  /// No description provided for @recognitionModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognition mode'**
+  String get recognitionModeTitle;
+
+  /// No description provided for @recognitionModeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how images and documents are recognized. Manual edits remain available before saving.'**
+  String get recognitionModeDescription;
+
+  /// No description provided for @recognitionModeAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get recognitionModeAuto;
+
+  /// No description provided for @recognitionModeAutoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR text first, then automatically fall back to Vision when needed.'**
+  String get recognitionModeAutoDescription;
+
+  /// No description provided for @recognitionModeVisionOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Vision only'**
+  String get recognitionModeVisionOnly;
+
+  /// No description provided for @recognitionModeVisionOnlyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip OCR and send images directly to Vision.'**
+  String get recognitionModeVisionOnlyDescription;
+
+  /// No description provided for @recognitionModeOcrOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR only'**
+  String get recognitionModeOcrOnly;
+
+  /// No description provided for @recognitionModeOcrOnlyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Use OCR text only. No automatic Vision fallback.'**
+  String get recognitionModeOcrOnlyDescription;
+
+  /// No description provided for @visionRecognitionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-run with Vision?'**
+  String get visionRecognitionTitle;
+
+  /// No description provided for @visionRecognitionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This will replace the current extracted patient data and medical resources with fresh Vision results.'**
+  String get visionRecognitionMessage;
+
+  /// No description provided for @visionRecognitionWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual edits made in this session may be overwritten.'**
+  String get visionRecognitionWarning;
+
+  /// No description provided for @visionRecognitionConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Run Vision'**
+  String get visionRecognitionConfirm;
 }
 
 class _AppLocalizationsDelegate

@@ -67,6 +67,12 @@ class ScanMappingInitiated extends ScanEvent with _$ScanMappingInitiated {
       _ScanMappingInitiated;
 }
 
+class ScanVisionRecognitionRequested extends ScanEvent {
+  const ScanVisionRecognitionRequested({required this.sessionId});
+
+  final String sessionId;
+}
+
 @freezed
 class ScanResourceChanged extends ScanEvent with _$ScanResourceChanged {
   const factory ScanResourceChanged({

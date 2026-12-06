@@ -363,6 +363,10 @@ class _AiModelSectionState extends State<AiModelSection> {
     await prefs.setInt(SharedPrefsConstants.aiThreads, result.threads);
     await prefs.setInt(SharedPrefsConstants.aiContextSize, result.contextSize);
     await prefs.setBool(SharedPrefsConstants.aiUseVision, result.useVision);
+    await prefs.setString(
+      SharedPrefsConstants.recognitionMode,
+      result.recognitionMode.storageValue,
+    );
   }
 
   Color _getStatusColor(LoadModelStatus status) {

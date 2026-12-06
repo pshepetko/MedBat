@@ -137,7 +137,7 @@ class _ProcessingPageState extends State<ProcessingPage> {
       ),
     );
 
-    if (result == null || !context.mounted) return;
+    if (result == null || !mounted) return;
 
     final (patient, encounter) = result;
 
@@ -172,6 +172,12 @@ class _ProcessingPageState extends State<ProcessingPage> {
       await prefs.setInt(SharedPrefsConstants.aiGpuLayers, result.gpuLayers);
       await prefs.setInt(SharedPrefsConstants.aiThreads, result.threads);
       await prefs.setInt(SharedPrefsConstants.aiContextSize, result.contextSize);
+      await prefs.setString(
+        SharedPrefsConstants.recognitionMode,
+        result.recognitionMode.storageValue,
+      );
+
+      if (!mounted) return;
 
       final bloc = context.read<ScanBloc>();
       bloc.add(ScanVisionToggled(useVision: result.useVision));
@@ -188,6 +194,26 @@ class _ProcessingPageState extends State<ProcessingPage> {
         ));
       }
     }
+  }
+
+  Future<void> _confirmVisionRecognition(
+    ProcessingSession session,
+  ) async {
+    final confirmed = await AppSimpleDialog.showDestructiveConfirmation(
+      context: context,
+      title: context.l10n.visionRecognitionTitle,
+      message: context.l10n.visionRecognitionMessage,
+      warningText: context.l10n.visionRecognitionWarning,
+      confirmText: context.l10n.visionRecognitionConfirm,
+      cancelText: context.l10n.cancel,
+      confirmButtonColor: context.colorScheme.primary,
+      onConfirm: () {},
+    );
+    if (confirmed != true || !mounted) return;
+
+    context.read<ScanBloc>().add(
+          ScanVisionRecognitionRequested(sessionId: session.id),
+        );
   }
 
   @override
@@ -333,6 +359,20 @@ class _ProcessingPageState extends State<ProcessingPage> {
       elevation: 0,
       scrolledUnderElevation: 0,
       actions: [
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          icon: Icon(
+            Icons.auto_awesome_outlined,
+            size: 20,
+            color: displayedSession != null && displayedSession.isProcessing
+                ? context.colorScheme.onSurface.withValues(alpha: 0.3)
+                : context.colorScheme.onSurface,
+          ),
+          tooltip: context.l10n.visionRecognitionConfirm,
+          onPressed: displayedSession == null || displayedSession.isProcessing
+              ? null
+              : () => _confirmVisionRecognition(displayedSession),
+        ),
         if (canRetry)
           IconButton(
             visualDensity: VisualDensity.compact,
