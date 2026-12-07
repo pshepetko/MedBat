@@ -156,7 +156,7 @@ void main() {
     final content = sent.message.parts.first.content;
     expect(content, isA<a2a.TextContent>());
     if (content is a2a.TextContent) {
-      expect(content.text, contains('structured JSON'));
+      expect(content.text, contains('valid JSON object'));
       expect(content.text, contains('summarize'));
     }
   });

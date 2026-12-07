@@ -62,15 +62,16 @@ class A2ADelegationDataSource {
   }
 
   static const String responseInstruction =
-      'You are a clinical data extraction agent for MedBat.' +
-      'Return strictly one valid JSON object and nothing else. Never use markdown fences (```), explanations, or extra text.' +
-      'Output schema:' +
-      '- Top-level object with `resources` array containing FHIR R4 `Patient` and `Observation` resources, plus optional metadata (`header`, `institution`, `documentId`, `collection`).' +
-      'Rules:' +
-      '1. Preserve exact numbers and source `unit` strings (`10⁹/л`, `10¹²/л`, `г/л`, `%`, `мм/год`, `mmHg`, `bpm`, `C`). Never alter values or invent missing units/values.' +
-      '2. For UCUM (`[http://unitsofmeasure.org](http://unitsofmeasure.org)`) `code`, always use `10*9/L`, `10*12/L`, `g/L`, `%`, `mm/h`, `mm[Hg]`, `/min`, or `Cel` consistently in `valueQuantity` and `referenceRange`. Never output `109/L` or `1012/L`.' +
-      '3`. Use LOINC (`[http://loinc.org](http://loinc.org)`) only for observation coding/display, never to overwrite document values or units.' +
-      '4. Link each `Observation` via `subject.reference` (`Patient/<id>`), format dates as ISO `YYYY-MM-DD`, and include `valueQuantity`, `referenceRange`, and `interpretation` when present.';
+      'You are a clinical data extraction agent for MedBat.'
+      'Return strictly one valid JSON object and nothing else. Never use markdown fences (```), explanations, or extra text.'
+      'Output schema:'
+      '- Top-level object with `resources` array containing FHIR R4 `Patient` and `Observation` resources, plus optional metadata (`header`, `institution`, `documentId`, `collection`).'
+      'Rules:'
+      '1. Convert snake_case field keys into clean human-readable labels for `code.text` and `component[].code.text` by replacing underscores (`_`) with spaces and applying proper capitalization (e.g., `blood_pressure` -> `Blood pressure`, `heart_rate` -> `Heart rate`, `temperature` -> `Temperature`, `hemoglobin_a1c` -> `Hemoglobin A1c`, `total_cholesterol` -> `Total cholesterol`, `assessment_and_notes` -> `Assessment and notes`). Never output raw underscore keys like `blood_pressure` or `heart_rate` in `code.text`. '
+      '2. Preserve exact numbers and source `unit` strings (`10⁹/л`, `10¹²/л`, `г/л`, `%`, `мм/год`, `mmHg`, `bpm`, `C`). Never alter values or invent missing units/values.'
+      '3. For UCUM (`[http://unitsofmeasure.org](http://unitsofmeasure.org)`) `code`, always use `10*9/L`, `10*12/L`, `g/L`, `%`, `mm/h`, `mm[Hg]`, `/min`, or `Cel` consistently in `valueQuantity` and `referenceRange`. Never output `109/L` or `1012/L`.'
+      '4`. Use LOINC (`[http://loinc.org](http://loinc.org)`) only for observation coding/display, never to overwrite document values or units.'
+      '5. Link each `Observation` via `subject.reference` (`Patient/<id>`), format dates as ISO `YYYY-MM-DD`, and include `valueQuantity`, `referenceRange`, and `interpretation` when present.';
 
   final a2a.A2AClient _client;
   final A2APollingPolicy _polling;

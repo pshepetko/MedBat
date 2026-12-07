@@ -160,26 +160,35 @@ class A2AFhirMapper {
       }
 
       final type = typeValue.trim();
-      final mapped = _mapCandidate(
+      final outcome = _mapCandidate(
         candidate,
         type: type,
         provenance: provenance,
         subjectId: subjectId,
         encounterId: encounterId,
       );
+      final mapped = outcome.resource;
       if (mapped != null) {
         resources.add(mapped);
       } else {
-        issues.add(
-          A2AMappingIssue(
-            code: 'invalid_resource',
-            message:
-                'Resource at index $index could not be mapped to a valid '
-                '$type resource.',
-            resourceType: type,
-            index: index,
-          ),
+        final reason = outcome.failureReason ?? 'unknown_failure';
+        final rawId = candidate['id'];
+        final resourceId = type == 'Patient'
+            ? null
+            : (rawId is String && rawId.trim().isNotEmpty)
+                ? rawId.trim()
+                : null;
+        final issue = A2AMappingIssue(
+          code: 'invalid_resource',
+          message:
+              'Resource at index $index could not be mapped to a valid '
+              '$type resource ($reason).',
+          resourceType: type,
+          resourceId: resourceId,
+          index: index,
+          reason: reason,
         );
+        issues.add(issue);
       }
     }
 
@@ -189,7 +198,7 @@ class A2AFhirMapper {
     );
   }
 
-  A2AMappedResource? _mapCandidate(
+  _CandidateOutcome _mapCandidate(
     Map<String, dynamic> candidate, {
     required String type,
     required A2AProvenance provenance,
@@ -207,9 +216,11 @@ class A2AFhirMapper {
               subjectId: subjectId,
               encounterId: encounterId,
             );
-            return A2AMappedResource(
-              resource: resource,
-              mappingResource: mapping,
+            return _CandidateOutcome.mapped(
+              A2AMappedResource(
+                resource: resource,
+                mappingResource: mapping,
+              ),
             );
           }
         } on Object {
@@ -221,10 +232,14 @@ class A2AFhirMapper {
       // raw FHIR resource.
     }
 
-    if (!_supportedRawFhirTypes.contains(type)) return null;
+    if (!_supportedRawFhirTypes.contains(type)) {
+      return const _CandidateOutcome.failed('unsupported_resource_type');
+    }
     try {
-      final raw = _normalizeRawFhir(candidate);
-      if (!_hasRawContent(raw)) return null;
+      final raw = _normalizeRawFhir(candidate, type: type);
+      if (!_hasRawContent(raw)) {
+        return const _CandidateOutcome.failed('empty_resource');
+      }
       final resource = _rawToFhir(
         raw,
         type: type,
@@ -232,9 +247,12 @@ class A2AFhirMapper {
         subjectId: subjectId,
         encounterId: encounterId,
       );
-      return A2AMappedResource(resource: resource);
-    } on Object {
-      return null;
+      return _CandidateOutcome.mapped(A2AMappedResource(resource: resource));
+    } on Object catch (error) {
+      // Never log the raw error text: it may contain PHI from the payload.
+      return _CandidateOutcome.failed(
+        'fhir_parse_failed:${error.runtimeType}',
+      );
     }
   }
 
@@ -308,9 +326,21 @@ class A2AFhirMapper {
     return const {'value': '', 'confidenceLevel': 0.0};
   }
 
-  Map<String, dynamic> _normalizeRawFhir(Map<String, dynamic> raw) {
+  Map<String, dynamic> _normalizeRawFhir(
+    Map<String, dynamic> raw, {
+    required String type,
+  }) {
     final normalized = Map<String, dynamic>.from(raw);
     normalized['id'] = _ensureId(raw['id']);
+    // External agents sometimes omit the mandatory Observation.status, which
+    // makes strict FHIR parsing reject an otherwise valid observation. Default
+    // it to `unknown` so qualitative/quantitative results are still staged.
+    if (type == 'Observation') {
+      final status = normalized['status'];
+      if (status is! String || status.trim().isEmpty) {
+        normalized['status'] = 'unknown';
+      }
+    }
     return normalized;
   }
 
@@ -419,6 +449,18 @@ class A2AFhirMapper {
     }
     return _uuid.v4();
   }
+}
+
+/// Result of mapping a single candidate: either a resource or a PHI-safe
+/// failure reason used for `[ScanA2A]` diagnostics.
+class _CandidateOutcome {
+  const _CandidateOutcome.mapped(A2AMappedResource this.resource)
+      : failureReason = null;
+
+  const _CandidateOutcome.failed(String this.failureReason) : resource = null;
+
+  final A2AMappedResource? resource;
+  final String? failureReason;
 }
 
 /// Output of the mapper before the review repository wraps it as staged data.

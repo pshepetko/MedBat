@@ -8,18 +8,28 @@ class A2AMappingIssue {
     required this.code,
     required this.message,
     this.resourceType,
+    this.resourceId,
     this.index,
+    this.reason,
   });
 
   final String code;
   final String message;
   final String? resourceType;
+
+  /// Non-PHI resource identifier (never a patient id) for diagnostics.
+  final String? resourceId;
+
   final int? index;
+
+  /// Machine-readable, PHI-safe failure reason used for `[ScanA2A]` logs.
+  final String? reason;
 
   @override
   String toString() {
     final suffix = resourceType == null ? '' : ' [$resourceType]';
-    return 'A2AMappingIssue($code)$suffix: $message';
+    final reasonSuffix = reason == null ? '' : ' ($reason)';
+    return 'A2AMappingIssue($code)$suffix$reasonSuffix: $message';
   }
 }
 

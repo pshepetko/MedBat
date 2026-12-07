@@ -1,17 +1,25 @@
+import 'dart:async';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:medbat/core/config/constants/country_identifier.dart';
 import 'package:medbat/core/config/constants/shared_prefs_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:medbat/core/theme/app_color.dart';
 import 'package:medbat/core/theme/app_insets.dart';
 import 'package:medbat/core/utils/build_context_extension.dart';
+import 'package:medbat/core/utils/logger.dart';
 import 'package:medbat/features/sync/presentation/widgets/patient_dialog_card.dart';
 import 'package:medbat/features/records/domain/entity/patient/patient.dart';
 import 'package:medbat/features/records/domain/utils/fhir_field_extractor.dart';
 import 'package:medbat/core/constants/blood_types.dart';
+import 'package:medbat/features/scan/domain/entity/mapping_resources/mapping_patient.dart';
+import 'package:medbat/features/scan/domain/entity/recognition_mode.dart';
+import 'package:medbat/features/scan/domain/services/tesseract_ocr_service.dart';
+import 'package:medbat/features/scan/presentation/helpers/web_camera_capture.dart';
 import 'package:medbat/features/home/presentation/bloc/home_bloc.dart';
 import 'package:medbat/features/user/presentation/bloc/user_bloc.dart';
 import 'package:medbat/features/user/presentation/preferences_modal/sections/patient/bloc/patient_bloc.dart';
@@ -20,7 +28,9 @@ import 'package:medbat/features/user/domain/services/id_card_extractor.dart';
 import 'utils/dialog_content.dart';
 import 'package:medbat/core/l10n/arb/app_localizations.dart';
 import 'package:medbat/features/user/domain/services/patient_edit_service.dart';
+import 'package:medbat/features/user/domain/services/patient_a2a_extraction_service.dart';
 import 'package:medbat/features/user/domain/utils/gender_mapper.dart';
+import 'package:medbat/features/user/domain/utils/web_local_ocr_support.dart';
 import 'package:medbat/features/user/presentation/preferences_modal/sections/patient/mixins/id_card_scan_mixin.dart';
 
 class PatientEditDialog extends StatefulWidget {
@@ -90,6 +100,8 @@ class _PatientEditDialogState extends State<PatientEditDialog>
   String? _countryCode;
   String? _initialCountryCode;
   Patient? _currentPatient;
+  int _a2aRequestId = 0;
+  bool _scanActionInFlight = false;
 
   late TextEditingController _givenController;
   late TextEditingController _familyController;
@@ -123,18 +135,32 @@ class _PatientEditDialogState extends State<PatientEditDialog>
 
   @override
   void onScanResultApplied(IdCardExtractionResult result) {
+    _applyExtractionResultFields(result);
+
+    // Recognition stays on the existing path. Patient-profile formation is
+    // delegated to A2A when it is enabled and configured; otherwise the values
+    // applied above remain the fallback.
+    final requestId = ++_a2aRequestId;
+    unawaited(_enrichWithA2A(result, requestId));
+  }
+
+  void _applyExtractionResultFields(IdCardExtractionResult result) {
     if (result.familyName != null && result.familyName!.isNotEmpty) {
       _selectedFamily = result.familyName!;
+      _familyController.text = result.familyName!;
     }
     if (result.givenName != null && result.givenName!.isNotEmpty) {
       _selectedGiven = result.givenName!;
+      _givenController.text = result.givenName!;
     }
     if (result.identifierValue != null &&
         result.identifierValue!.isNotEmpty) {
       _selectedIdentifier = result.identifierValue!;
+      _identifierController.text = result.identifierValue!;
     }
     if (result.dateOfBirth != null) {
-      _selectedBirthDate = DateTime.tryParse(result.dateOfBirth!);
+      final parsed = DateTime.tryParse(result.dateOfBirth!);
+      if (parsed != null) _selectedBirthDate = parsed;
     }
     if (result.gender != null) {
       _selectedGender = GenderMapper.mapFhirGenderToDisplay(
@@ -145,6 +171,251 @@ class _PatientEditDialogState extends State<PatientEditDialog>
     }
     if (result.emergencyPhone != null && result.emergencyPhone!.isNotEmpty) {
       _selectedContactPhone = result.emergencyPhone!;
+    }
+  }
+
+  Future<void> _enrichWithA2A(
+    IdCardExtractionResult baseResult,
+    int requestId,
+  ) async {
+    await Future<void>.delayed(Duration.zero);
+    if (!mounted || requestId != _a2aRequestId) return;
+
+    final documentText = _buildA2ADocumentText(baseResult);
+    if (documentText.isEmpty) return;
+
+    final profile = await const PatientA2AExtractionService()
+        .extractPatientProfile(
+      documentText: documentText,
+      onDelegationStarting: () {
+        if (mounted && requestId == _a2aRequestId) {
+          setState(() => _isScanning = true);
+        }
+      },
+    );
+
+    if (!mounted || requestId != _a2aRequestId) return;
+
+    setState(() {
+      if (profile != null) {
+        _applyA2APatientProfile(profile);
+        _scanCompleted = true;
+        _scanMessage = context.l10n.verifyScanDetails;
+      }
+      _isScanning = false;
+    });
+  }
+
+  Future<void> _handleScanIdCardAction() async {
+    if (_scanActionInFlight || _isScanning || !mounted) return;
+    _scanActionInFlight = true;
+    try {
+      if (await _isWebLocalOcrSelected()) {
+        await _captureLocalWebScan();
+        return;
+      }
+      if (!mounted) return;
+      await handleScanIdCard();
+    } finally {
+      _scanActionInFlight = false;
+    }
+  }
+
+  Future<void> _handlePickFromGalleryAction() async {
+    if (_scanActionInFlight || _isScanning || !mounted) return;
+    _scanActionInFlight = true;
+    try {
+      if (await _isWebLocalOcrSelected()) {
+        await _pickLocalWebGallery();
+        return;
+      }
+      if (!mounted) return;
+      await handlePickFromGallery();
+    } finally {
+      _scanActionInFlight = false;
+    }
+  }
+
+  Future<bool> _isWebLocalOcrSelected() async {
+    if (!kIsWeb) return false;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final mode = RecognitionMode.fromStorage(
+        prefs.getString(SharedPrefsConstants.recognitionMode),
+      );
+      return WebLocalOcrSupport.shouldUseLocalWebOcr(
+        isWeb: kIsWeb,
+        mode: mode,
+      );
+    } catch (error) {
+      logger.w(
+        '[ScanA2A] local web OCR mode read failed (${error.runtimeType})',
+      );
+      return false;
+    }
+  }
+
+  Future<void> _captureLocalWebScan() async {
+    setState(() => _isScanning = true);
+    try {
+      final bytes = await captureWebCameraJpeg(context);
+      if (!mounted) return;
+      if (bytes == null || bytes.isEmpty) {
+        setState(() => _isScanning = false);
+        return;
+      }
+      await _runLocalWebOcr(bytes);
+    } catch (error) {
+      logger.w('[ScanA2A] local web camera failed (${error.runtimeType})');
+      if (mounted) setState(() => _isScanning = false);
+    }
+  }
+
+  Future<void> _pickLocalWebGallery() async {
+    setState(() => _isScanning = true);
+    try {
+      final image = await ImagePicker().pickImage(source: ImageSource.gallery);
+      if (!mounted) return;
+      if (image == null) {
+        setState(() => _isScanning = false);
+        return;
+      }
+      final bytes = await image.readAsBytes();
+      if (!mounted) return;
+      if (bytes.isEmpty) {
+        setState(() => _isScanning = false);
+        return;
+      }
+      await _runLocalWebOcr(bytes);
+    } catch (error) {
+      logger.w('[ScanA2A] local web gallery failed (${error.runtimeType})');
+      if (mounted) setState(() => _isScanning = false);
+    }
+  }
+
+  Future<void> _runLocalWebOcr(Uint8List bytes) async {
+    String? text;
+    try {
+      final tesseract = createTesseractOcrService();
+      if (!tesseract.isSupported || !await tesseract.isAvailable()) {
+        logger.w('[ScanA2A] local web OCR unavailable');
+        if (mounted) {
+          setState(() => _isScanning = false);
+          showScanQualityMessage(false);
+        }
+        return;
+      }
+      text = await tesseract
+          .recognizeText(bytes, languages: 'ukr+eng')
+          .timeout(const Duration(seconds: 120));
+    } catch (error) {
+      logger.w('[ScanA2A] local web OCR failed (${error.runtimeType})');
+      text = null;
+    }
+
+    if (!mounted) return;
+    final trimmed = text?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      setState(() => _isScanning = false);
+      showScanQualityMessage(false);
+      return;
+    }
+
+    logger.d('[ScanA2A] local web OCR chars=${trimmed.length}');
+    await _processLocalWebText(trimmed);
+  }
+
+  Future<void> _processLocalWebText(String text) async {
+    final requestId = ++_a2aRequestId;
+
+    final profile = await const PatientA2AExtractionService()
+        .extractPatientProfile(
+      documentText: text,
+      onDelegationStarting: () {
+        if (mounted && requestId == _a2aRequestId) {
+          setState(() => _isScanning = true);
+        }
+      },
+    );
+
+    if (!mounted || requestId != _a2aRequestId) return;
+
+    if (profile != null) {
+      setState(() {
+        _applyA2APatientProfile(profile);
+        _isScanning = false;
+        _scanCompleted = true;
+        _scanMessage = context.l10n.verifyScanDetails;
+      });
+      return;
+    }
+
+    final fallback = WebLocalOcrSupport.parseFallback(
+      text,
+      countryCode: _countryCode,
+    );
+    logger.d(
+      '[ScanA2A] local web fallback parser hasData=${fallback.hasData}',
+    );
+
+    setState(() {
+      _applyExtractionResultFields(fallback);
+      _isScanning = false;
+      _scanCompleted = fallback.hasData;
+      _scanMessage = fallback.hasData
+          ? context.l10n.verifyScanDetails
+          : context.l10n.scanDocumentUnreadable;
+    });
+  }
+
+  String _buildA2ADocumentText(IdCardExtractionResult result) {
+    final lines = <String>[
+      if (result.familyName?.isNotEmpty == true)
+        'Family Name: ${result.familyName}',
+      if (result.dateOfBirth?.isNotEmpty == true)
+        'Date of Birth: ${result.dateOfBirth}',
+      if (result.gender?.isNotEmpty == true) 'Gender: ${result.gender}',
+      if (result.identifierValue?.isNotEmpty == true)
+        'Document ID: ${result.identifierValue}',
+      if (result.identifierLabel?.isNotEmpty == true)
+        'Identifier Label: ${result.identifierLabel}',
+      if (result.bloodType?.isNotEmpty == true)
+        'Blood Type: ${result.bloodType}',
+      if (result.emergencyPhone?.isNotEmpty == true)
+        'Emergency Phone: ${result.emergencyPhone}',
+    ];
+    return lines.join('\n');
+  }
+
+  void _applyA2APatientProfile(MappingPatient profile) {
+    final given = profile.givenName.value.trim();
+    if (given.isNotEmpty) {
+      _selectedGiven = given;
+      _givenController.text = given;
+    }
+
+    final family = profile.familyName.value.trim();
+    if (family.isNotEmpty) {
+      _selectedFamily = family;
+      _familyController.text = family;
+    }
+
+    final identifier = profile.patientIdentifier.value.trim();
+    if (identifier.isNotEmpty) {
+      _selectedIdentifier = identifier;
+      _identifierController.text = identifier;
+    }
+
+    final dateOfBirth = profile.dateOfBirth.value.trim();
+    if (dateOfBirth.isNotEmpty) {
+      final parsed = DateTime.tryParse(dateOfBirth);
+      if (parsed != null) _selectedBirthDate = parsed;
+    }
+
+    final gender = profile.gender.value.trim();
+    if (gender.isNotEmpty) {
+      _selectedGender =
+          GenderMapper.mapFhirGenderToDisplay(gender, context.l10n);
     }
   }
 
@@ -490,9 +761,11 @@ class _PatientEditDialogState extends State<PatientEditDialog>
             scanMessage: _scanMessage,
             onScanIdCard: () {
               setState(() => _scanMessage = null);
-              handleScanIdCard();
+              unawaited(_handleScanIdCardAction());
             },
-            onPickFromGallery: handlePickFromGallery,
+            onPickFromGallery: () {
+              unawaited(_handlePickFromGalleryAction());
+            },
             onRetryOcr: _scanCompleted ? handleRetryOcr : null,
             identifierLabel: _countryCode != null
                 ? CountryIdentifier.forCountry(_countryCode).identifierLabel

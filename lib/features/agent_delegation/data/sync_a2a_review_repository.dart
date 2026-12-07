@@ -1,4 +1,5 @@
 import 'package:medbat/core/a2a/a2a_delegation_error.dart';
+import 'package:medbat/core/utils/logger.dart';
 import 'package:medbat/features/agent_delegation/data/a2a_task_result.dart';
 import 'package:medbat/features/agent_delegation/domain/a2a_fhir_mapper.dart';
 import 'package:medbat/features/agent_delegation/domain/a2a_provenance.dart';
@@ -36,6 +37,14 @@ class SyncA2AReviewRepository
       subjectId: subjectId,
       encounterId: encounterId,
     );
+
+    for (final issue in mapped.issues) {
+      logger.w(
+        '[ScanA2A] staging issue: type=${issue.resourceType ?? 'unknown'} '
+        'id=${issue.resourceId ?? '-'} index=${issue.index ?? '-'} '
+        'code=${issue.code} reason=${issue.reason ?? issue.message}',
+      );
+    }
 
     return A2AStagedResult(
       provenance: provenance,
