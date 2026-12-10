@@ -4,7 +4,8 @@ import 'dart:convert';
 ///
 /// The helpers accept arbitrary model output, strip markdown fences, trim
 /// surrounding prose, repair common truncation, and parse without unchecked
-/// `as` casts.
+/// `as` casts. Errors never include raw model content (clinical data must not
+/// leak into logs).
 
 final RegExp _fencedBlock = RegExp(
   r'```(?:json|JSON)?\s*([\s\S]*?)\s*```',
@@ -27,22 +28,19 @@ String stripMarkdownFences(String text) {
 
 /// Parses [raw] leniently.
 ///
-/// It strips fences, trims text before the first JSON container, tries
-/// [jsonDecode], and repairs truncated JSON before a final decode attempt.
-/// Throws [FormatException] when the input still cannot be parsed.
+/// It strips markdown fences, ignores surrounding prose, and tries each fenced
+/// block or the whole text. A complete JSON object/array is decoded directly
+/// (trailing prose is dropped); [repairTruncatedJson] is only used as a last
+/// resort when no complete value can be decoded.
+///
+/// Throws [FormatException] (without including any input content) when the
+/// input still cannot be parsed.
 Object? decodeLenientJson(String raw) {
-  final stripped = stripMarkdownFences(raw);
-  if (stripped.isEmpty) {
-    throw const FormatException('Empty JSON input.');
+  for (final candidate in _jsonCandidates(raw)) {
+    final decoded = _decodeCandidate(candidate);
+    if (decoded != null) return decoded;
   }
-  final start = _firstJsonStart(stripped);
-  final candidate = (start >= 0 ? stripped.substring(start) : stripped).trim();
-  try {
-    return jsonDecode(candidate);
-  } on FormatException {
-    // Fall through to the repair path.
-  }
-  return jsonDecode(repairTruncatedJson(candidate));
+  throw const FormatException('Unable to decode JSON from model output.');
 }
 
 /// Like [decodeLenientJson] but returns `null` instead of throwing.
@@ -72,6 +70,101 @@ Map<String, dynamic>? tryDecodeJsonObject(String raw) {
 List<dynamic>? tryDecodeJsonArray(String raw) {
   final value = tryDecodeLenientJson(raw);
   return value is List ? value : null;
+}
+
+/// Candidate strings to attempt, in priority order: each fenced block first,
+/// then the full text with fence markers removed.
+Iterable<String> _jsonCandidates(String raw) sync* {
+  for (final match in _fencedBlock.allMatches(raw)) {
+    final block = match.group(1)?.trim() ?? '';
+    if (block.isNotEmpty) yield block;
+  }
+  final withoutFences = raw
+      .replaceAll(_inlineFence, '')
+      .replaceAll('```', '')
+      .trim();
+  if (withoutFences.isNotEmpty) yield withoutFences;
+}
+
+/// Tries every JSON start position (`{` and `[`) within [candidate].
+Object? _decodeCandidate(String candidate) {
+  final starts = _startIndices(candidate);
+  for (final start in starts) {
+    final decoded = _decodeSlice(candidate.substring(start));
+    if (decoded != null) return decoded;
+  }
+  return null;
+}
+
+List<int> _startIndices(String text) {
+  final starts = <int>[];
+  final objectStart = text.indexOf('{');
+  final arrayStart = text.indexOf('[');
+  if (objectStart >= 0) starts.add(objectStart);
+  if (arrayStart >= 0) starts.add(arrayStart);
+  starts.sort();
+  return starts;
+}
+
+/// Decodes [slice] (which starts at a `{`/`[`), ignoring trailing prose and
+/// repairing truncation only when a direct decode is impossible.
+Object? _decodeSlice(String slice) {
+  final balanced = _balancedJsonPrefix(slice);
+  if (balanced != null) {
+    try {
+      return jsonDecode(balanced);
+    } on FormatException {
+      // Balanced but invalid (e.g. prose brackets); fall through to repair.
+    }
+  }
+  try {
+    return jsonDecode(slice.trim());
+  } on FormatException {
+    // Truncated/unbalanced; fall through to repair.
+  }
+  try {
+    return jsonDecode(repairTruncatedJson(slice));
+  } on FormatException {
+    return null;
+  }
+}
+
+/// Returns the shortest balanced JSON object/array prefix, or `null` when the
+/// slice never closes. Tracks strings/escapes so braces inside strings do not
+/// affect nesting.
+String? _balancedJsonPrefix(String input) {
+  if (input.isEmpty) return null;
+  final first = input[0];
+  if (first != '{' && first != '[') return null;
+
+  var depth = 0;
+  var inString = false;
+  var escaped = false;
+  for (var i = 0; i < input.length; i++) {
+    final char = input[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (char == '\\') {
+        escaped = true;
+      } else if (char == '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (char == '"') {
+      inString = true;
+      continue;
+    }
+    if (char == '{' || char == '[') {
+      depth++;
+    } else if (char == '}' || char == ']') {
+      depth--;
+      if (depth == 0) return input.substring(0, i + 1);
+      if (depth < 0) return null;
+    }
+  }
+  return null;
 }
 
 /// Repairs common truncated JSON forms without throwing.
@@ -176,7 +269,7 @@ List<String> _openContainers(String value) {
       escaped = false;
       continue;
     }
-    if (inString && char == r'\') {
+    if (inString && char == '\\') {
       escaped = true;
       continue;
     }
@@ -203,7 +296,7 @@ List<String> _openContainers(String value) {
       escaped = false;
       continue;
     }
-    if (inString && char == r'\') {
+    if (inString && char == '\\') {
       escaped = true;
       continue;
     }
@@ -224,7 +317,7 @@ List<int> _boundaryPositions(String value) {
       escaped = false;
       continue;
     }
-    if (inString && char == r'\') {
+    if (inString && char == '\\') {
       escaped = true;
       continue;
     }
@@ -260,7 +353,7 @@ int _lastOutsideString(String value, String target) {
       escaped = false;
       continue;
     }
-    if (inString && char == r'\') {
+    if (inString && char == '\\') {
       escaped = true;
       continue;
     }

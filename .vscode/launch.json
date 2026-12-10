@@ -11,7 +11,7 @@
                 "--web-port",
                 "8085",
                 "--web-browser-flag",
-                "--disable-extensions"
+                "--disable-web-security" 
             ]
         },
         {

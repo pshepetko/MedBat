@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:medbat/core/a2a/a2a_delegation_error.dart';
 import 'package:medbat/core/data/local/app_database.dart';
 import 'package:medbat/core/utils/json_repair.dart';
+import 'package:medbat/core/utils/logger.dart';
 import 'package:medbat/features/agent_delegation/domain/a2a_provenance.dart';
 import 'package:medbat/features/agent_delegation/domain/a2a_staged_result.dart';
 import 'package:medbat/features/records/domain/entity/i_fhir_resource.dart';
@@ -127,8 +128,7 @@ class A2AFhirMapper {
       );
     }
 
-    final data = structuredData ?? _decodeText(text);
-    final candidates = _extractCandidates(data);
+    final candidates = _resolveCandidates(structuredData, text);
     final issues = <A2AMappingIssue>[];
     final resources = <A2AMappedResource>[];
 
@@ -405,36 +405,163 @@ class A2AFhirMapper {
     return null;
   }
 
+  static const List<String> _envelopeKeys = [
+    'resources',
+    'resource',
+    'result',
+    'data',
+    'payload',
+    'fhir',
+    'bundle',
+    'output',
+    'response',
+  ];
+
+  /// Candidate selection: prefer `structuredData`, but fall back to JSON found
+  /// in `text` when the structured payload is missing/partial and the text
+  /// yields a typed FHIR payload. Keeps both monolithic (`@ryubyte`) and
+  /// streamed/assembled (`@hanphone`) responses mappable.
+  List<Map<String, dynamic>> _resolveCandidates(
+    Object? structuredData,
+    String? text,
+  ) {
+    final candidates = _extractCandidates(structuredData);
+    if (candidates.any(_hasStringResourceType)) return candidates;
+
+    final decoded = _decodeText(text);
+    if (decoded == null) return candidates;
+    final fromText = _extractCandidates(decoded);
+    if (fromText.any(_hasStringResourceType)) {
+      logger.d(
+        '[ScanA2A] using JSON found in text fallback '
+        '(chars=${text?.trim().length ?? 0})',
+      );
+      return fromText;
+    }
+    return candidates.isNotEmpty ? candidates : fromText;
+  }
+
+  bool _hasStringResourceType(Map<String, dynamic> candidate) {
+    final type = candidate['resourceType'];
+    return type is String && type.trim().isNotEmpty;
+  }
+
   List<Map<String, dynamic>> _extractCandidates(Object? data) {
     final result = <Map<String, dynamic>>[];
-
-    void add(Object? value) {
-      if (value is! Map) return;
-      try {
-        result.add(Map<String, dynamic>.from(value));
-      } on Object {
-        // Skip maps with non-string keys.
-      }
-    }
-
-    if (data is List) {
-      for (final item in data) {
-        add(item);
-      }
-    } else if (data is Map) {
-      final resources = data['resources'];
-      if (resources is List) {
-        for (final item in resources) {
-          add(item);
-        }
-      } else if (data['resource'] is Map) {
-        add(data['resource']);
-      } else {
-        add(data);
-      }
-    }
-
+    _collectCandidates(data, result);
     return result;
+  }
+
+  void _collectCandidates(Object? value, List<Map<String, dynamic>> out) {
+    if (value is List) {
+      for (final item in value) {
+        _collectCandidates(item, out);
+      }
+      return;
+    }
+
+    if (value is String) {
+      // Tolerate double-encoded JSON payloads without throwing.
+      final decoded = _decodeText(value);
+      if (decoded is Map || decoded is List) {
+        _collectCandidates(decoded, out);
+      }
+      return;
+    }
+
+    if (value is! Map) return;
+
+    final Map<String, dynamic> map;
+    try {
+      map = Map<String, dynamic>.from(value);
+    } on Object {
+      // Skip maps with non-string keys.
+      return;
+    }
+
+    final rawType = map['resourceType'];
+    final type = rawType is String ? rawType.trim() : '';
+
+    if (type.isNotEmpty) {
+      if (type == 'Bundle' && _collectBundleEntries(map, out)) return;
+      // A single FHIR/mapping resource. Do not recurse: nested maps belong to
+      // the resource itself.
+      out.add(map);
+      return;
+    }
+
+    // No resourceType: unwrap known response envelopes (e.g. `result`, `data`,
+    // `payload`, `fhir`, `bundle`, `resources`, `resource`).
+    for (final key in _envelopeKeys) {
+      final nested = map[key];
+      if (nested is Map || nested is List) {
+        _collectCandidates(nested, out);
+        return;
+      }
+    }
+    for (final key in _envelopeKeys) {
+      final nested = map[key];
+      if (nested is String) {
+        final decoded = _decodeText(nested);
+        if (decoded is Map || decoded is List) {
+          _collectCandidates(decoded, out);
+          return;
+        }
+      }
+    }
+
+    // Bundle-like object without a resourceType key.
+    if (_collectBundleEntries(map, out)) return;
+
+    // Unknown wrapper: if FHIR resources are nested anywhere (e.g. keyed
+    // patients/observations without an explicit envelope), unwrap them instead
+    // of failing the whole response at index 0.
+    if (_containsResource(map)) {
+      for (final nested in map.values) {
+        if (nested is Map || nested is List) {
+          _collectCandidates(nested, out);
+        }
+      }
+      return;
+    }
+
+    // Keep unsupported objects so staging reports a clear, safe issue.
+    out.add(map);
+  }
+
+  bool _collectBundleEntries(
+    Map<String, dynamic> map,
+    List<Map<String, dynamic>> out,
+  ) {
+    final entries = map['entry'];
+    if (entries is! List || entries.isEmpty) return false;
+    for (final entry in entries) {
+      if (entry is Map && entry['resource'] is Map) {
+        _collectCandidates(entry['resource'], out);
+      } else {
+        _collectCandidates(entry, out);
+      }
+    }
+    return true;
+  }
+
+  bool _containsResource(Object? value) {
+    if (value is List) {
+      for (final item in value) {
+        if (_containsResource(item)) return true;
+      }
+      return false;
+    }
+    if (value is Map) {
+      final type = value['resourceType'];
+      if (type is String && type.trim().isNotEmpty) return true;
+      for (final nested in value.values) {
+        if (nested is Map || nested is List) {
+          if (_containsResource(nested)) return true;
+        }
+      }
+    }
+    return false;
   }
 
   Object? _decodeText(String? text) {

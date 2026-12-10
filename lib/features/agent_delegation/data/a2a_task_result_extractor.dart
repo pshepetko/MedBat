@@ -5,24 +5,30 @@ import 'package:medbat/core/a2a/a2a_protocol.dart' as a2a;
 
 /// Extracts structured or textual results from A2A tasks and messages.
 ///
+/// Text is concatenated in wire order across every artifact part and the
+/// `status.message` parts, so that both a monolithic reply
+/// (`@ryubyte/dsh-a2a`, one block) and a streamed reply split into many small
+/// `parts` (`@hanphone/dsh-a2a`, token/letter fragments) reconstruct the same
+/// payload. Fragments are joined without extra separators; only the fully
+/// assembled string is trimmed and decoded.
+///
 /// Priority order:
-/// 1. artifact `data` parts (structured content),
-/// 2. artifact `text` parts (JSON is decoded, otherwise kept as text),
-/// 3. `status.message` parts (data first, then text).
+/// 1. explicit structured `data` parts (map/list),
+/// 2. JSON decoded from the assembled text fragments,
+/// 3. plain text assembled from the text fragments.
 class A2ATaskResultExtractor {
   const A2ATaskResultExtractor();
 
   A2ATaskResult extract(a2a.Task task) {
-    final artifactParts = <a2a.Part>[
-      for (final artifact in task.artifacts) ...artifact.parts,
-    ];
-    final statusParts = task.status.message?.parts ?? const <a2a.Part>[];
-
-    final accumulator = _ResultAccumulator()
-      ..consumeData(artifactParts)
-      ..consumeText(artifactParts)
-      ..consumeData(statusParts)
-      ..consumeText(statusParts);
+    final accumulator = _ResultAccumulator();
+    for (final artifact in task.artifacts) {
+      accumulator.consume(artifact.parts);
+    }
+    final statusMessage = task.status.message;
+    if (statusMessage != null) {
+      accumulator.consume(statusMessage.parts);
+    }
+    accumulator.finish();
 
     return A2ATaskResult(
       state: A2ADelegationState.fromTaskState(task.status.state),
@@ -36,9 +42,8 @@ class A2ATaskResultExtractor {
   }
 
   A2ATaskResult fromMessage(a2a.Message message) {
-    final accumulator = _ResultAccumulator()
-      ..consumeData(message.parts)
-      ..consumeText(message.parts);
+    final accumulator = _ResultAccumulator()..consume(message.parts);
+    accumulator.finish();
 
     return A2ATaskResult(
       state: A2ADelegationState.unknown,
@@ -52,49 +57,53 @@ class A2ATaskResultExtractor {
 }
 
 class _ResultAccumulator {
+  final StringBuffer _buffer = StringBuffer();
+
+  /// Structured payload that arrived directly as a map/list (not as a text
+  /// fragment). Kept separate so streamed fragments can still be concatenated.
+  Object? _direct;
+
   Object? structured;
   String? text;
 
-  void consumeData(Iterable<a2a.Part> parts) {
+  /// Appends text/JSON fragments in order. Explicit `data` maps/lists are
+  /// captured directly instead of being concatenated with text fragments.
+  void consume(Iterable<a2a.Part> parts) {
     for (final part in parts) {
       final content = part.content;
-      if (content is! a2a.DataContent) continue;
-
-      final data = content.data;
-      if (data == null) continue;
-
-      if (data is String) {
-        final decoded = tryDecodeLenientJson(data);
-        if (decoded is Map || decoded is List) {
-          structured ??= decoded;
-          continue;
+      if (content is a2a.TextContent) {
+        _buffer.write(content.text);
+      } else if (content is a2a.DataContent) {
+        final data = content.data;
+        if (data == null) continue;
+        if (data is Map || data is List) {
+          _direct ??= data;
+        } else if (data is String) {
+          // Likely a streamed JSON/text fragment; concatenate with neighbours.
+          _buffer.write(data);
         }
-        final trimmed = data.trim();
-        if (text == null && trimmed.isNotEmpty) {
-          text = trimmed;
-        }
-        continue;
       }
-
-      structured ??= data;
     }
   }
 
-  void consumeText(Iterable<a2a.Part> parts) {
-    for (final part in parts) {
-      final content = part.content;
-      if (content is! a2a.TextContent) continue;
+  /// Resolves [structured] and [text] once every fragment is consumed.
+  ///
+  /// Decoding happens exactly once over the assembled payload, so a partial
+  /// fragment (e.g. `{`) is never mistaken for the final structured result.
+  void finish() {
+    final assembled = _buffer.toString();
+    final trimmed = assembled.trim();
 
-      final trimmed = content.text.trim();
-      if (trimmed.isEmpty) continue;
-
-      final decoded = tryDecodeLenientJson(trimmed);
-      if (decoded is Map || decoded is List) {
-        structured ??= decoded;
-      } else {
-        text ??= trimmed;
-      }
+    Object? fromBuffer;
+    if (trimmed.isNotEmpty) {
+      final decoded = tryDecodeLenientJson(assembled);
+      if (decoded is Map || decoded is List) fromBuffer = decoded;
     }
+
+    structured = _direct ?? fromBuffer;
+    // When the assembled text itself is the JSON payload, expose it as
+    // structured data instead of a plain-text fragment.
+    text = (trimmed.isEmpty || fromBuffer != null) ? null : trimmed;
   }
 }
 

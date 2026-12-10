@@ -30,6 +30,15 @@ class SyncA2AReviewRepository
     required String subjectId,
     String? encounterId,
   }) {
+    final structuredType = structuredData?.runtimeType.toString() ?? 'null';
+    final textLength = text?.trim().length ?? 0;
+    logger.d(
+      '[ScanA2A] staging input: structuredType=$structuredType, '
+      'textChars=$textLength, '
+      'subjectIdPresent=${subjectId.trim().isNotEmpty}, '
+      'encounterIdPresent=${encounterId?.isNotEmpty ?? false}',
+    );
+
     final mapped = _mapper.map(
       structuredData,
       text: text,
@@ -45,6 +54,11 @@ class SyncA2AReviewRepository
         'code=${issue.code} reason=${issue.reason ?? issue.message}',
       );
     }
+
+    logger.d(
+      '[ScanA2A] staging output: resources=${mapped.resources.length}, '
+      'issues=${mapped.issues.length}',
+    );
 
     return A2AStagedResult(
       provenance: provenance,
